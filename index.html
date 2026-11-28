@@ -3,292 +3,211 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0f12">
-<title>كورة — ماتشات وترتيب وأخبار</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232ee06f'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%230c0f12' font-family='sans-serif' font-weight='bold'>ك</text></svg>">
+<meta name="theme-color" content="#0a0e14">
+<title>كورة | ماتشات وترتيب وأخبار</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2300d26a'/><text x='50' y='70' font-size='56' text-anchor='middle' fill='%230a0e14' font-family='sans-serif' font-weight='bold'>ك</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0c0f12; --card:#14181d; --card2:#1a1f25; --line:#272e36;
-  --text:#f2f5f7; --muted:#94a0a9; --green:#2ee06f; --red:#e5484d; --gold:#e8c04a;
-}
-*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Tajawal',sans-serif;
-  font-size:15px;line-height:1.55;padding-bottom:76px}
-.num,time{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}
+:root{--bg:#0a0e14;--s1:#111720;--s2:#18202b;--line:#232d3a;--text:#f4f7fa;--mut:#8b98a8;--g:#00d26a;--r:#ff4d5a;--y:#ffc233;--b:#3b9cff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Cairo',system-ui,sans-serif;font-size:15px;line-height:1.5;padding-bottom:calc(64px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.wrap{max-width:720px;margin:0 auto}
 
-header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;padding:14px 18px 10px}
-.logo{width:34px;height:34px;background:var(--green);color:#0c0f12;display:flex;
-  align-items:center;justify-content:center;font-weight:800;font-size:20px}
-.brand h1{font-size:21px;font-weight:800}
-.brand .sub{color:var(--muted);font-size:12px;margin-right:auto;direction:ltr}
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.logo{width:36px;height:36px;background:var(--g);color:#06100a;font-weight:800;font-size:22px;display:grid;place-items:center}
+.top h1{font-size:22px;font-weight:800;letter-spacing:.3px}
+.top .d{margin-right:auto;color:var(--mut);font-size:13px}
+.tabs{display:flex;border-top:1px solid var(--line)}
+.tabs button{flex:1;padding:11px 4px;font-size:14px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--text);border-bottom-color:var(--g)}
 
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 12px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--muted);
-  padding:7px 14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.chip.on{background:var(--green);border-color:var(--green);color:#0c0f12}
+main{padding:14px 16px 24px}
+.sec{display:none}.sec.on{display:block}
 
-main{padding:14px 18px;max-width:760px;margin:0 auto}
-section{display:none}
-section.on{display:block}
+.dates{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}
+.dates::-webkit-scrollbar{display:none}
+.dt{flex:0 0 auto;min-width:62px;padding:8px 6px;text-align:center;background:var(--s1);border:1px solid var(--line);color:var(--mut)}
+.dt b{display:block;font-size:12.5px;font-weight:700;color:var(--text)}
+.dt span{font-size:12px}
+.dt.on{background:var(--g);border-color:var(--g);color:#06100a}.dt.on b{color:#06100a}
+.dt.today:not(.on){border-color:var(--g)}
 
-.note{background:var(--card);border:1px solid var(--line);border-right:3px solid var(--green);
-  padding:12px 14px;margin-bottom:16px}
-.note h3{font-size:14px;font-weight:800;color:var(--green);margin-bottom:6px}
-.note ul{list-style:none}
-.note li{font-size:13.5px;color:var(--text);padding:3px 0}
-.note li::before{content:"▪ ";color:var(--green)}
+.pills{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;padding:6px 14px;font-size:13.5px;font-weight:700;border:1px solid var(--line);color:var(--mut);background:var(--s1)}
+.pill.on{color:var(--text);border-color:var(--text)}
 
-.day{font-size:13px;font-weight:800;color:var(--muted);margin:18px 0 8px;
-  border-bottom:1px solid var(--line);padding-bottom:6px}
-.match{display:flex;align-items:center;gap:10px;background:var(--card);
-  border:1px solid var(--line);border-right:4px solid var(--line);padding:12px 10px;margin-bottom:8px}
-.match.eng{border-right-color:#c4b5fd}.match.esp{border-right-color:var(--gold)}.match.egy{border-right-color:var(--red)}
-.match .when{flex:0 0 54px;text-align:center}
-.match .when .t{font-size:14px;font-weight:800}
-.match .when .st{font-size:11px;color:var(--muted);font-weight:700}
-.match .when .st.live{color:var(--green)}
-.match .teams{flex:1;min-width:0}
-.match .team{display:flex;align-items:center;gap:6px;padding:2px 0;font-weight:700;font-size:14px}
-.match .team .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.match .score{flex:0 0 26px;text-align:left;font-weight:800;font-size:15px}
-.form{display:flex;gap:3px;flex:0 0 auto}
-.f{width:14px;height:14px;font-size:9.5px;font-weight:800;display:flex;align-items:center;
-  justify-content:center;color:#0c0f12}
-.f.W{background:var(--green)} .f.D{background:#5b6570;color:#fff} .f.L{background:var(--red)}
-.leaguetag{font-size:10.5px;font-weight:800;padding:2px 6px;color:#0c0f12;flex:0 0 auto}
-.leaguetag.eng{background:#c4b5fd}.leaguetag.esp{background:var(--gold)}.leaguetag.egy{background:var(--red);color:#fff}
+.hero{background:var(--s2);border:1px solid var(--line);border-top:3px solid var(--g);padding:14px;margin-bottom:18px}
+.hero .lb{font-size:12px;font-weight:700;color:var(--g);margin-bottom:10px;display:flex;justify-content:space-between}
+.hero .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hero .tm{flex:1;text-align:center;font-weight:700;font-size:15px}
+.hero .tm .bd{margin:0 auto 6px;width:52px;height:52px;font-size:16px}
+.hero .mid{text-align:center;min-width:76px}
+.hero .mid .t{font-size:26px;font-weight:800;line-height:1.1}
+.hero .mid .s{font-size:12px;color:var(--mut)}
+.hero .ins{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
 
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:13.5px}
-th,td{padding:8px 8px;text-align:center;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:11.5px;font-weight:800}
-td.team,th.team{text-align:right}
-tr:last-child td{border-bottom:none}
-tr.top td:first-child{border-right:3px solid var(--green)}
-tr.bottom td:first-child{border-right:3px solid var(--red)}
-td.rank{font-weight:800;color:var(--muted)}
-td.pts{font-weight:800}
+.lg{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:14px;font-weight:800}
+.lg i{width:4px;height:16px;display:block}
+.lg.eng i{background:#b79cff}.lg.esp i{background:var(--y)}.lg.egy i{background:var(--r)}
+.card{background:var(--s1);border:1px solid var(--line)}
+.m{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;gap:6px;padding:12px 10px;border-bottom:1px solid var(--line)}
+.m:last-child{border-bottom:0}
+.tm{display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:14px}
+.tm.a{flex-direction:row-reverse;text-align:left}
+.tm span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#fff;letter-spacing:.2px;direction:ltr}
+.mid{text-align:center}
+.mid .t{font-weight:800;font-size:15px}
+.mid .sc{font-weight:800;font-size:18px;letter-spacing:1px}
+.mid .st{font-size:11px;color:var(--mut)}
+.mid.live .sc{color:var(--g)}.mid.live .st{color:var(--g);font-weight:700}
+.win .nm{color:var(--text)}.lose .nm{color:var(--mut);font-weight:400}
 
-.news{display:flex;flex-direction:column;gap:8px}
-.article{background:var(--card);border:1px solid var(--line);padding:12px 14px;text-decoration:none;color:var(--text)}
-.article .t{font-weight:700;font-size:14.5px}
-.article .m{color:var(--muted);font-size:12px;margin-top:6px;display:flex;gap:8px}
-.article .m .src{font-weight:700;color:var(--gold)}
+.insight{background:var(--s1);border:1px solid var(--line);border-right:3px solid var(--y);padding:12px 14px;margin-bottom:16px}
+.insight h3{font-size:13px;color:var(--y);margin-bottom:6px}
+.insight li{list-style:none;font-size:13.5px;padding:2px 0;color:#d5dde6}
+.insight li::before{content:"• ";color:var(--y)}
 
-.updated{color:var(--muted);font-size:11.5px;text-align:center;padding:22px 0 8px}
+.tw{overflow-x:auto;background:var(--s1);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{color:var(--mut);font-weight:600;font-size:12px;padding:9px 4px;text-align:center;border-bottom:1px solid var(--line);background:var(--s2)}
+td{padding:9px 4px;text-align:center;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.tn,th.tn{text-align:right;width:100%;padding-right:6px}
+td.tn{font-weight:600;white-space:nowrap}
+td.tn .bd{display:inline-grid;vertical-align:middle;margin-left:8px}
+td.rk{width:26px;font-weight:700;color:var(--mut);border-right:3px solid transparent}
+tr.z1 td.rk{border-right-color:var(--g);color:var(--g)}
+tr.z2 td.rk{border-right-color:var(--b);color:var(--b)}
+tr.z3 td.rk{border-right-color:var(--r);color:var(--r)}
+td.pt{font-weight:800;font-size:15px}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:10px 2px 0}
+.lgd i{display:inline-block;width:10px;height:10px;margin-left:5px;vertical-align:-1px}
+.fm{display:inline-flex;gap:3px;direction:ltr}
+.fm s{width:16px;height:16px;display:grid;place-items:center;font-size:9.5px;font-weight:800;text-decoration:none;color:#06100a}
+.fm .W{background:var(--g)}.fm .D{background:#7c8896}.fm .L{background:var(--r);color:#fff}
+@media(max-width:480px){.hf{display:none}}
 
-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);
-  border-top:1px solid var(--line);display:flex}
-nav button{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;
-  font-size:13px;font-weight:800;padding:13px 0 15px;cursor:pointer;border-top:2px solid transparent}
-nav button.on{color:var(--green);border-top-color:var(--green)}
+.nw{display:block;text-decoration:none;color:inherit;background:var(--s1);border:1px solid var(--line);padding:13px 14px;margin-bottom:8px}
+.nw:active{background:var(--s2)}
+.nw .tt{font-weight:700;font-size:14.5px;line-height:1.55}
+.nw .mt{display:flex;gap:10px;margin-top:7px;font-size:12px;color:var(--mut);align-items:center}
+.tag{padding:1px 8px;font-size:11px;font-weight:700;color:#06100a}
+.tag.eng{background:#b79cff}.tag.esp{background:var(--y)}.tag.egy{background:var(--r);color:#fff}
 
-.empty{color:var(--muted);text-align:center;padding:30px 0;font-size:14px}
-@media (min-width:700px){ body{font-size:16px} }
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.upd{text-align:center;color:var(--mut);font-size:12px;margin-top:20px}
+.sk{height:64px;background:linear-gradient(90deg,var(--s1),var(--s2),var(--s1));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:8px}
+@keyframes sh{to{background-position:-200% 0}}
+nav{position:fixed;bottom:0;right:0;left:0;z-index:30;background:var(--s1);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:11.5px;font-weight:700}
+nav button.on{color:var(--g)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">
-    <div class="logo">ك</div>
-    <h1>كورة</h1>
-    <span class="sub num" id="todayline"></span>
-  </div>
-  <div class="chips" id="leagueChips"></div>
-</header>
-
-<main>
-  <section id="sec-matches" class="on">
-    <div class="note" id="analysisBox" style="display:none">
-      <h3>قراءة سريعة</h3>
-      <ul id="analysisList"></ul>
-    </div>
-    <div id="matchesList"></div>
-  </section>
-
-  <section id="sec-table">
-    <div id="tablesWrap"></div>
-  </section>
-
-  <section id="sec-news">
-    <div class="news" id="newsList"></div>
-  </section>
-
-  <div class="updated" id="updatedLine"></div>
-</main>
-
-<nav>
-  <button data-sec="matches" class="on">الماتشات</button>
-  <button data-sec="table">الترتيب</button>
-  <button data-sec="news">الأخبار</button>
+<header><div class="wrap">
+  <div class="top"><div class="logo">ك</div><h1>كورة</h1><span class="d" id="today"></span></div>
+</div></header>
+<div class="wrap"><main>
+  <div class="pills" id="pills"></div>
+  <section class="sec on" id="s-matches"><div class="dates" id="dates"></div><div id="hero"></div><div id="ins"></div><div id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></section>
+  <section class="sec" id="s-table"><div id="tbl"></div></section>
+  <section class="sec" id="s-news"><div id="news"></div></section>
+  <div class="upd" id="upd"></div>
+</main></div>
+<nav id="nav">
+  <button data-s="matches" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>الماتشات</button>
+  <button data-s="table"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الترتيب</button>
+  <button data-s="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>الأخبار</button>
 </nav>
-
 <script>
-const LEAGUES = [
-  {key:'all', name:'الكل'},
-  {key:'eng', name:'الإنجليزي'},
-  {key:'esp', name:'الإسباني'},
-  {key:'egy', name:'المصري'},
-];
-const LEAGUE_AR = {eng:'الدوري الإنجليزي', esp:'الدوري الإسباني', egy:'الدوري المصري'};
-const TZ = 'Africa/Cairo';
-let DATA = null, LEAGUE = 'all';
+const TZ='Africa/Cairo';
+const L=[{k:'all',n:'الكل'},{k:'eng',n:'الدوري الإنجليزي'},{k:'esp',n:'الدوري الإسباني'},{k:'egy',n:'الدوري المصري'}];
+const LN={eng:'الدوري الإنجليزي',esp:'الدوري الإسباني',egy:'الدوري المصري'};
+let D=null,lg='all',day=null;
+const key=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(d));
+const wd=d=>new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'short'}).format(new Date(d));
+const dm=d=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'numeric',month:'numeric'}).format(new Date(d));
+const full=d=>new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date(d));
+const hm=d=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(d));
+const tk=key(Date.now());
+const COL=['#c0392b','#2e86de','#8e44ad','#16a085','#d35400','#2c3e50','#7f8c1f','#b03a73','#1f7a8c','#a0522d'];
+function badge(en){const s=(en||'?').replace(/\b(FC|CF|SC|AFC|Club|City|United)\b/g,'').trim()||en;
+  const w=s.split(/\s+/);const ab=(w.length>1?w[0][0]+w[1][0]+(w[2]?w[2][0]:''):s.slice(0,3)).toUpperCase();
+  let h=0;for(const c of en)h=(h*31+c.charCodeAt(0))>>>0;
+  return '<span class="bd" style="background:'+COL[h%COL.length]+'">'+ab+'</span>'}
+function fm(f){return f?'<span class="fm">'+[...f].map(c=>'<s class="'+c+'">'+({W:'W',D:'D',L:'L'})[c]+'</s>').join('')+'</span>':''}
+function keys(){return lg==='all'?['eng','esp','egy']:[lg]}
+function all(){let a=[];keys().forEach(k=>(D.leagues[k]?.matches||[]).forEach(m=>a.push({...m,lg:k})));return a.sort((x,y)=>new Date(x.date)-new Date(y.date))}
 
-const fmtDay = new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
-const fmtDayNum = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'});
-const fmtTime = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
-const nowParts = () => new Date();
+function pills(){document.getElementById('pills').innerHTML=L.map(l=>'<button class="pill'+(l.k===lg?' on':'')+'" data-l="'+l.k+'">'+l.n+'</button>').join('')}
 
-function dayLabel(iso){
-  const d = new Date(iso);
-  const today = fmtDayNum.format(nowParts());
-  const tmr = fmtDayNum.format(new Date(Date.now()+864e5));
-  const dm = fmtDayNum.format(d);
-  if (dm === today) return 'اليوم';
-  if (dm === tmr) return 'بكرة';
-  return fmtDay.format(d);
+function dates(ms){
+  const ds=[...new Set(ms.map(m=>key(m.date)))];
+  const past=ds.filter(d=>d<tk).slice(-2),fut=ds.filter(d=>d>=tk).slice(0,8);
+  let list=[...past,...fut]; if(!list.includes(tk)) {list.push(tk);list.sort()}
+  if(!day||!list.includes(day)) day=list.includes(tk)&&ms.some(m=>key(m.date)===tk)?tk:(fut[0]||list[list.length-1]);
+  document.getElementById('dates').innerHTML=list.map(d=>{const iso=d+'T12:00:00Z';
+    return '<button class="dt'+(d===day?' on':'')+(d===tk?' today':'')+'" data-d="'+d+'"><b>'+(d===tk?'اليوم':wd(iso))+'</b><span class="n">'+dm(iso)+'</span></button>'}).join('');
+  const el=document.querySelector('.dt.on');if(el)el.scrollIntoView({inline:'center',block:'nearest'});
 }
-function timeLabel(iso){ return fmtTime.format(new Date(iso)); }
-function relTime(iso){
-  if(!iso) return '';
-  const s = (Date.now() - new Date(iso).getTime())/1000;
-  if (s < 3600) return 'من ' + Math.max(1,Math.floor(s/60)) + ' دقيقة';
-  if (s < 86400) return 'من ' + Math.floor(s/3600) + ' ساعة';
-  return 'من ' + Math.floor(s/86400) + ' يوم';
+function matchRow(m,fo){
+  const done=m.status==='post',live=m.status==='in',hs=m.home_score,as=m.away_score;
+  let mid;
+  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+as+' - '+hs+'</div><div class="st">'+(live?'جاري':'انتهت')+'</div></div>';
+  else mid='<div class="mid"><div class="t n">'+hm(m.date)+'</div></div>';
+  const hw=done&&hs>as,aw=done&&as>hs;
+  return '<div class="m"><div class="tm'+(hw?' win':aw?' lose':'')+'">'+badge(m.home)+'<span class="nm">'+m.home_ar+'</span></div>'+mid+
+   '<div class="tm a'+(aw?' win':hw?' lose':'')+'">'+badge(m.away)+'<span class="nm">'+m.away_ar+'</span></div></div>';
 }
-function formSquares(f){
-  if(!f) return '';
-  return '<span class="form">' + [...f].map(c =>
-    '<span class="f '+c+'">' + ({W:'ف',D:'ت',L:'خ'})[c] + '</span>').join('') + '</span>';
+function matches(){
+  const ms=all();dates(ms);
+  const dayM=ms.filter(m=>key(m.date)===day);
+  // hero: first upcoming/live match of selected day
+  const hm0=dayM.find(m=>m.status==='in')||dayM.find(m=>m.status==='pre'||!m.status||m.status==='scheduled');
+  let h='';
+  if(hm0){const live=hm0.status==='in';
+    const an=(D.leagues[hm0.lg]?.analysis||[])[0]||'';
+    h='<div class="hero"><div class="lb"><span>'+(live?'● مباشر الآن':'ماتش اليوم')+'</span><span>'+LN[hm0.lg]+'</span></div><div class="row"><div class="tm" style="flex-direction:column;display:flex;align-items:center">'+badge(hm0.home)+hm0.home_ar+'</div><div class="mid">'+
+      (live?'<div class="t n">'+hm0.away_score+' - '+hm0.home_score+'</div>':'<div class="t n">'+hm(hm0.date)+'</div>')+'<div class="s">'+full(hm0.date)+'</div></div><div class="tm" style="flex-direction:column;display:flex;align-items:center">'+badge(hm0.away)+hm0.away_ar+'</div></div></div>';}
+  document.getElementById('hero').innerHTML=h;
+  const notes=[];keys().forEach(k=>(D.leagues[k]?.analysis||[]).slice(0,2).forEach(a=>notes.push(a)));
+  document.getElementById('ins').innerHTML=notes.length?'<div class="insight"><h3>قراءة سريعة</h3><ul>'+notes.slice(0,4).map(n=>'<li>'+n+'</li>').join('')+'</ul></div>':'';
+  let out='';
+  keys().forEach(k=>{const r=dayM.filter(m=>m.lg===k);if(!r.length)return;
+    out+='<div class="lg '+k+'"><i></i>'+LN[k]+'</div><div class="card">'+r.map(m=>matchRow(m)).join('')+'</div>'});
+  document.getElementById('list').innerHTML=out||'<div class="empty">مفيش ماتشات في اليوم ده</div>';
 }
-function formsOf(leagueKey){
-  const m = {};
-  (DATA.leagues[leagueKey]?.standings||[]).forEach(r => m[r.team] = r.form);
-  return m;
+function table(){
+  let o='';
+  keys().forEach(k=>{const rows=D.leagues[k]?.standings||[];if(!rows.length)return;const n=rows.length;
+    o+='<div class="lg '+k+'"><i></i>'+LN[k]+'</div><div class="tw"><table><tr><th>#</th><th class="tn">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>فارق</th><th>نقاط</th><th class="hf">آخر 5</th></tr>'+
+    rows.map((r,i)=>'<tr class="'+(i<4?'z1':i<6?'z2':i>=n-3?'z3':'')+'"><td class="rk n">'+r.rank+'</td><td class="tn">'+badge(r.team)+r.team_ar+'</td><td class="n">'+r.played+'</td><td class="n">'+r.w+'</td><td class="n">'+r.d+'</td><td class="n">'+r.l+'</td><td class="n">'+(r.gd>0?'+':'')+r.gd+'</td><td class="pt n">'+r.pts+'</td><td class="hf">'+fm(r.form)+'</td></tr>').join('')+
+    '</table></div>'});
+  o+='<div class="lgd"><span><i style="background:var(--g)"></i>دوري الأبطال</span><span><i style="background:var(--b)"></i>أوروبا</span><span><i style="background:var(--r)"></i>الهبوط</span></div>';
+  document.getElementById('tbl').innerHTML=o;
 }
-
-function renderChips(){
-  document.getElementById('leagueChips').innerHTML = LEAGUES.map(l =>
-    '<button class="chip'+(l.key===LEAGUE?' on':'')+'" data-l="'+l.key+'">'+l.name+'</button>').join('');
+function rel(i){if(!i)return'';const s=(Date.now()-new Date(i))/1e3;if(s<3600)return'من '+Math.max(1,Math.floor(s/60))+' دقيقة';if(s<86400)return'من '+Math.floor(s/3600)+' ساعة';return'من '+Math.floor(s/86400)+' يوم'}
+function news(){
+  let it=[];keys().forEach(k=>(D.news[k]||[]).forEach(n=>it.push({...n,lg:k})));
+  it.sort((a,b)=>new Date(b.published||0)-new Date(a.published||0));
+  document.getElementById('news').innerHTML=it.slice(0,24).map(n=>'<a class="nw" href="'+n.url+'" target="_blank" rel="noopener"><div class="tt">'+n.title+'</div><div class="mt"><span class="tag '+n.lg+'">'+LN[n.lg].replace('الدوري ','')+'</span><span>'+n.source+'</span><span>'+rel(n.published)+'</span></div></a>').join('')||'<div class="empty">مفيش أخبار دلوقتي</div>';
 }
-function activeLeagues(){
-  return LEAGUE==='all' ? ['eng','esp','egy'] : [LEAGUE];
-}
-
-function renderMatches(){
-  const wrap = document.getElementById('matchesList');
-  const keys = activeLeagues();
-  // collect, sort by date
-  let all = [];
-  keys.forEach(k => (DATA.leagues[k]?.matches||[]).forEach(m => all.push({...m, league:k})));
-  all.sort((a,b)=> new Date(a.date) - new Date(b.date));
-  // window: from yesterday onwards
-  const cutoff = Date.now() - 864e5;
-  all = all.filter(m => new Date(m.date).getTime() >= cutoff);
-  if(!all.length){ wrap.innerHTML = '<div class="empty">مفيش ماتشات في الفترة الجاية</div>'; return; }
-  let html = '', lastDay = '';
-  const formMaps = {}; keys.forEach(k => formMaps[k] = formsOf(k));
-  all.forEach(m => {
-    const dl = dayLabel(m.date);
-    if (dl !== lastDay){ html += '<div class="day">'+dl+'</div>'; lastDay = dl; }
-    const live = m.status === 'in';
-    const done = m.status === 'post';
-    const st = live ? '<div class="st live">جاري</div>'
-             : done ? '<div class="st">انتهت</div>' : '';
-    const score = done || live
-      ? '<div class="team"><span class="nm">'+m.home_ar+'</span>'+formSquares(formMaps[m.league][m.home]||'')+'<span class="score num">'+(m.home_score??'')+'</span></div>'
-      + '<div class="team"><span class="nm">'+m.away_ar+'</span>'+formSquares(formMaps[m.league][m.away]||'')+'<span class="score num">'+(m.away_score??'')+'</span></div>'
-      : '<div class="team"><span class="nm">'+m.home_ar+'</span>'+formSquares(formMaps[m.league][m.home]||'')+'</div>'
-      + '<div class="team"><span class="nm">'+m.away_ar+'</span>'+formSquares(formMaps[m.league][m.away]||'')+'</div>';
-    html += '<div class="match '+m.league+'">'
-      + '<div class="when"><div class="t num">'+timeLabel(m.date)+'</div>'+st+'</div>'
-      + '<div class="teams">'+score+'</div>'
-      + '</div>';
-  });
-  wrap.innerHTML = html;
-
-  // analysis
-  const notes = [];
-  keys.forEach(k => (DATA.leagues[k]?.analysis||[]).forEach(a => notes.push(a)));
-  const box = document.getElementById('analysisBox');
-  if (notes.length){
-    box.style.display = '';
-    document.getElementById('analysisList').innerHTML = notes.slice(0,6).map(n=>'<li>'+n+'</li>').join('');
-  } else box.style.display = 'none';
-}
-
-function renderTables(){
-  const wrap = document.getElementById('tablesWrap');
-  const keys = activeLeagues();
-  let html = '';
-  keys.forEach(k => {
-    const rows = DATA.leagues[k]?.standings || [];
-    if(!rows.length) return;
-    const n = rows.length;
-    html += '<div class="day">'+LEAGUE_AR[k]+'</div><table>'
-      + '<tr><th></th><th class="team">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th><th>آخر 5</th></tr>'
-      + rows.map((r,i) => {
-          const cls = i < 4 ? 'top' : (i >= n-3 ? 'bottom' : '');
-          return '<tr class="'+cls+'"><td class="rank num">'+r.rank+'</td>'
-            + '<td class="team">'+r.team_ar+'</td>'
-            + '<td class="num">'+r.played+'</td><td class="num">'+r.w+'</td>'
-            + '<td class="num">'+r.d+'</td><td class="num">'+r.l+'</td>'
-            + '<td class="num">'+(r.gd>0?'+'+r.gd:r.gd)+'</td>'
-            + '<td class="pts num">'+r.pts+'</td>'
-            + '<td>'+formSquares(r.form)+'</td></tr>';
-        }).join('')
-      + '</table><div style="height:14px"></div>';
-  });
-  wrap.innerHTML = html || '<div class="empty">مفيش ترتيب متاح</div>';
-}
-
-function renderNews(){
-  const wrap = document.getElementById('newsList');
-  const keys = activeLeagues();
-  let items = [];
-  keys.forEach(k => (DATA.news[k]||[]).forEach(n => items.push({...n, league:k})));
-  items.sort((a,b)=> new Date(b.published||0) - new Date(a.published||0));
-  items = items.slice(0, 20);
-  wrap.innerHTML = items.map(n =>
-    '<a class="article" href="'+n.url+'" target="_blank" rel="noopener">'
-    + '<div class="t">'+n.title+'</div>'
-    + '<div class="m"><span class="src">'+n.source+'</span><span>'+LEAGUE_AR[n.league]+'</span><span class="num">'+relTime(n.published)+'</span></div>'
-    + '</a>').join('') || '<div class="empty">مفيش أخبار دلوقتي</div>';
-}
-
-function render(){
-  renderChips(); renderMatches(); renderTables(); renderNews();
-  const g = DATA.generated_at ? new Date(DATA.generated_at) : null;
-  document.getElementById('updatedLine').textContent =
-    g ? 'آخر تحديث: ' + fmtDay.format(g) + ' ' + fmtTime.format(g) : '';
-  document.getElementById('todayline').textContent = fmtDay.format(new Date());
-}
-
-document.getElementById('leagueChips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if(!b) return;
-  LEAGUE = b.dataset.l; render();
-});
-document.querySelector('nav').addEventListener('click', e => {
-  const b = e.target.closest('button'); if(!b) return;
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x===b));
-  document.querySelectorAll('main section').forEach(s =>
-    s.classList.toggle('on', s.id === 'sec-'+b.dataset.sec));
-});
-
-fetch('data.json?t='+Date.now())
-  .then(r => r.json())
-  .then(d => { DATA = d; render();
-    const q = new URLSearchParams(location.search);
-    if (q.get('l') && LEAGUES.some(x=>x.key===q.get('l'))) { LEAGUE = q.get('l'); render(); }
-    if (q.get('sec')) document.querySelector('nav button[data-sec="'+q.get('sec')+'"]')?.click();
-  })
-  .catch(() => { document.getElementById('matchesList').innerHTML =
-    '<div class="empty">حصلت مشكلة في تحميل البيانات</div>'; });
+function render(){pills();matches();table();news();
+  const g=D.generated_at;document.getElementById('upd').textContent=g?'آخر تحديث: '+full(g)+' '+hm(g):'';
+  document.getElementById('today').textContent=full(Date.now())}
+document.getElementById('pills').onclick=e=>{const b=e.target.closest('.pill');if(b){lg=b.dataset.l;render()}};
+document.getElementById('dates').onclick=e=>{const b=e.target.closest('.dt');if(b){day=b.dataset.d;matches()}};
+document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));scrollTo(0,0)};
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{document.getElementById('list').innerHTML='<div class="empty">حصلت مشكلة في تحميل البيانات. جرّب تاني.</div>'});
 </script>
 </body>
 </html>
