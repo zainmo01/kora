@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 """Rebuild data.json for the Kora site from free public sources.
 Sources:
-  - ESPN public JSON (Premier League eng.1, LaLiga esp.1): fixtures, results, standings
+  - ESPN public JSON (Premier League eng.1, LaLiga esp.1): fixtures, results,
+    standings, team crests, match events (scorers / cards)
   - Egyptian Pro League official API (egypl-api.azurewebsites.net): fixtures, results, standings
-  - Google News RSS (Arabic): headlines per league
+  - egyptianproleague.com teams page: Egyptian club crests
+  - Google News RSS (Arabic): headlines per league and per team
 Stdlib only. All match times stored as UTC ISO; the frontend renders Africa/Cairo.
 """
 import json, re, sys, time, unicodedata, urllib.request, urllib.parse
@@ -12,7 +14,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) kora-site/1.0"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) kora-site/2.0"}
 NOW = datetime.now(timezone.utc)
 
 def get(url, timeout=25):
@@ -27,6 +29,10 @@ def norm(s):
     s = unicodedata.normalize("NFKD", s or "")
     s = "".join(c for c in s if not unicodedata.combining(c))
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", s.lower())).strip()
+
+def norm_ar(s):
+    s = (s or "").replace("ـ", "").strip()
+    return re.sub(r"\s+", " ", s)
 
 AR_TEAM = {
     # Premier League 2026-27
@@ -68,6 +74,34 @@ def num(s, default=0):
 
 # ---------- ESPN (eng.1 / esp.1) ----------
 
+def espn_events_from(comp):
+    """Goal/card timeline from a scoreboard competition's details list."""
+    out = []
+    for det in comp.get("details", []) or []:
+        t = (det.get("type") or {})
+        tid = t.get("id")
+        if tid in ("70", "137"):
+            kind = "pen" if det.get("penaltyKick") else "goal"
+        elif tid == "97":
+            kind = "og"
+        elif tid == "94":
+            kind = "yellow"
+        elif tid == "93":
+            kind = "red"
+        else:
+            continue
+        athletes = det.get("athletesInvolved") or []
+        player = athletes[0].get("displayName") if athletes else None
+        assist = athletes[1].get("displayName") if len(athletes) > 1 else None
+        out.append({
+            "min": (det.get("clock") or {}).get("displayValue") or "",
+            "type": kind,
+            "team": (det.get("team") or {}).get("id"),
+            "player": player,
+            "assist": assist,
+        })
+    return out
+
 def espn_matches(code, days_past=40, days_future=14):
     out = []
     d0 = (NOW - timedelta(days=days_past)).date()
@@ -83,6 +117,7 @@ def espn_matches(code, days_past=40, days_future=14):
             pass
         time.sleep(0.08)
         d += timedelta(days=1)
+    teams = {}
     for ev in events:
         comp = (ev.get("competitions") or [{}])[0]
         home = away = None
@@ -93,6 +128,21 @@ def espn_matches(code, days_past=40, days_future=14):
                 away = c
         if not home or not away:
             continue
+        for c in (home, away):
+            t = c.get("team", {})
+            nm = t.get("displayName", "")
+            if nm and nm not in teams:
+                teams[nm] = {
+                    "en": nm, "ar": ar(nm),
+                    "logo": t.get("logo") or (t.get("logos") or [{}])[0].get("href"),
+                    "espn_id": t.get("id"),
+                }
+        home_id = home.get("team", {}).get("id")
+        away_id = away.get("team", {}).get("id")
+        evs = espn_events_from(comp)
+        for e in evs:
+            e["side"] = "home" if e.pop("team") == home_id else "away"
+        venue = ((comp.get("venue") or {}).get("fullName")) or ""
         out.append({
             "date": ev.get("date"),
             "home": home.get("team", {}).get("displayName", ""),
@@ -104,8 +154,10 @@ def espn_matches(code, days_past=40, days_future=14):
             "away_score": num(away.get("score"), None) if ev.get("status", {}).get("type", {}).get("state") != "pre" else None,
             "detail": ev.get("status", {}).get("type", {}).get("shortDetail", ""),
             "week": ev.get("week", {}).get("number") if isinstance(ev.get("week"), dict) else None,
+            "venue": venue,
+            "events": evs,
         })
-    return out
+    return out, teams
 
 def espn_standings(code):
     url = "https://site.api.espn.com/apis/v2/sports/soccer/%s/standings" % code
@@ -133,6 +185,25 @@ def espn_standings(code):
     return rows
 
 # ---------- Egyptian Pro League official API ----------
+
+EGY_LOGO_ALIAS = {
+    "م.السويس بتروجت": "السويس بتروجيت",
+}
+
+def egy_crests():
+    """Arabic team name -> crest URL, scraped from the league's teams page."""
+    try:
+        html = get("https://egyptianproleague.com/league/teams")
+        pairs = re.findall(
+            r'src="(https://library\.egyptianproleague\.com/Images/Teams/[^"]+)"[^>]*>\s*<figcaption[^>]*>([^<]+)<',
+            html)
+        out = {}
+        for url, name in pairs:
+            out[norm_ar(name)] = url
+        return out
+    except Exception as e:
+        sys.stderr.write("egy crests failed: %s\n" % e)
+        return {}
 
 def egy_base():
     try:
@@ -173,6 +244,8 @@ def egy_matches(base, days_past=45, days_future=21):
                 "away_score": as_ if status != "pre" else None,
                 "detail": "",
                 "week": m.get("week"),
+                "venue": m.get("stadiumName") or "",
+                "events": [],
             })
         d += timedelta(days=1)
     # fixtures with null scores in the past are likely finished but unrecorded; mark old no-score games pre only if future
@@ -254,13 +327,13 @@ def analyze(matches, standings, big):
 
 # ---------- Google News RSS (Arabic) ----------
 
-def gnews(query, days="2d", limit=8):
+def gnews(query, days="2d", limit=8, attempts=3):
     q = urllib.parse.quote("%s when:%s" % (query, days))
     url = "https://news.google.com/rss/search?q=%s&hl=ar&gl=EG&ceid=EG:ar" % q
     out = []
     try:
         raw = None
-        for attempt in range(3):
+        for attempt in range(attempts):
             try:
                 raw = get(url)
                 break
@@ -294,12 +367,13 @@ BIG = {
 }
 
 def main():
-    data = {"generated_at": NOW.isoformat(), "leagues": {}, "news": {}}
+    data = {"generated_at": NOW.isoformat(), "leagues": {}, "news": {},
+            "teams": {}, "team_news": {}}
     errors = []
 
     for key, code in (("eng", "eng.1"), ("esp", "esp.1")):
         try:
-            matches = espn_matches(code)
+            matches, teams = espn_matches(code)
             standings = espn_standings(code)
             form = compute_form(matches)
             for row in standings:
@@ -309,11 +383,15 @@ def main():
                 "matches": matches, "standings": standings,
                 "analysis": analyze(matches, standings, BIG[key]),
             }
+            for nm, t in teams.items():
+                t["lg"] = key
+                data["teams"][nm] = t
         except Exception as e:
             errors.append("%s: %s" % (key, e))
 
     try:
         base = egy_base()
+        crests = egy_crests()
         matches = egy_matches(base)
         standings = egy_standings(base)
         form = compute_form(matches)
@@ -323,6 +401,16 @@ def main():
             "matches": matches, "standings": standings,
             "analysis": analyze(matches, standings, BIG["egy"]),
         }
+        names = set()
+        for m in matches:
+            names.add(m["home"]); names.add(m["away"])
+        for nm in sorted(names):
+            nk = norm_ar(nm)
+            nk = EGY_LOGO_ALIAS.get(nk, nk)
+            data["teams"][nm] = {
+                "en": "", "ar": nm, "lg": "egy",
+                "logo": crests.get(nk), "espn_id": None,
+            }
     except Exception as e:
         errors.append("egy: %s" % e)
 
@@ -330,12 +418,21 @@ def main():
     data["news"]["esp"] = gnews("الدوري الإسباني")
     data["news"]["egy"] = gnews("الدوري المصري", days="3d")
 
+    # per-team news (one attempt each so throttling cannot stall the run)
+    for nm, t in data["teams"].items():
+        q = t["ar"] or t["en"]
+        if not q:
+            continue
+        data["team_news"][nm] = gnews('"%s" كورة' % q, days="7d", limit=5, attempts=1)
+        time.sleep(0.3)
+
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     for e in errors:
         sys.stderr.write("ERROR " + e + "\n")
-    print("ok. leagues: %s | news: %s | errors: %s" % (
+    print("ok. leagues: %s | teams: %d | team_news: %d | news: %s | errors: %s" % (
         {k: len(v["matches"]) for k, v in data["leagues"].items()},
+        len(data["teams"]), len(data["team_news"]),
         {k: len(v) for k, v in data["news"].items()}, errors))
 
 if __name__ == "__main__":
