@@ -209,6 +209,7 @@ function matches(){
     out+='<div class="lg '+k+'"><i></i>'+LN[k]+'</div><div class="card">'+r.map(matchRow).join('')+'</div>'});
   document.getElementById('list').innerHTML=out||'<div class="empty">مفيش ماتشات في اليوم ده</div>'}
 </script>
+<script>
 function openScreen(id){document.getElementById(id).classList.add('on');document.body.style.overflow='hidden'}
 function closeScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.body.style.overflow=''}
 const EVM={goal:'⚽',pen:'⚽',og:'⚽',yellow:'🟨',red:'🟥'};
