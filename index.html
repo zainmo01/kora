@@ -175,7 +175,7 @@ function fb(en){const s=(en||'?').replace(/\b(FC|CF|SC|AFC|Club|City|United)\b/g
   return '<span class="cr" style="display:inline-grid;place-items:center;background:'+COL[h%COL.length]+';color:#fff;font-size:9px;font-weight:800">'+ab+'</span>'}
 window._fb=fb;
 function crest(name){
-  const t=D.teams[name];
+  const t=(D.teams||{})[name];
   if(t&&t.logo)return '<img class="cr" src="'+t.logo+'" alt="" loading="lazy" data-fb="'+esc(name)+'" onerror="this.outerHTML=window._fb(this.dataset.fb)">';
   return fb(name)}
 function fm(f){return f?'<span class="fm">'+[...f].map(c=>'<s class="'+c+'">'+({W:'ف',D:'ت',L:'خ'})[c]+'</s>').join('')+'</span>':'—'}
@@ -246,7 +246,7 @@ function teamMatches(name){
   return a.sort((x,y)=>new Date(x.date)-new Date(y.date))}
 function teamStanding(name){for(const k of['eng','esp','egy']){const r=(D.leagues[k]?.standings||[]).find(r=>r.team===name);if(r)return{...r,lg:k}}return null}
 function openTeam(name){
-  const t=D.teams[name]||{ar:name,lg:'eng'};
+  const t=(D.teams||{})[name]||{ar:name,lg:'eng'};
   document.getElementById('st-title').textContent=t.ar||name;
   const st=teamStanding(name);
   const ms=teamMatches(name);
@@ -266,7 +266,7 @@ function openTeam(name){
       const draw=m.home_score===m.away_score;
       return '<button class="m" data-m="'+m.mid+'"><div class="tm">'+crest(m.home)+'<span class="nm">'+esc(m.home_ar)+'</span></div><div class="mid"><div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st" style="color:'+(draw?'var(--mut)':won?'var(--g)':'var(--r)')+'">'+(draw?'تعادل':won?'فوز':'خسارة')+'</div></div><div class="tm a">'+crest(m.away)+'<span class="nm">'+esc(m.away_ar)+'</span></div></button>'}).join('')+'</div>';
   }
-  const news=(D.team_news&&D.team_news[name])||[];
+  const news=((D.team_news||{})[name])||[];
   if(news.length){
     h+='<div class="sect">أخبار الفريق</div>'+news.map(n=>'<a class="nw" href="'+n.url+'" target="_blank" rel="noopener"><div class="tt">'+esc(n.title)+'</div><div class="mt"><span>'+esc(n.source)+'</span><span>'+rel(n.published)+'</span></div></a>').join('');
   }else h+='<div class="sect">أخبار الفريق</div><div class="empty">مفيش أخبار جديدة للفريق ده</div>';
@@ -275,7 +275,7 @@ function openTeam(name){
 
 const narm=s=>(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ـ/g,'').trim();
 function teamsGrid(q){
-  const items=Object.entries(D.teams).filter(([n,t])=>!lg||true);
+  const items=Object.entries(D.teams||{}).filter(([n,t])=>!lg||true);
   const flt=items.filter(([n,t])=>lg==='all'?true:t.lg===lg);
   const qq=narm(q||'');
   const list=qq?flt.filter(([n,t])=>narm(t.ar).includes(qq)||narm(n).toLowerCase().includes(qq.toLowerCase())):flt;
