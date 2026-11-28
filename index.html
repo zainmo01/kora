@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0f12">
+<title>كورة — ماتشات وترتيب وأخبار</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232ee06f'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%230c0f12' font-family='sans-serif' font-weight='bold'>ك</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0f12; --card:#14181d; --card2:#1a1f25; --line:#272e36;
+  --text:#f2f5f7; --muted:#94a0a9; --green:#2ee06f; --red:#e5484d; --gold:#e8c04a;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Tajawal',sans-serif;
+  font-size:15px;line-height:1.55;padding-bottom:76px}
+.num,time{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}
+
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 18px 10px}
+.logo{width:34px;height:34px;background:var(--green);color:#0c0f12;display:flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.brand h1{font-size:21px;font-weight:800}
+.brand .sub{color:var(--muted);font-size:12px;margin-right:auto;direction:ltr}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--muted);
+  padding:7px 14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--green);border-color:var(--green);color:#0c0f12}
+
+main{padding:14px 18px;max-width:760px;margin:0 auto}
+section{display:none}
+section.on{display:block}
+
+.note{background:var(--card);border:1px solid var(--line);border-right:3px solid var(--green);
+  padding:12px 14px;margin-bottom:16px}
+.note h3{font-size:14px;font-weight:800;color:var(--green);margin-bottom:6px}
+.note ul{list-style:none}
+.note li{font-size:13.5px;color:var(--text);padding:3px 0}
+.note li::before{content:"▪ ";color:var(--green)}
+
+.day{font-size:13px;font-weight:800;color:var(--muted);margin:18px 0 8px;
+  border-bottom:1px solid var(--line);padding-bottom:6px}
+.match{display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--line);border-right:4px solid var(--line);padding:12px 10px;margin-bottom:8px}
+.match.eng{border-right-color:#c4b5fd}.match.esp{border-right-color:var(--gold)}.match.egy{border-right-color:var(--red)}
+.match .when{flex:0 0 54px;text-align:center}
+.match .when .t{font-size:14px;font-weight:800}
+.match .when .st{font-size:11px;color:var(--muted);font-weight:700}
+.match .when .st.live{color:var(--green)}
+.match .teams{flex:1;min-width:0}
+.match .team{display:flex;align-items:center;gap:6px;padding:2px 0;font-weight:700;font-size:14px}
+.match .team .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match .score{flex:0 0 26px;text-align:left;font-weight:800;font-size:15px}
+.form{display:flex;gap:3px;flex:0 0 auto}
+.f{width:14px;height:14px;font-size:9.5px;font-weight:800;display:flex;align-items:center;
+  justify-content:center;color:#0c0f12}
+.f.W{background:var(--green)} .f.D{background:#5b6570;color:#fff} .f.L{background:var(--red)}
+.leaguetag{font-size:10.5px;font-weight:800;padding:2px 6px;color:#0c0f12;flex:0 0 auto}
+.leaguetag.eng{background:#c4b5fd}.leaguetag.esp{background:var(--gold)}.leaguetag.egy{background:var(--red);color:#fff}
+
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:13.5px}
+th,td{padding:8px 8px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11.5px;font-weight:800}
+td.team,th.team{text-align:right}
+tr:last-child td{border-bottom:none}
+tr.top td:first-child{border-right:3px solid var(--green)}
+tr.bottom td:first-child{border-right:3px solid var(--red)}
+td.rank{font-weight:800;color:var(--muted)}
+td.pts{font-weight:800}
+
+.news{display:flex;flex-direction:column;gap:8px}
+.article{background:var(--card);border:1px solid var(--line);padding:12px 14px;text-decoration:none;color:var(--text)}
+.article .t{font-weight:700;font-size:14.5px}
+.article .m{color:var(--muted);font-size:12px;margin-top:6px;display:flex;gap:8px}
+.article .m .src{font-weight:700;color:var(--gold)}
+
+.updated{color:var(--muted);font-size:11.5px;text-align:center;padding:22px 0 8px}
+
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);
+  border-top:1px solid var(--line);display:flex}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;
+  font-size:13px;font-weight:800;padding:13px 0 15px;cursor:pointer;border-top:2px solid transparent}
+nav button.on{color:var(--green);border-top-color:var(--green)}
+
+.empty{color:var(--muted);text-align:center;padding:30px 0;font-size:14px}
+@media (min-width:700px){ body{font-size:16px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">ك</div>
+    <h1>كورة</h1>
+    <span class="sub num" id="todayline"></span>
+  </div>
+  <div class="chips" id="leagueChips"></div>
+</header>
+
+<main>
+  <section id="sec-matches" class="on">
+    <div class="note" id="analysisBox" style="display:none">
+      <h3>قراءة سريعة</h3>
+      <ul id="analysisList"></ul>
+    </div>
+    <div id="matchesList"></div>
+  </section>
+
+  <section id="sec-table">
+    <div id="tablesWrap"></div>
+  </section>
+
+  <section id="sec-news">
+    <div class="news" id="newsList"></div>
+  </section>
+
+  <div class="updated" id="updatedLine"></div>
+</main>
+
+<nav>
+  <button data-sec="matches" class="on">الماتشات</button>
+  <button data-sec="table">الترتيب</button>
+  <button data-sec="news">الأخبار</button>
+</nav>
+
+<script>
+const LEAGUES = [
+  {key:'all', name:'الكل'},
+  {key:'eng', name:'الإنجليزي'},
+  {key:'esp', name:'الإسباني'},
+  {key:'egy', name:'المصري'},
+];
+const LEAGUE_AR = {eng:'الدوري الإنجليزي', esp:'الدوري الإسباني', egy:'الدوري المصري'};
+const TZ = 'Africa/Cairo';
+let DATA = null, LEAGUE = 'all';
+
+const fmtDay = new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
+const fmtDayNum = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'});
+const fmtTime = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
+const nowParts = () => new Date();
+
+function dayLabel(iso){
+  const d = new Date(iso);
+  const today = fmtDayNum.format(nowParts());
+  const tmr = fmtDayNum.format(new Date(Date.now()+864e5));
+  const dm = fmtDayNum.format(d);
+  if (dm === today) return 'اليوم';
+  if (dm === tmr) return 'بكرة';
+  return fmtDay.format(d);
+}
+function timeLabel(iso){ return fmtTime.format(new Date(iso)); }
+function relTime(iso){
+  if(!iso) return '';
+  const s = (Date.now() - new Date(iso).getTime())/1000;
+  if (s < 3600) return 'من ' + Math.max(1,Math.floor(s/60)) + ' دقيقة';
+  if (s < 86400) return 'من ' + Math.floor(s/3600) + ' ساعة';
+  return 'من ' + Math.floor(s/86400) + ' يوم';
+}
+function formSquares(f){
+  if(!f) return '';
+  return '<span class="form">' + [...f].map(c =>
+    '<span class="f '+c+'">' + ({W:'ف',D:'ت',L:'خ'})[c] + '</span>').join('') + '</span>';
+}
+function formsOf(leagueKey){
+  const m = {};
+  (DATA.leagues[leagueKey]?.standings||[]).forEach(r => m[r.team] = r.form);
+  return m;
+}
+
+function renderChips(){
+  document.getElementById('leagueChips').innerHTML = LEAGUES.map(l =>
+    '<button class="chip'+(l.key===LEAGUE?' on':'')+'" data-l="'+l.key+'">'+l.name+'</button>').join('');
+}
+function activeLeagues(){
+  return LEAGUE==='all' ? ['eng','esp','egy'] : [LEAGUE];
+}
+
+function renderMatches(){
+  const wrap = document.getElementById('matchesList');
+  const keys = activeLeagues();
+  // collect, sort by date
+  let all = [];
+  keys.forEach(k => (DATA.leagues[k]?.matches||[]).forEach(m => all.push({...m, league:k})));
+  all.sort((a,b)=> new Date(a.date) - new Date(b.date));
+  // window: from yesterday onwards
+  const cutoff = Date.now() - 864e5;
+  all = all.filter(m => new Date(m.date).getTime() >= cutoff);
+  if(!all.length){ wrap.innerHTML = '<div class="empty">مفيش ماتشات في الفترة الجاية</div>'; return; }
+  let html = '', lastDay = '';
+  const formMaps = {}; keys.forEach(k => formMaps[k] = formsOf(k));
+  all.forEach(m => {
+    const dl = dayLabel(m.date);
+    if (dl !== lastDay){ html += '<div class="day">'+dl+'</div>'; lastDay = dl; }
+    const live = m.status === 'in';
+    const done = m.status === 'post';
+    const st = live ? '<div class="st live">جاري</div>'
+             : done ? '<div class="st">انتهت</div>' : '';
+    const score = done || live
+      ? '<div class="team"><span class="nm">'+m.home_ar+'</span>'+formSquares(formMaps[m.league][m.home]||'')+'<span class="score num">'+(m.home_score??'')+'</span></div>'
+      + '<div class="team"><span class="nm">'+m.away_ar+'</span>'+formSquares(formMaps[m.league][m.away]||'')+'<span class="score num">'+(m.away_score??'')+'</span></div>'
+      : '<div class="team"><span class="nm">'+m.home_ar+'</span>'+formSquares(formMaps[m.league][m.home]||'')+'</div>'
+      + '<div class="team"><span class="nm">'+m.away_ar+'</span>'+formSquares(formMaps[m.league][m.away]||'')+'</div>';
+    html += '<div class="match '+m.league+'">'
+      + '<div class="when"><div class="t num">'+timeLabel(m.date)+'</div>'+st+'</div>'
+      + '<div class="teams">'+score+'</div>'
+      + '</div>';
+  });
+  wrap.innerHTML = html;
+
+  // analysis
+  const notes = [];
+  keys.forEach(k => (DATA.leagues[k]?.analysis||[]).forEach(a => notes.push(a)));
+  const box = document.getElementById('analysisBox');
+  if (notes.length){
+    box.style.display = '';
+    document.getElementById('analysisList').innerHTML = notes.slice(0,6).map(n=>'<li>'+n+'</li>').join('');
+  } else box.style.display = 'none';
+}
+
+function renderTables(){
+  const wrap = document.getElementById('tablesWrap');
+  const keys = activeLeagues();
+  let html = '';
+  keys.forEach(k => {
+    const rows = DATA.leagues[k]?.standings || [];
+    if(!rows.length) return;
+    const n = rows.length;
+    html += '<div class="day">'+LEAGUE_AR[k]+'</div><table>'
+      + '<tr><th></th><th class="team">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th><th>آخر 5</th></tr>'
+      + rows.map((r,i) => {
+          const cls = i < 4 ? 'top' : (i >= n-3 ? 'bottom' : '');
+          return '<tr class="'+cls+'"><td class="rank num">'+r.rank+'</td>'
+            + '<td class="team">'+r.team_ar+'</td>'
+            + '<td class="num">'+r.played+'</td><td class="num">'+r.w+'</td>'
+            + '<td class="num">'+r.d+'</td><td class="num">'+r.l+'</td>'
+            + '<td class="num">'+(r.gd>0?'+'+r.gd:r.gd)+'</td>'
+            + '<td class="pts num">'+r.pts+'</td>'
+            + '<td>'+formSquares(r.form)+'</td></tr>';
+        }).join('')
+      + '</table><div style="height:14px"></div>';
+  });
+  wrap.innerHTML = html || '<div class="empty">مفيش ترتيب متاح</div>';
+}
+
+function renderNews(){
+  const wrap = document.getElementById('newsList');
+  const keys = activeLeagues();
+  let items = [];
+  keys.forEach(k => (DATA.news[k]||[]).forEach(n => items.push({...n, league:k})));
+  items.sort((a,b)=> new Date(b.published||0) - new Date(a.published||0));
+  items = items.slice(0, 20);
+  wrap.innerHTML = items.map(n =>
+    '<a class="article" href="'+n.url+'" target="_blank" rel="noopener">'
+    + '<div class="t">'+n.title+'</div>'
+    + '<div class="m"><span class="src">'+n.source+'</span><span>'+LEAGUE_AR[n.league]+'</span><span class="num">'+relTime(n.published)+'</span></div>'
+    + '</a>').join('') || '<div class="empty">مفيش أخبار دلوقتي</div>';
+}
+
+function render(){
+  renderChips(); renderMatches(); renderTables(); renderNews();
+  const g = DATA.generated_at ? new Date(DATA.generated_at) : null;
+  document.getElementById('updatedLine').textContent =
+    g ? 'آخر تحديث: ' + fmtDay.format(g) + ' ' + fmtTime.format(g) : '';
+  document.getElementById('todayline').textContent = fmtDay.format(new Date());
+}
+
+document.getElementById('leagueChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  LEAGUE = b.dataset.l; render();
+});
+document.querySelector('nav').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x===b));
+  document.querySelectorAll('main section').forEach(s =>
+    s.classList.toggle('on', s.id === 'sec-'+b.dataset.sec));
+});
+
+fetch('data.json?t='+Date.now())
+  .then(r => r.json())
+  .then(d => { DATA = d; render();
+    const q = new URLSearchParams(location.search);
+    if (q.get('l') && LEAGUES.some(x=>x.key===q.get('l'))) { LEAGUE = q.get('l'); render(); }
+    if (q.get('sec')) document.querySelector('nav button[data-sec="'+q.get('sec')+'"]')?.click();
+  })
+  .catch(() => { document.getElementById('matchesList').innerHTML =
+    '<div class="empty">حصلت مشكلة في تحميل البيانات</div>'; });
+</script>
+</body>
+</html>
