@@ -1993,6 +1993,11 @@ setTimeout(initV7,0);
 <script>
 /* ---------- team squads (ESPN roster, free) ---------- */
 const SQ={};let SQCUR=null;
+/* Premier League player photos: photos.json maps ESPN athlete id -> PL photo code (built by scripts/photos.py, name+club matched). PL clubs only. */
+let PHM={};
+const PHP=fetch('photos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{PHM=(j&&j.p)||{}}).catch(()=>{});
+function plPhoto(id,slug){const c=slug==='eng.1'&&id&&PHM[id];return c?'https://resources.premierleague.com/premierleague25/photos/players/110x140/'+c+'.png':''}
+window._phErr=function(im){const a=im.dataset.alt;if(a){im.dataset.alt='';im.src=a}else window._silErr(im)};
 const POS_AR={G:'حراس',D:'دفاع',M:'وسط',F:'هجوم'};
 const POS_ROW={G:'حارس',D:'مدافع',M:'وسط',F:'مهاجم'};
 window._ini=function(t){return '<span class="ph ini">'+esc(t||'')+'</span>'};
@@ -2017,9 +2022,11 @@ function sqTile(a,tname,slug){
   const nm=a.displayName||a.fullName||'';
   const [f,l]=sqNames(a);
   const ini=((a.firstName||a.fullName||'?').slice(0,1)+(a.lastName||'').slice(0,1)).toUpperCase();
-  const hs=a.headshot&&a.headshot.href;
+  const hs0=a.headshot&&a.headshot.href;
+  const pl=plPhoto(a.id,slug);
+  const hs=pl||hs0;
   const lg=(D&&D.teams&&D.teams[tname]&&D.teams[tname].logo)||'';
-  const ph=hs?'<img src="'+hs+'" alt="" loading="lazy" onerror="window._silErr(this)">':SIL+(lg?'<img class="sqc" src="'+esc(lg)+'" alt="">':'');
+  const ph=hs?'<img src="'+hs+'"'+(pl&&hs0?' data-alt="'+esc(hs0)+'"':'')+' alt="" loading="lazy" onerror="window._phErr(this)">':SIL+(lg?'<img class="sqc" src="'+esc(lg)+'" alt="">':'');
   const flag=a.flag&&a.flag.href?'<img class="fl" src="'+a.flag.href+'" alt="'+esc(a.flag.alt||'')+'" title="'+esc(a.flag.alt||'')+'" loading="lazy">':'';
   const at=' data-p="'+esc(a.id||'')+'" data-s="'+esc(slug||'')+'" data-n="'+esc(nm)+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&a.position.abbreviation)||'')+'" data-age="'+esc(a.age||'')+'" data-fl="'+esc((a.flag&&a.flag.href)||'')+'" data-hs="'+esc(hs||'')+'" data-t="'+esc(tname||'')+'"';
   return '<button class="sqt"'+at+'><span class="sqi'+(hs?'':' no')+'" data-i="'+esc(ini)+'"><b class="n">'+esc(a.jersey||'')+'</b>'+ph+'</span><span class="sqf">'+(f?bdi(f):'&nbsp;')+'</span><span class="sql">'+bdi(l)+'</span><span class="sqg">'+flag+'<i class="n">'+(a.age?esc(a.age):'')+'</i></span></button>';
@@ -2060,7 +2067,7 @@ function loadSquad(name){
   const key=id+'|'+lgKey;
   if(SQ[key]){host.innerHTML=SQ[key];return}
   host.innerHTML='<div class="sect">قائمة اللاعبين</div><div class="card"><div class="sqr"><span class="sqn">بنحمّل القائمة…</span></div></div>';
-  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[lgKey]+'/teams/'+id+'/roster')
+  PHP.then(()=>fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[lgKey]+'/teams/'+id+'/roster'))
     .then(r=>r.json()).then(d=>{
       const html=squadHTML(d,name,ESPN_SLUG[lgKey]);SQ[key]=html;
       if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML=html;
@@ -2142,7 +2149,7 @@ function drawPlayer(){
   const age=(A&&A.age)||o.age||'';
   const cit=(A&&A.citizenship)||o.cit||'';
   const flag=(A&&A.flag&&A.flag.href)||o.flag||'';
-  const hs=(A&&A.headshot&&A.headshot.href)||o.hs||'';
+  const hs=plPhoto(o.id,o.slug)||(A&&A.headshot&&A.headshot.href)||o.hs||'';
   const st=statMap(c.s);
   const ss=(A&&A.statsSummary&&A.statsSummary.statistics)||[];
   ss.forEach(x=>{if(st[x.name]==null&&x.displayValue!=null)st[x.name]=x.displayValue});

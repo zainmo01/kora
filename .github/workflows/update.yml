@@ -25,10 +25,13 @@ jobs:
         run: pip install pillow
       - name: Rebuild data.json
         run: python3 scripts/update.py
+      - name: Rebuild player photo map (PL clubs; keeps old file on any failure)
+        continue-on-error: true
+        run: python3 scripts/photos.py
       - name: Commit if changed
         run: |
           git config user.name "kora-bot"
           git config user.email "kora-bot@users.noreply.github.com"
-          git add data.json crests
+          git add data.json crests photos.json
           git diff --cached --quiet || git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
