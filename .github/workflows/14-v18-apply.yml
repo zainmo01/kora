@@ -1,9 +1,11 @@
 name: v18 apply overlay
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - "v18.js"
+      - ".github/workflows/14-v18-apply.yml"
 
 permissions:
   contents: write
@@ -25,11 +27,10 @@ jobs:
           else:
               print("already there")
           PY
-      - name: Commit and remove this one-off workflow
+      - name: Commit
         run: |
           git config user.name "kora-bot"
           git config user.email "kora-bot@users.noreply.github.com"
-          git rm -q .github/workflows/v18-apply.yml
           git add index.html
           git commit -m "v18: load the channels + live feed overlay" || true
           git push
