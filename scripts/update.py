@@ -2,11 +2,13 @@
 # -*- coding: utf-8 -*-
 """Rebuild data.json for the Kora site from free public sources.
 Sources:
-  - ESPN public JSON (Premier League eng.1, LaLiga esp.1): fixtures, results,
-    standings, team crests, match events (scorers / cards)
+  - ESPN public JSON: Premier League (eng.1), LaLiga (esp.1), UEFA Champions
+    League (uefa.champions), UEFA Europa League (uefa.europa),
+    CAF Champions League (caf.champions), CAF Confederation Cup (caf.confed):
+    fixtures, results, standings (incl. CAF groups), crests, match events
   - Egyptian Pro League official API (egypl-api.azurewebsites.net): fixtures, results, standings
   - egyptianproleague.com teams page: Egyptian club crests
-  - Google News RSS (Arabic): headlines per league and per team
+  - Google News RSS (Arabic): headlines per competition and per team
 Stdlib only. All match times stored as UTC ISO; the frontend renders Africa/Cairo.
 """
 import json, re, sys, time, unicodedata, urllib.request, urllib.parse
@@ -35,7 +37,7 @@ def norm_ar(s):
     return re.sub(r"\s+", " ", s)
 
 AR_TEAM = {
-    # Premier League 2026-27
+    # Premier League
     "arsenal": "أرسنال", "brighton hove albion": "برايتون", "manchester city": "مانشستر سيتي",
     "liverpool": "ليفربول", "afc bournemouth": "بورنموث", "bournemouth": "بورنموث",
     "brentford": "برينتفورد", "leeds united": "ليدز يونايتد", "chelsea": "تشيلسي",
@@ -44,7 +46,7 @@ AR_TEAM = {
     "nottingham forest": "نوتنجهام فورست", "coventry city": "كوفنتري سيتي",
     "fulham": "فولهام", "ipswich town": "إيبسويتش تاون", "sunderland": "سندرلاند",
     "manchester united": "مانشستر يونايتد", "crystal palace": "كريستال بالاس",
-    # LaLiga 2026-27
+    # LaLiga
     "fc barcelona": "برشلونة", "barcelona": "برشلونة", "real madrid": "ريال مدريد",
     "atletico madrid": "أتلتيكو مدريد", "atletico de madrid": "أتلتيكو مدريد",
     "real betis": "ريال بيتيس", "real sociedad": "ريال سوسيداد",
@@ -57,9 +59,75 @@ AR_TEAM = {
     "levante": "ليفانتي", "levante ud": "ليفانتي", "rayo vallecano": "رايو فاليكانو",
     "valencia": "فالنسيا", "valencia cf": "فالنسيا", "getafe": "خيتافي", "getafe cf": "خيتافي",
     "elche": "إلتشي", "elche cf": "إلتشي", "malaga": "ملقا", "malaga cf": "ملقا",
+    # Champions League / Europa League
+    "bayern munich": "بايرن ميونخ", "paris saint germain": "باريس سان جيرمان",
+    "internazionale": "إنتر ميلان", "inter milan": "إنتر ميلان", "inter": "إنتر ميلان",
+    "borussia dortmund": "بوروسيا دورتموند", "napoli": "نابولي", "fc porto": "بورتو",
+    "sporting cp": "سبورتنج لشبونة", "sporting": "سبورتنج لشبونة",
+    "psv eindhoven": "أيندهوفن", "psv": "أيندهوفن", "rb leipzig": "لايبزيج",
+    "bayer leverkusen": "باير ليفركوزن", "benfica": "بنفيكا", "ac milan": "ميلان",
+    "juventus": "يوفنتوس", "as roma": "روما", "roma": "روما",
+    "aek athens": "آيك أثينا", "club brugge": "كلوب بروج", "galatasaray": "جالطة سراي",
+    "fenerbahce": "فنربخشة", "feyenoord rotterdam": "فينورد", "feyenoord": "فينورد",
+    "shakhtar donetsk": "شاختار دونيتسك", "slavia prague": "سلافيا براج",
+    "slovan bratislava": "سلوفان براتيسلافا", "vfb stuttgart": "شتوتجارت",
+    "bodo glimt": "بودو جليمت", "lask linz": "لاسك لينز", "sabah fk": "ساباه",
+    "viking fk": "فايكينج", "como": "كومو", "lens": "لانس", "lille": "ليل",
+    "az alkmaar": "ألكمار", "anderlecht": "أندرلخت", "ararat armenia": "أرارات أرمينيا",
+    "besiktas": "بشكتاش", "celtic": "سيلتيك", "dinamo zagreb": "دينامو زغرب",
+    "ferencvaros": "فيرينتسفاروش", "hapoel be er": "هبوعيل بئر السبع",
+    "jagiellonia bialystok": "ياجيلونيا", "lech poznan": "ليخ بوزنان",
+    "levski sofia": "ليفسكي صوفيا", "lillestrom": "ليلستروم", "lyon": "ليون",
+    "marseille": "مارسيليا", "nec nijmegen": "نيميخن", "nk celje": "تسيلي",
+    "ofi crete": "أوفي كريت", "olympiacos": "أولمبياكوس",
+    "omonia nicosia": "أومونيا نيقوسيا", "rb salzburg": "ريد بول سالزبورج",
+    "sk sturm graz": "شتورم جراتس", "sturm graz": "شتورم جراتس",
+    "sparta prague": "سبارتا براج", "stade rennais": "ستاد رين",
+    "tsg hoffenheim": "هوفنهايم", "torreense": "تورينسي",
+    "union st gilloise": "يونيون سانت جيلواز", "viktoria plzen": "فيكتوريا بلزن",
+    # Egyptian clubs in CAF (merge with Egyptian league teams by Arabic name)
+    "al ahly": "الأهلي", "zamalek": "الزمالك", "pyramids fc": "بيراميدز",
+    "zed fc": "زد", "al ahli tripoli": "الأهلي طرابلس",
+    # CAF Champions League
+    "al hilal omdurman": "الهلال السوداني", "al merrikh": "المريخ السوداني",
+    "el merriekh bentiu": "المريخ بنتيو",
+    "esperance sportive de tunis": "الترجي التونسي", "club africain": "النادي الأفريقي",
+    "mc alger": "مولودية الجزائر", "mamelodi sundowns": "ماميلودي صن داونز",
+    "orlando pirates": "أورلاندو بايرتس", "petro de luanda": "بترو لواندا",
+    "rsb berkane": "نهضة بركان", "tp mazembe": "تي بي مازيمبي",
+    "simba sc": "سيمبا", "young africans": "يانج أفريكانز",
+    "asec mimosas": "أسيك ميموزا", "horoya": "هورويا",
+    "fc nouadhibou": "نواذيبو", "maghreb as de fes": "المغرب الفاسي",
+    "rangers international": "رينجرز إنترناشونال", "15 de agosto": "15 أغسطس",
+    "african stars": "أفريكان ستارز", "apr fc": "آي بي آر",
+    "asswehly sc": "السويحلي", "cffc": "سي إف إف سي", "cffa": "سي إف إف إيه",
+    "colombe sportiv du dja et lobo": "كولومب سبورتيف",
+    "sidama coffee": "سيداما كوفي", "teungueth": "تونجيث",
+    "wiliete sc": "ويليتي", "scottland mabvuku": "سكوتلاند",
+    "san pedro": "سان بيدرو", "star sport academy": "ستار سبورت",
+    # CAF Confederation Cup
+    "as far": "الجيش الملكي", "raja casablanca": "الرجاء",
+    "usm alger": "اتحاد العاصمة", "cr belouizdad": "شباب بلوزداد",
+    "club sportif sfaxien": "الصفاقسي", "esperence sportive de zarzis": "الترجي الزرزيسي",
+    "kaizer chiefs": "كايزر تشيفز", "as maniema union": "مانيما يونيون",
+    "asko kara": "أسكو كارا", "azam fc": "عزام", "kabuscorp": "كابوسكورب",
+    "rayon sport": "رايون سبورت", "red arrows": "ريد أروز",
+    "real bamako": "ريال باماكو", "tusker fc": "توسكر",
+    "durban city": "ديربان سيتي", "douanes": "الجمارك",
+    "diarra": "ديارا", "co korhogo": "كورهوجو", "dc virunga": "دي سي فيرونجا",
+    "kitara fc": "كيتارا", "singida black stars": "سينجيدا بلاك ستارز",
+    "the panthers fc": "ذا بانثرز", "welwalo adigrat": "ولوالو أديجرات",
+    "afad plateau": "آفاد بلاتو", "associacao black bulls": "بلاك بولز",
+    "cd primeiro de agosto": "بريميرو دي أجوستو",
+    "el kanemi warriors": "الكانيمي ووريورز",
 }
 
 def ar(name):
+    return AR_TEAM.get(norm(name), name)
+
+def tkey(name):
+    """Canonical team key: Arabic name when mapped (merges e.g. ESPN 'Al Ahly'
+    with the Egyptian league's 'الأهلي'), else the English display name."""
     return AR_TEAM.get(norm(name), name)
 
 def state_of(ev_status):
@@ -72,10 +140,9 @@ def num(s, default=0):
     except (TypeError, ValueError):
         return default
 
-# ---------- ESPN (eng.1 / esp.1) ----------
+# ---------- ESPN ----------
 
 def espn_events_from(comp):
-    """Goal/card timeline from a scoreboard competition's details list."""
     out = []
     for det in comp.get("details", []) or []:
         t = (det.get("type") or {})
@@ -104,6 +171,7 @@ def espn_events_from(comp):
 
 def espn_matches(code, days_past=40, days_future=14):
     out = []
+    teams = {}
     d0 = (NOW - timedelta(days=days_past)).date()
     d1 = (NOW + timedelta(days=days_future)).date()
     events = []
@@ -117,7 +185,6 @@ def espn_matches(code, days_past=40, days_future=14):
             pass
         time.sleep(0.08)
         d += timedelta(days=1)
-    teams = {}
     for ev in events:
         comp = (ev.get("competitions") or [{}])[0]
         home = away = None
@@ -128,11 +195,15 @@ def espn_matches(code, days_past=40, days_future=14):
                 away = c
         if not home or not away:
             continue
+        hn = home.get("team", {}).get("displayName", "")
+        an = away.get("team", {}).get("displayName", "")
+        if not hn or not an or hn.startswith("TBD") or an.startswith("TBD"):
+            continue
         for c in (home, away):
             t = c.get("team", {})
             nm = t.get("displayName", "")
-            if nm and nm not in teams:
-                teams[nm] = {
+            if nm and tkey(nm) not in teams:
+                teams[tkey(nm)] = {
                     "en": nm, "ar": ar(nm),
                     "logo": t.get("logo") or (t.get("logos") or [{}])[0].get("href"),
                     "espn_id": t.get("id"),
@@ -143,18 +214,18 @@ def espn_matches(code, days_past=40, days_future=14):
         for e in evs:
             e["side"] = "home" if e.pop("team") == home_id else "away"
         venue = ((comp.get("venue") or {}).get("fullName")) or ""
+        vowner = venue_owner(venue, tkey(hn), tkey(an))
         out.append({
             "date": ev.get("date"),
-            "home": home.get("team", {}).get("displayName", ""),
-            "away": away.get("team", {}).get("displayName", ""),
-            "home_ar": ar(home.get("team", {}).get("displayName", "")),
-            "away_ar": ar(away.get("team", {}).get("displayName", "")),
+            "home": tkey(hn), "away": tkey(an),
+            "home_ar": ar(hn), "away_ar": ar(an),
             "status": state_of(ev.get("status")),
             "home_score": num(home.get("score"), None) if ev.get("status", {}).get("type", {}).get("state") != "pre" else None,
             "away_score": num(away.get("score"), None) if ev.get("status", {}).get("type", {}).get("state") != "pre" else None,
             "detail": ev.get("status", {}).get("type", {}).get("shortDetail", ""),
             "week": ev.get("week", {}).get("number") if isinstance(ev.get("week"), dict) else None,
             "venue": venue,
+            "venue_owner": vowner,
             "events": evs,
         })
     return out, teams
@@ -165,24 +236,108 @@ def espn_standings(code):
     children = data.get("children") or []
     if not children:
         return []
-    entries = (children[0].get("standings") or {}).get("entries") or []
+    multi = len(children) > 1
     rows = []
-    for e in entries:
-        stats = {s.get("name"): s for s in e.get("stats", [])}
-        def sv(name, default=0):
-            v = stats.get(name, {})
-            return num(v.get("value"), default) if v.get("value") is not None else default
-        form = (stats.get("form") or {}).get("displayValue") or ""
-        rows.append({
-            "rank": sv("rank", len(rows) + 1),
-            "team": e.get("team", {}).get("displayName", ""),
-            "team_ar": ar(e.get("team", {}).get("displayName", "")),
-            "played": sv("gamesPlayed"), "w": sv("wins"), "d": sv("ties"), "l": sv("losses"),
-            "gd": sv("pointDifferential"), "pts": sv("points"),
-            "form": form,
-        })
-    rows.sort(key=lambda r: r["rank"])
+    for ch in children:
+        gid = None
+        if multi:
+            m = re.search(r"Group\s+([A-Z])", ch.get("name") or "")
+            gid = m.group(1) if m else (ch.get("abbreviation") or ch.get("name") or "")
+        entries = (ch.get("standings") or {}).get("entries") or []
+        for e in entries:
+            stats = {s.get("name"): s for s in e.get("stats", [])}
+            def sv(name, default=0):
+                v = stats.get(name, {})
+                return num(v.get("value"), default) if v.get("value") is not None else default
+            form = (stats.get("form") or {}).get("displayValue") or ""
+            nm = e.get("team", {}).get("displayName", "")
+            rows.append({
+                "rank": sv("rank", len(rows) + 1),
+                "team": tkey(nm), "team_ar": ar(nm),
+                "played": sv("gamesPlayed"), "w": sv("wins"), "d": sv("ties"), "l": sv("losses"),
+                "gd": sv("pointDifferential"), "pts": sv("points"),
+                "form": form,
+                "group": gid,
+            })
+    rows.sort(key=lambda r: ((r["group"] or ""), r["rank"]))
     return rows
+
+
+# ---------- stadium ownership (match screen) ----------
+# venue -> owning team (canonical key). A stadium whose owner is not one of the
+# two teams, or an unknown stadium, is reported as neutral ground.
+STADIUM_ALIASES = [
+    ("anfield", ["ليفربول"]),
+    ("etihad stadium", ["مانشستر سيتي"]),
+    ("emirates stadium", ["أرسنال"]),
+    ("old trafford", ["مانشستر يونايتد"]),
+    ("stamford bridge", ["تشيلسي"]),
+    ("tottenham hotspur stadium", ["توتنهام"]),
+    ("st james", ["نيوكاسل يونايتد"]),
+    ("villa park", ["أستون فيلا"]),
+    ("goodison", ["إيفرتون"]),
+    ("amex", ["برايتون"]),
+    ("selhurst", ["كريستال بالاس"]),
+    ("craven cottage", ["فولهام"]),
+    ("london stadium", ["وست هام"]),
+    ("stadium of light", ["سندرلاند"]),
+    ("elland road", ["ليدز يونايتد"]),
+    ("bernabeu", ["ريال مدريد"]),
+    ("camp nou", ["برشلونة"]), ("lluis companys", ["برشلونة"]),
+    ("metropolitano", ["أتلتيكو مدريد"]),
+    ("sanchez pizjuan", ["إشبيلية"]),
+    ("benito villamarin", ["ريال بيتيس"]),
+    ("la ceramica", ["فياريال"]),
+    ("san mames", ["أتلتيك بيلباو"]),
+    ("mestalla", ["فالنسيا"]),
+    ("reale arena", ["ريال سوسيداد"]), ("anoeta", ["ريال سوسيداد"]),
+    ("balaidos", ["سيلتا فيجو"]),
+    ("mendizorroza", ["ألافيس"]),
+    ("el sadar", ["أوساسونا"]),
+    ("allianz arena", ["بايرن ميونخ"]),
+    ("signal iduna", ["بوروسيا دورتموند"]), ("westfalenstadion", ["بوروسيا دورتموند"]),
+    ("parc des princes", ["باريس سان جيرمان"]),
+    ("san siro", ["إنتر ميلان", "ميلان"]), ("giuseppe meazza", ["إنتر ميلان", "ميلان"]),
+    ("allianz stadium", ["يوفنتوس"]),
+    ("stadio olimpico", ["روما"]), ("olimpico", ["روما"]),
+    ("diego armando maradona", ["نابولي"]),
+    ("estadio da luz", ["بنفيكا"]),
+    ("estadio do dragao", ["بورتو"]),
+    ("jose alvalade", ["سبورتنج لشبونة"]),
+    ("philips stadion", ["أيندهوفن"]),
+    ("celtic park", ["سيلتيك"]),
+    ("groupama stadium", ["ليون"]),
+    ("velodrome", ["مارسيليا"]),
+    ("jan breydel", ["كلوب بروج"]),
+    ("de kuip", ["فينورد"]),
+    ("johan cruyff", ["أياكس"]),
+    ("ptuj", ["تسيلي"]),
+]
+
+def venue_owner(venue, home, away):
+    """Team key that owns the stadium, or None for neutral/unknown ground."""
+    if not venue:
+        return None
+    vl = norm(venue)
+    va = norm_ar(venue)
+    for side in (home, away):
+        if not side:
+            continue
+        sl = norm(side)
+        sa = norm_ar(side)
+        if sl and sl in vl:
+            return side
+        if sa and len(sa) > 2 and sa in va:
+            return side
+    for sub, owners in STADIUM_ALIASES:
+        if sub in vl:
+            for o in owners:
+                if o == home:
+                    return o
+            for o in owners:
+                if o == away:
+                    return o
+    return None
 
 # ---------- Egyptian Pro League official API ----------
 
@@ -191,7 +346,6 @@ EGY_LOGO_ALIAS = {
 }
 
 def egy_crests():
-    """Arabic team name -> crest URL, scraped from the league's teams page."""
     try:
         html = get("https://egyptianproleague.com/league/teams")
         pairs = re.findall(
@@ -228,7 +382,7 @@ def egy_matches(base, days_past=45, days_future=21):
         for m in items or []:
             date = (m.get("date") or "").replace(" ", "T")
             if date and not date.endswith("Z") and "+" not in date:
-                date += "Z"  # treat as UTC; adjusted below if needed
+                date += "Z"
             hs, as_ = m.get("homeScore"), m.get("awayScore")
             status = "post" if hs is not None and m.get("isPlayed", True) else "pre"
             if m.get("status") in (None,):
@@ -245,10 +399,10 @@ def egy_matches(base, days_past=45, days_future=21):
                 "detail": "",
                 "week": m.get("week"),
                 "venue": m.get("stadiumName") or "",
+                "venue_owner": venue_owner(m.get("stadiumName") or "", m.get("homeTeamName") or "", m.get("awayTeamName") or ""),
                 "events": [],
             })
         d += timedelta(days=1)
-    # fixtures with null scores in the past are likely finished but unrecorded; mark old no-score games pre only if future
     for m in out:
         if m["home_score"] is None and m["date"] and m["date"] < NOW.isoformat():
             m["status"] = "pre"
@@ -270,6 +424,7 @@ def egy_standings(base):
             "gd": (r.get("goalsScored") or 0) - (r.get("goalsConceded") or 0),
             "pts": r.get("points") or 0,
             "form": "",
+            "group": None,
         })
     out.sort(key=lambda r: r["rank"])
     return out
@@ -277,7 +432,6 @@ def egy_standings(base):
 # ---------- form (last 5) from results ----------
 
 def compute_form(matches):
-    """Return {team: 'WDLWW' oldest-first} for finished matches."""
     results = [m for m in matches if m["status"] == "post"
                and m.get("home_score") is not None and m.get("date")]
     results.sort(key=lambda m: m["date"])
@@ -301,7 +455,7 @@ def analyze(matches, standings, big):
     if standings:
         lead = standings[0]
         notes.append("%s في الصدارة برصيد %d نقطة" % (lead["team_ar"], lead["pts"]))
-        if len(standings) > 1:
+        if len(standings) > 1 and not standings[0].get("group"):
             gap = lead["pts"] - standings[1]["pts"]
             if gap > 0:
                 notes.append("الفارق مع الوصيف %s: %d نقطة" % (standings[1]["team_ar"], gap))
@@ -361,17 +515,53 @@ def gnews(query, days="2d", limit=8, attempts=3):
     return out
 
 BIG = {
-    "eng": {"Arsenal", "Manchester City", "Liverpool", "Chelsea", "Manchester United", "Tottenham Hotspur", "Newcastle United"},
-    "esp": {"FC Barcelona", "Real Madrid", "Atlético de Madrid", "Atletico Madrid", "Sevilla", "Real Betis", "Villarreal"},
+    "eng": {"أرسنال", "مانشستر سيتي", "ليفربول", "تشيلسي", "مانشستر يونايتد", "توتنهام", "نيوكاسل يونايتد"},
+    "esp": {"برشلونة", "ريال مدريد", "أتلتيكو مدريد", "إشبيلية", "ريال بيتيس", "فياريال"},
     "egy": {"الأهلي", "الزمالك", "بيراميدز", "المصري", "الاتحاد السكندري", "الإسماعيلي"},
+    "ucl": {"ريال مدريد", "برشلونة", "أرسنال", "مانشستر سيتي", "ليفربول", "بايرن ميونخ", "باريس سان جيرمان", "إنتر ميلان"},
+    "uel": {"ميلان", "يوفنتوس", "أستون فيلا", "روما", "ليون", "بنفيكا"},
+    "caf": {"الأهلي", "الزمالك", "بيراميدز", "الترجي التونسي", "ماميلودي صن داونز"},
+    "ccaf": {"الأهلي", "الزمالك", "بيراميدز", "الجيش الملكي", "الرجاء"},
 }
+
+ESPN_LEAGUES = (
+    ("eng", "eng.1"),
+    ("esp", "esp.1"),
+    ("ucl", "uefa.champions"),
+    ("uel", "uefa.europa"),
+    ("caf", "caf.champions"),
+    ("ccaf", "caf.confed"),
+)
+
+# per-team news only for these leagues (keeps the cron run fast)
+NEWS_TEAM_LEAGUES = {"eng", "esp", "egy", "ucl", "uel"}
 
 def main():
     data = {"generated_at": NOW.isoformat(), "leagues": {}, "news": {},
             "teams": {}, "team_news": {}}
     errors = []
 
-    for key, code in (("eng", "eng.1"), ("esp", "esp.1")):
+    def add_team(nm, info, lgkey):
+        """Merge a team into data['teams'] under its canonical key."""
+        key = nm  # already canonical from espn_matches
+        if key in data["teams"]:
+            t = data["teams"][key]
+            if lgkey not in t["lgs"]:
+                t["lgs"].append(lgkey)
+            if not t.get("logo") and info.get("logo"):
+                t["logo"] = info["logo"]
+            if not t.get("en") and info.get("en"):
+                t["en"] = info["en"]
+            if not t.get("espn_id") and info.get("espn_id"):
+                t["espn_id"] = info["espn_id"]
+        else:
+            data["teams"][key] = {
+                "en": info.get("en", ""), "ar": info.get("ar") or nm,
+                "lgs": [lgkey], "logo": info.get("logo"),
+                "espn_id": info.get("espn_id"),
+            }
+
+    for key, code in ESPN_LEAGUES:
         try:
             matches, teams = espn_matches(code)
             standings = espn_standings(code)
@@ -381,11 +571,10 @@ def main():
                     row["form"] = form[row["team"]]
             data["leagues"][key] = {
                 "matches": matches, "standings": standings,
-                "analysis": analyze(matches, standings, BIG[key]),
+                "analysis": analyze(matches, standings, BIG.get(key, set())),
             }
             for nm, t in teams.items():
-                t["lg"] = key
-                data["teams"][nm] = t
+                add_team(nm, t, key)
         except Exception as e:
             errors.append("%s: %s" % (key, e))
 
@@ -407,19 +596,23 @@ def main():
         for nm in sorted(names):
             nk = norm_ar(nm)
             nk = EGY_LOGO_ALIAS.get(nk, nk)
-            data["teams"][nm] = {
-                "en": "", "ar": nm, "lg": "egy",
-                "logo": crests.get(nk), "espn_id": None,
-            }
+            add_team(nm, {"en": "", "ar": nm,
+                          "logo": crests.get(nk), "espn_id": None}, "egy")
     except Exception as e:
         errors.append("egy: %s" % e)
 
     data["news"]["eng"] = gnews("الدوري الإنجليزي")
     data["news"]["esp"] = gnews("الدوري الإسباني")
     data["news"]["egy"] = gnews("الدوري المصري", days="3d")
+    data["news"]["ucl"] = gnews("دوري أبطال أوروبا")
+    data["news"]["uel"] = gnews("الدوري الأوروبي")
+    data["news"]["caf"] = gnews("دوري أبطال أفريقيا", days="3d")
+    data["news"]["ccaf"] = gnews("كأس الكونفدرالية الأفريقية", days="3d")
 
     # per-team news (one attempt each so throttling cannot stall the run)
     for nm, t in data["teams"].items():
+        if not set(t.get("lgs", [])) & NEWS_TEAM_LEAGUES:
+            continue
         q = t["ar"] or t["en"]
         if not q:
             continue
