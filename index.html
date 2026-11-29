@@ -513,7 +513,7 @@ function crest(name){
   const t=(D.teams||{})[name];
   if(t&&t.logo)return '<img class="cr" src="'+t.logo+'" alt="" loading="lazy" data-fb="'+esc(name)+'" onerror="this.outerHTML=window._fb(this.dataset.fb)">';
   return fb(name)}
-function fm(f){return f?'<span class="fm">'+[...f].map(c=>'<s class="'+c+'">'+({W:'ف',D:'ت',L:'خ'})[c]+'</s>').join('')+'</span>':'—'}
+function fm(f){return f?'<span class="fm">'+[...f].reverse().map(c=>'<s class="'+c+'">'+({W:'ف',D:'ت',L:'خ'})[c]+'</s>').join('')+'</span>':'—'}
 function keys(){const have=LK.filter(k=>D.leagues&&D.leagues[k]);return (lg==='all'||lg==='fav')?have:have.filter(k=>k===lg)}
 function all(){let a=[];keys().forEach(k=>(D.leagues[k]?.matches||[]).forEach(m=>a.push({...m,lg:k,mid:k+'_'+m.date+'_'+m.home})));
   if(lg==='fav')a=a.filter(m=>isFav(m.home)||isFav(m.away));
