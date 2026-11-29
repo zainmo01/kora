@@ -636,6 +636,10 @@ def gnews(query, days="2d", limit=8, attempts=3):
                 published = parsedate_to_datetime(pub).astimezone(timezone.utc).isoformat()
             except Exception:
                 published = None
+            title = re.sub(r"\s+", " ", title).strip()
+            if source:
+                title = re.sub(r"\s*[|\-\u2013\u2014]\s*" + re.escape(source.strip()) + r"\s*$", "", title)
+            title = re.sub(r"\s*(\.{2,}|\u2026)\s*$", "", title).strip()
             out.append({"title": title.strip(), "source": source,
                         "url": item.findtext("link") or "", "published": published})
     except Exception as e:
@@ -653,6 +657,8 @@ def clean_news(items, names, limit):
     out, seen, per = [], set(), {}
     for it in sorted(items, key=lambda x: x.get("published") or "", reverse=True):
         t = it["title"]
+        if len(t.strip()) < 20:
+            continue
         if NEWS_JUNK.search(t.strip()) or re.search(r"[\u3000-\u9fff]", t + it["source"]):
             continue
         if re.search(r"للشباب|تحت 1[0-9]|تحت 2[0-9]|سجن |إحصائي", t):

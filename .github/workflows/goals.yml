@@ -1,0 +1,29 @@
+name: Goal alerts
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One watcher at a time. A new one waits for the running one to finish,
+# so there is no gap and no double sending.
+concurrency:
+  group: goal-alerts
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Watch live games and send goal alerts
+        env:
+          RUN_SECONDS: "20400"
+        run: python3 -u scripts/goals.py

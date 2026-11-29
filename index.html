@@ -560,6 +560,7 @@ td.tn[data-t]{cursor:pointer}
 @media(min-width:900px){#squadbox{max-width:none}.sqgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.sqlab{flex-basis:44px}.sqlab span{font-size:17px}.sqi.no b{font-size:44px}.sqi img.sqc{width:30px;height:30px}.sql{font-size:15.5px}.sqf{font-size:12.5px}}
 </style>
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#b11226">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -642,7 +643,7 @@ const LK=Object.keys(LN);
 let D=null,lg='all',day=null;
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem('kora_fav')||'[]')}catch(e){}
 const isFav=n=>FAV.includes(n);
-function toggleFav(n){FAV=isFav(n)?FAV.filter(x=>x!==n):[...FAV,n];try{localStorage.setItem('kora_fav',JSON.stringify(FAV))}catch(e){}}
+function toggleFav(n){FAV=isFav(n)?FAV.filter(x=>x!==n):[...FAV,n];try{localStorage.setItem('kora_fav',JSON.stringify(FAV))}catch(e){};if(window.hfPushSync)setTimeout(hfPushSync,300)}
 const key=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(d));
 const wd=d=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:TZ,weekday:'short'}).format(new Date(d));
 const dm=d=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'numeric',month:'numeric'}).format(new Date(d));
@@ -1616,7 +1617,7 @@ function openTeam(name){
   }
   const news=((D.team_news||{})[name])||[];
   if(news.length){
-    h+='<div class="sect">آخر أخبار الفريق</div>'+news.map(n=>'<div class="nw"><div class="tt"><div class="tx">'+esc(n.title)+'</div></div><div class="mt"><span>'+esc(n.source)+'</span><span>'+rel(n.published)+'</span></div></div>').join('');
+    h+='<div class="sect">آخر أخبار الفريق</div>'+news.map(n=>'<div class="nw"><div class="tt"><div class="tx">'+esc(cleanT(n.title,n.source))+'</div></div><div class="mt"><span>'+rel(n.published)+'</span></div></div>').join('');
   }else h+='<div class="sect">أخبار الفريق</div><div class="empty">مفيش أخبار عن الفريق ده في آخر 4 أيام</div>';
   document.getElementById('st-body').innerHTML=h;
   openScreen('sc-team');
@@ -1668,9 +1669,15 @@ function newsTeam(title){
   let best=null;
   for(const [n,t] of Object.entries(D.teams||{})){const a=narm(t.ar);if(a.length>=4&&narm(title).includes(a)&&(!best||a.length>best[1]))best=[n,a.length]}
   return best?best[0]:null}
+var NSRC=null;
+function cleanT(t,src){
+  if(!NSRC){NSRC=new Set();[D.news,D.team_news].forEach(o=>Object.values(o||{}).forEach(a=>a.forEach(x=>{if(x.source)NSRC.add(x.source.trim())})))}
+  t=String(t||'').replace(/\s+/g,' ').trim();
+  for(let i=0;i<2;i++){const m=t.match(/^(.*\S)\s*[|\-–—]\s*([^|\-–—]{2,40})$/);if(m&&(NSRC.has(m[2].trim())||(src&&m[2].trim()===src.trim())))t=m[1].trim();else break}
+  return t.replace(/\s*(\.{2,}|…)\s*$/,'').trim()}
 function newsCard(n){
   const tn=n.team||newsTeam(n.title);
-  return '<div class="nw"><div class="tt">'+(tn?crest(tn):'')+'<div class="tx">'+(tn?'<span class="tn2">'+esc(D.teams[tn].ar)+'</span>':'')+esc(n.title)+'</div></div><div class="mt">'+(n.lg?'<span class="tag '+n.lg+'">'+LSHORT[n.lg]+'</span>':'')+'<span>'+esc(n.source)+'</span><span>'+rel(n.published)+'</span></div></div>'}
+  return '<div class="nw"><div class="tt">'+(tn?crest(tn):'')+'<div class="tx">'+(tn?'<span class="tn2">'+esc(D.teams[tn].ar)+'</span>':'')+esc(cleanT(n.title,n.source))+'</div></div><div class="mt">'+(n.lg?'<span class="tag '+n.lg+'">'+LSHORT[n.lg]+'</span>':'')+'<span>'+rel(n.published)+'</span></div></div>'}
 function news(){
   let it=[];
   if(lg==='fav'){FAV.forEach(f=>((D.team_news||{})[f]||[]).forEach(n=>it.push({...n,team:f})))}
@@ -1963,9 +1970,9 @@ function toggleAlerts(){
   try{localStorage.setItem('kora_alerts',ALERTS?'1':'0')}catch(e){}
   if(ALERTS){
     if(('Notification' in window)&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}
-    toast(FAV.length?'🔔 تمام. هأقولك أول ما فريقك يسجل':'🔔 التنبيهات شغالة. علّم فرقك بـ⭐ الأول');
+    toast('⏳ بشغّل الإشعارات...');if(window.hfPushOn)hfPushOn().then(m=>toast(m));
     const snap=scoresKey();favLeagues().forEach(k=>fetchScoreboard(k,true,snap));
-  }else toast('🔕 تنبيهات الأهداف اتقفلت');
+  }else{toast('🔕 تنبيهات الأهداف اتقفلت');if(window.hfPushOff)hfPushOff()}
   bellUI();
 }
 function fetchScoreboard(k,silent,snap){
@@ -1988,7 +1995,7 @@ function fetchScoreboard(k,silent,snap){
         const clock=(ev.status&&ev.status.displayClock)||'';
         const msg='⚽ '+(hk||hn)+' '+hs+' - '+as_+' '+(ak||an)+(clock?' · '+clock:'');
         toast(msg);beep(940);
-        if(('Notification' in window)&&Notification.permission==='granted'){try{new Notification('هدف! هتاف',{body:msg,tag:ev.id,icon:'icon.svg'})}catch(e){}}
+        if(!window.HF_PUSH_ON&&('Notification' in window)&&Notification.permission==='granted'){try{new Notification('هدف! هتاف',{body:msg,tag:ev.id,icon:'icon.svg'})}catch(e){}}
       }
     });
     saveScores(snap);
@@ -2461,5 +2468,12 @@ window.matches=function(){_m();
 matches();
 </script>
 <script src="v18.js"></script>
+<style>
+/* v19: clear news */
+.nw .tt{font-size:16px;font-weight:700;line-height:1.8;color:var(--text)}
+.nw .mt{margin-top:8px;font-size:12px}
+.nw .tn2{font-size:12.5px;margin-bottom:2px}
+</style>
+<script src="push.js"></script>
 </body>
 </html>
