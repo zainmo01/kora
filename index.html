@@ -2162,6 +2162,8 @@ function highlights(ms){
       cards+='<button class="qcard" data-t="'+esc(f)+'">'+crest(f)+'<div><div class="qn">'+esc(t.ar||f)+'</div><div class="qs">'+(sub||'لسه مافيش ترتيب')+'</div></div><div class="qm">'+(right||'')+'</div></button>';
     });
     if(cards)h+='<div class="sect">فريقي</div><div class="qv">'+cards+'</div>';
+  }else{
+    h+='<div class="sect">فريقي</div><div class="qv"><button class="qcard" data-nav="teams"><div class="qm" style="font-size:22px">⭐</div><div><div class="qn">علّم فريقك المفضل</div><div class="qs">دوس هنا واختار فريقك من قائمة الفرق، وهتلاقي مركزه ونقطته وماتشه الجاي أول الصفحة.</div></div></button></div>';
   }
   const heroEl=document.querySelector('#hero .hero');
   const heroMid=heroEl?heroEl.getAttribute('data-m'):null;
@@ -2192,6 +2194,8 @@ function initV9(){
   });
   const hl=document.getElementById('hl');
   if(hl)hl.addEventListener('click',e=>{
+    const nv=e.target.closest('[data-nav]');
+    if(nv){const b=document.querySelector('#nav button[data-s="'+nv.dataset.nav+'"]');if(b)b.click();return}
     const m=e.target.closest('[data-m]');
     if(m){openMatch(m.getAttribute('data-m'));return}
     const t=e.target.closest('[data-t]');if(t)openTeam(t.dataset.t);
