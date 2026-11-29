@@ -11,13 +11,17 @@ Sources:
   - Google News RSS (Arabic): headlines per competition and per team
 Stdlib only. All match times stored as UTC ISO; the frontend renders Africa/Cairo.
 """
-import json, re, sys, time, unicodedata, urllib.request, urllib.parse
+import json, os, re, sys, time, unicodedata, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) kora-site/2.0"}
 NOW = datetime.now(timezone.utc)
+# KORA_FAST keeps local test runs short; the workflow always does a full build.
+FAST = bool(os.environ.get("KORA_FAST"))
+PAST = 6 if FAST else 28
+FUT = 6 if FAST else 12
 
 def get(url, timeout=25):
     req = urllib.request.Request(url, headers=UA)
@@ -30,7 +34,10 @@ def get_json(url):
 def norm(s):
     s = unicodedata.normalize("NFKD", s or "")
     s = "".join(c for c in s if not unicodedata.combining(c))
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", s.lower())).strip()
+    s = (s.lower().replace("\u00f8", "o").replace("\u00e6", "ae").replace("\u00f0", "d")
+         .replace("\u00fe", "th").replace("\u0142", "l").replace("\u0111", "d"))
+    s = re.sub(r"[^a-z0-9]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
 
 def norm_ar(s):
     s = (s or "").replace("ـ", "").strip()
@@ -125,6 +132,98 @@ AR_TEAM = {
 def ar(name):
     return AR_TEAM.get(norm(name), name)
 
+# extra Arabic names (kept separate so the table above stays readable)
+AR_TEAM.update({
+    # Serie A
+    "lazio": "لاتسيو", "as roma": "روما", "bologna": "بولونيا", "cagliari": "كالياري",
+    "genoa": "جنوى", "atalanta": "أتالانتا", "torino": "تورينو", "monza": "مونزا",
+    "lecce": "ليتشي", "fiorentina": "فيورنتينا", "sassuolo": "ساسولو", "parma": "بارما",
+    "venezia": "فينيسيا", "udinese": "أودينيزي", "frosinone": "فروزينوني",
+    # Bundesliga
+    "sc freiburg": "فرايبورج", "werder bremen": "فيردر بريمن",
+    "eintracht frankfurt": "آينتراخت فرانكفورت", "fc cologne": "كولن",
+    "sc paderborn 07": "بادربورن", "mainz": "ماينز", "mainz 05": "ماينز",
+    "sv elversberg": "إلفرسبرج", "hamburg sv": "هامبورج", "fc augsburg": "أوجسبورج",
+    "schalke 04": "شالكه", "1 fc union berlin": "يونيون برلين",
+    "borussia monchengladbach": "مونشنغلادباخ",
+    # Ligue 1
+    "paris fc": "باريس إف سي", "brest": "بريست", "nice": "نيس", "as monaco": "موناكو",
+    "monaco": "موناكو", "lorient": "لوريان", "toulouse": "تولوز", "le mans": "لومان",
+    "strasbourg": "ستراسبورج", "aj auxerre": "أوكسير", "troyes": "تروا",
+    "angers": "أنجيه", "le havre ac": "لوهافر", "le havre": "لوهافر",
+    # Conference League
+    "sint truidense": "سينت ترودن", "ajax amsterdam": "أياكس", "ajax": "أياكس",
+    "panathinaikos": "باناثينايكوس", "fc lugano": "لوجانو", "fc twente": "تفينتي",
+    "trabzonspor": "طرابزون سبور", "braga": "براجا", "mjallby aif": "ميالبي",
+    "f c kobenhavn": "كوبنهاجن", "fc kobenhavn": "كوبنهاجن", "sk brann": "بران",
+    "universitatea craiova": "كرايوفا", "hajduk split": "هايدوك سبليت", "agf": "آرهوس",
+    "jablonec": "يابلونيك", "red star belgrade": "النجم الأحمر",
+    "fc nordsjaelland": "نورشيلاند", "egnatia": "إغناتيا", "kaa gent": "جينت",
+    "kairat almaty": "كايرات ألماتي", "iberia 1999": "إيبيريا",
+    "fc midtjylland": "ميتييلاند", "borac banja luka": "بوراتس بانيا لوكا",
+    "riga fc": "ريجا", "inter d escaldes": "إنتر إسكالديس",
+    "lincoln red imps": "لينكولن", "fc thun": "ثون", "kauno zalgiris": "كاونو",
+    "cska sofia": "سسكا صوفيا", "heart of midlothian": "هارتس", "pafos": "بافوس",
+    "kups kuopio": "كوبس",
+    # Saudi Pro League
+    "al hilal": "الهلال السعودي", "al qadsiah": "القادسية", "al nassr": "النصر",
+    "al ahli": "الأهلي السعودي", "al ittihad": "الاتحاد", "neom sc": "نيوم",
+    "al ettifaq": "الاتفاق", "al shabab": "الشباب", "al diriyah": "الدرعية",
+    "al khaleej": "الخليج", "al kholood": "الخلود", "al riyadh": "الرياض",
+    "al fayha": "الفيحاء", "al faisaly": "الفيصلي", "al hazem": "الحزم",
+    "al fateh": "الفتح", "al taawoun": "التعاون", "abha": "أبها",
+    # misc African clubs
+    "aspl 2000": "بورت لويس 2000", "cffa": "سي إف إف إيه",
+    "scottland mabvuku": "سكوتلاند",
+})
+
+# Crests for clubs ESPN ships without a logo (mostly African sides).
+CREST_OVERRIDE = {
+    "15 أغسطس": "https://upload.wikimedia.org/wikipedia/en/d/d3/CD_Primeiro_de_Agosto_%28logo%29.png",
+    "ASPL 2000": "https://upload.wikimedia.org/wikipedia/en/3/3f/AS_Port_Louis_Logo.png",
+    "Al-Merrikh": "https://upload.wikimedia.org/wikipedia/en/f/f1/Al_Merrikh_SC_logo.png",
+    "آفاد بلاتو": "https://upload.wikimedia.org/wikipedia/en/7/7b/Academie_de_Foot_Amadou_Diallo_logo.png",
+    "آي بي آر": "https://upload.wikimedia.org/wikipedia/en/8/8f/Arm%C3%A9e_Patriotique_Rwandaise_FC_%28logo%29.jpg",
+    "أسكو كارا": "https://upload.wikimedia.org/wikipedia/en/2/2b/ASKO_Kara.png",
+    "أسيك ميموزا": "https://upload.wikimedia.org/wikipedia/en/5/50/ASEC_Mimosas.png",
+    "أفريكان ستارز": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7d/AfricanStars.png/330px-AfricanStars.png",
+    "اتحاد العاصمة": "https://upload.wikimedia.org/wikipedia/commons/7/71/USMAlger4Stars.png",
+    "الأهلي طرابلس": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8e/Al_Ahli_SC_%28Tripoli%29_Logo.svg/330px-Al_Ahli_SC_%28Tripoli%29_Logo.svg.png",
+    "الترجي الزرزيسي": "https://upload.wikimedia.org/wikipedia/en/3/31/Esperance_Sportive_de_Zarzis.png",
+    "الجيش الملكي": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/AS_FAR_logo.png/330px-AS_FAR_logo.png",
+    "الرجاء": "https://upload.wikimedia.org/wikipedia/en/b/bd/Raja_CA_logo.png",
+    "السويحلي": "https://upload.wikimedia.org/wikipedia/en/b/b7/Al-Swihli_Misratah.png",
+    "الصفاقسي": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/17/CS_Sfaxien_logo.svg/330px-CS_Sfaxien_logo.svg.png",
+    "المغرب الفاسي": "https://upload.wikimedia.org/wikipedia/en/a/aa/Maghreb_Fez_logo.png",
+    "النادي الأفريقي": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fe/Club_Africain_logo.svg/330px-Club_Africain_logo.svg.png",
+    "الهلال السوداني": "https://upload.wikimedia.org/wikipedia/en/8/83/Al-Hilal_Club_%28Omdurman%29_logo.png",
+    "بترو لواندا": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1d/Atletico_Petroleos_Luanda.svg/330px-Atletico_Petroleos_Luanda.svg.png",
+    "بريميرو دي أجوستو": "https://upload.wikimedia.org/wikipedia/en/d/d3/CD_Primeiro_de_Agosto_%28logo%29.png",
+    "بلاك بولز": "https://upload.wikimedia.org/wikipedia/en/5/5e/Associa%C3%A7%C3%A3o_Black_Bulls.png",
+    "توسكر": "https://upload.wikimedia.org/wikipedia/en/3/37/Tusker_FC_logo.png",
+    "تونجيث": "https://upload.wikimedia.org/wikipedia/en/0/01/Logo_of_Teungueth_FC.png",
+    "تي بي مازيمبي": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7a/TP_Mazembe_Logo.svg/330px-TP_Mazembe_Logo.svg.png",
+    "ذا بانثرز": "https://upload.wikimedia.org/wikipedia/en/9/9a/The_Panthers_FC_%28logo%29.png",
+    "رايون سبورت": "https://upload.wikimedia.org/wikipedia/en/4/4d/Rayon_Sports_F.C._logo.png",
+    "ريال باماكو": "https://upload.wikimedia.org/wikipedia/en/2/24/AS_Real_Bamako_%28logo%29.png",
+    "ريد أروز": "https://upload.wikimedia.org/wikipedia/en/5/53/RAF_Red_Arrows_badge.png",
+    "سان بيدرو": "https://upload.wikimedia.org/wikipedia/en/d/d5/S%C3%A9w%C3%A9_FC.png",
+    "سيداما كوفي": "https://upload.wikimedia.org/wikipedia/en/1/17/Sidama_Coffee_SC_logo.png",
+    "سيمبا": "https://upload.wikimedia.org/wikipedia/en/b/bf/Simba_Sports_Club.png",
+    "شباب بلوزداد": "https://upload.wikimedia.org/wikipedia/commons/4/4f/CRB1.png",
+    "عزام": "https://upload.wikimedia.org/wikipedia/en/4/4a/Azam_F.C._logo.png",
+    "كابوسكورب": "https://upload.wikimedia.org/wikipedia/en/2/23/Kabuscorp_S.C.P._logo.png",
+    "كورهوجو": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f8/CO_Korhogo_logo.svg/330px-CO_Korhogo_logo.svg.png",
+    "كولومب سبورتيف": "https://upload.wikimedia.org/wikipedia/en/f/f6/Colombe_Sportive_logo.png",
+    "كيتارا": "https://upload.wikimedia.org/wikipedia/en/6/63/Kitara-FC-logo.png",
+    "مانيما يونيون": "https://upload.wikimedia.org/wikipedia/en/1/1c/AS_Maniema_Union_logo.png",
+    "مولودية الجزائر": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Mouloudia_logo_2024.png/330px-Mouloudia_logo_2024.png",
+    "نهضة بركان": "https://upload.wikimedia.org/wikipedia/en/d/de/RS_Berkane_%28logo%29.png",
+    "نواذيبو": "https://upload.wikimedia.org/wikipedia/en/f/f2/FC_Nouadhibou.png",
+    "هورويا": "https://upload.wikimedia.org/wikipedia/en/2/2e/HoroyaLogo.png",
+    "يانج أفريكانز": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d1/Young_Africans_SC_%28logo%29.png/330px-Young_Africans_SC_%28logo%29.png",
+}
+
 def tkey(name):
     """Canonical team key: Arabic name when mapped (merges e.g. ESPN 'Al Ahly'
     with the Egyptian league's 'الأهلي'), else the English display name."""
@@ -169,7 +268,9 @@ def espn_events_from(comp):
         })
     return out
 
-def espn_matches(code, days_past=40, days_future=14):
+def espn_matches(code, days_past=None, days_future=None):
+    days_past = PAST if days_past is None else days_past
+    days_future = FUT if days_future is None else days_future
     out = []
     teams = {}
     d0 = (NOW - timedelta(days=days_past)).date()
@@ -262,6 +363,7 @@ def espn_standings(code):
                 "rank": sv("rank", len(rows) + 1),
                 "team": tkey(nm), "team_ar": ar(nm),
                 "played": sv("gamesPlayed"), "w": sv("wins"), "d": sv("ties"), "l": sv("losses"),
+                "gf": sv("pointsFor"), "ga": sv("pointsAgainst"),
                 "gd": sv("pointDifferential"), "pts": sv("points"),
                 "form": form,
                 "group": gid,
@@ -350,7 +452,16 @@ def venue_owner(venue, home, away):
 
 EGY_LOGO_ALIAS = {
     "م.السويس بتروجت": "السويس بتروجيت",
+    "بتروجت": "السويس بتروجيت",
 }
+
+# The official feed sends some names with a trailing space or a kashida.
+EGY_RENAME = {"م.السويس بتروجت": "بتروجت"}
+
+def clean_egy_name(s):
+    s = (s or "").replace("\u0640", "")
+    s = re.sub(r"\s+", " ", s).strip()
+    return EGY_RENAME.get(s, s)
 
 def egy_crests():
     try:
@@ -376,7 +487,9 @@ def egy_base():
         pass
     return "https://egypl-api.azurewebsites.net/Auth/1667"
 
-def egy_matches(base, days_past=45, days_future=21):
+def egy_matches(base, days_past=None, days_future=None):
+    days_past = PAST if days_past is None else days_past
+    days_future = FUT if days_future is None else days_future
     out = []
     d0 = (NOW - timedelta(days=days_past)).date()
     d1 = (NOW + timedelta(days=days_future)).date()
@@ -396,10 +509,10 @@ def egy_matches(base, days_past=45, days_future=21):
                 status = "post" if hs is not None else "pre"
             out.append({
                 "date": date,
-                "home": m.get("homeTeamName") or "",
-                "away": m.get("awayTeamName") or "",
-                "home_ar": m.get("homeTeamName") or "",
-                "away_ar": m.get("awayTeamName") or "",
+                "home": clean_egy_name(m.get("homeTeamName")),
+                "away": clean_egy_name(m.get("awayTeamName")),
+                "home_ar": clean_egy_name(m.get("homeTeamName")),
+                "away_ar": clean_egy_name(m.get("awayTeamName")),
                 "status": status,
                 "home_score": hs if status != "pre" else None,
                 "away_score": as_ if status != "pre" else None,
@@ -422,12 +535,14 @@ def egy_standings(base):
         return []
     out = []
     for r in rows:
+        nm = clean_egy_name(r.get("teamName") or "")
         out.append({
             "rank": r.get("rank") or len(out) + 1,
-            "team": r.get("teamName") or "",
-            "team_ar": r.get("teamName") or "",
+            "team": nm,
+            "team_ar": nm,
             "played": (r.get("playedHome") or 0) + (r.get("playedAway") or 0),
             "w": r.get("wins") or 0, "d": r.get("draws") or 0, "l": r.get("loses") or 0,
+            "gf": r.get("goalsScored") or 0, "ga": r.get("goalsConceded") or 0,
             "gd": (r.get("goalsScored") or 0) - (r.get("goalsConceded") or 0),
             "pts": r.get("points") or 0,
             "form": "",
@@ -560,14 +675,19 @@ BIG = {
 ESPN_LEAGUES = (
     ("eng", "eng.1"),
     ("esp", "esp.1"),
+    ("ita", "ita.1"),
+    ("ger", "ger.1"),
+    ("fra", "fra.1"),
+    ("ksa", "ksa.1"),
     ("ucl", "uefa.champions"),
     ("uel", "uefa.europa"),
+    ("uecl", "uefa.europa.conf"),
     ("caf", "caf.champions"),
     ("ccaf", "caf.confed"),
 )
 
 # per-team news only for these leagues (keeps the cron run fast)
-NEWS_TEAM_LEAGUES = {"eng", "esp", "egy", "ucl", "uel"}
+NEWS_TEAM_LEAGUES = {"eng", "esp", "ita", "ger", "fra", "ksa", "egy", "ucl", "uel"}
 
 def main():
     data = {"generated_at": NOW.isoformat(), "leagues": {}, "news": {},
@@ -590,7 +710,7 @@ def main():
         else:
             data["teams"][key] = {
                 "en": info.get("en", ""), "ar": info.get("ar") or nm,
-                "lgs": [lgkey], "logo": info.get("logo"),
+                "lgs": [lgkey], "logo": info.get("logo") or CREST_OVERRIDE.get(key),
                 "espn_id": info.get("espn_id"),
             }
 
@@ -600,8 +720,9 @@ def main():
             standings = espn_standings(code)
             form = compute_form(matches)
             for row in standings:
-                if row["team"] in form:
-                    row["form"] = form[row["team"]]
+                f2 = form.get(row["team"], "")
+                if len(f2) > len(row.get("form") or ""):
+                    row["form"] = f2
             data["leagues"][key] = {
                 "matches": matches, "standings": standings,
                 "analysis": analyze(matches, standings, BIG.get(key, set())),
@@ -618,7 +739,9 @@ def main():
         standings = egy_standings(base)
         form = compute_form(matches)
         for row in standings:
-            row["form"] = form.get(row["team"], row["form"])
+            f2 = form.get(row["team"], "")
+            if len(f2) > len(row.get("form") or ""):
+                row["form"] = f2
         data["leagues"]["egy"] = {
             "matches": matches, "standings": standings,
             "analysis": analyze(matches, standings, BIG["egy"]),
@@ -637,13 +760,18 @@ def main():
     def league_names(k):
         return {t["ar"] for t in data["teams"].values() if k in t.get("lgs", []) and t.get("ar")}
     for k, q, d in (("eng", "الدوري الإنجليزي", "3d"), ("esp", "الدوري الإسباني", "3d"),
+                    ("ita", "الدوري الإيطالي", "3d"), ("ger", "الدوري الألماني", "3d"),
+                    ("fra", "الدوري الفرنسي", "3d"), ("ksa", "الدوري السعودي", "3d"),
                     ("egy", "الدوري المصري", "3d"), ("ucl", "دوري أبطال أوروبا", "4d"),
-                    ("uel", "الدوري الأوروبي", "4d"), ("caf", "دوري أبطال أفريقيا", "5d"),
+                    ("uel", "الدوري الأوروبي", "4d"), ("uecl", "دوري المؤتمر الأوروبي", "4d"),
+                    ("caf", "دوري أبطال أفريقيا", "5d"),
                     ("ccaf", "كأس الكونفدرالية الأفريقية", "5d")):
         data["news"][k] = clean_news(gnews(q, days=d, limit=25), league_names(k), 10)
 
     # per-team news (one attempt each so throttling cannot stall the run)
     for nm, t in data["teams"].items():
+        if FAST and len(data["team_news"]) >= 8:
+            break
         if not set(t.get("lgs", [])) & NEWS_TEAM_LEAGUES:
             continue
         q = t["ar"] or t["en"]
