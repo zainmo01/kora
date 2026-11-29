@@ -14,10 +14,15 @@ Stdlib only. All match times stored as UTC ISO; the frontend renders Africa/Cair
 import json, os, re, sys, time, unicodedata, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:
+    ZoneInfo = None
 from email.utils import parsedate_to_datetime
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) kora-site/2.0"}
 NOW = datetime.now(timezone.utc)
+CAIRO = ZoneInfo("Africa/Cairo") if ZoneInfo else timezone(timedelta(hours=2))
 # KORA_FAST keeps local test runs short; the workflow always does a full build.
 FAST = bool(os.environ.get("KORA_FAST"))
 PAST = 6 if FAST else 28
@@ -756,6 +761,172 @@ def espn_leaders(code, name_cache):
         rows[aid] = cur
     return sorted(rows.values(), key=lambda r: (-r["g"], -r["a"], r["n"]))
 
+# ---------- 365Scores: channels per match + live game ids ----------
+# ESPN's own broadcast data is US-only ("USA Net", "Peacock"), so it is useless
+# for a viewer in Egypt. 365Scores publishes a public per-match channel list for
+# the MENA market (userCountryId=131 = Egypt), so we read that instead. A match
+# gets a channel only when 365Scores actually lists one for it; otherwise it gets
+# nothing. The same feed gives us a live game id we can poll for score/events.
+SS_COMPS = {"eng": (7,), "esp": (11,), "ita": (17,), "ger": (25,), "fra": (35,),
+            "ksa": (649,), "ucl": (572,), "uel": (573,), "uecl": (7685,),
+            "caf": (624,), "ccaf": (627,), "egy": (552, 7808)}
+SS_BASE = "https://webws.365scores.com/web/"
+SS_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) kora-site/2.0",
+         "Accept": "application/json"}
+# 365Scores writes Egyptian clubs in English; the Egyptian league source is Arabic.
+SS_EGY = {
+    "بيراميدز": "Pyramids", "الزمالك": "Zamalek SC", "الأهلي": "Al Ahly SC",
+    "سيراميكا كليوباترا": "Ceramica Cleopatra", "الاتحاد السكندري": "Al Ittehad",
+    "المقاولون العرب": "Al Mokawloon Al Arab", "مودرن سبورت": "Modern Sport FC",
+    "البنك الأهلي": "National Bank Of Egypt", "المصري": "Al Masry", "سموحة": "Smouha",
+    "زد": "Zed FC", "الشرقية إنبي": "ENPPI", "غزل المحلة": "Ghazl El-Mehalla",
+    "طلائع الجيش": "El Geish", "بتروجت": "Petrojet", "وادي دجلة": "Wadi Degla",
+    "القناة": "El Qanah FC", "بترول أسيوط": "Petrol Asyut", "أبو قير للأسمدة": "Abo Qir Semad",
+    "الجونة": "El Gounah",
+}
+SS_STOP = {"fc", "sc", "cf", "afc", "ac", "club", "cd", "ca", "ss", "as", "us",
+           "ud", "sd", "bk", "if", "ff", "cs", "sv", "vfl", "vfb", "tsg", "fsv",
+           "spvgg", "ii", "1", "1899", "05", "04"}
+
+def ss_get(path):
+    req = urllib.request.Request(SS_BASE + path, headers=SS_UA)
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+def ss_name(s):
+    """Comparable team name: ASCII-folded, no club suffixes."""
+    toks = [t for t in norm(s).split() if t not in SS_STOP]
+    return " ".join(toks)
+
+def ss_sim(a, b):
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    ta, tb = set(a.split()), set(b.split())
+    if ta and tb and (ta <= tb or tb <= ta):
+        return 0.9
+    inter = len(ta & tb)
+    if not inter:
+        return 0.0
+    return 0.6 if inter / float(len(ta | tb)) >= 0.4 else 0.0
+
+def cairo_day(iso):
+    try:
+        d = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        return d.astimezone(CAIRO).date().isoformat()
+    except Exception:
+        return ""
+
+def ss_games(days_past=None, days_future=None):
+    """Games of our competitions in the window, keyed by 365Scores game id."""
+    days_past = PAST if days_past is None else days_past
+    days_future = FUT if days_future is None else days_future
+    wanted = set(c for v in SS_COMPS.values() for c in v)
+    out = {}
+    d0 = (NOW - timedelta(days=days_past)).date()
+    d1 = (NOW + timedelta(days=days_future)).date()
+    d = d0
+    while d <= d1:
+        e = d  # one day per request: the schedule endpoint caps out around 850 games
+        url = ("games/allscores/?appTypeId=5&langId=1&timezoneName=Africa/Cairo"
+               "&userCountryId=131&sports=1&startDate=%s&endDate=%s&withTVNetworks=true"
+               % (d.strftime("%d/%m/%Y"), e.strftime("%d/%m/%Y")))
+        try:
+            js = ss_get(url)
+        except Exception:
+            js = {}
+        for g in js.get("games") or []:
+            cid = g.get("competitionId")
+            if cid not in wanted or not g.get("id"):
+                continue
+            out[g["id"]] = {
+                "id": g["id"], "comp": cid,
+                "day": cairo_day(g.get("startTime")),
+                "home": ss_name((g.get("homeCompetitor") or {}).get("name")),
+                "away": ss_name((g.get("awayCompetitor") or {}).get("name")),
+                "has_tv": bool(g.get("hasTVNetworks")),
+                "tv": [],
+            }
+        d = e + timedelta(days=1)
+    return out
+
+def ss_tv(games, back=5, ahead=18, cap=260):
+    """Channel names for games in the near window (365Scores only returns the
+    list on the game endpoint, not on the schedule)."""
+    lo = (NOW - timedelta(days=back)).date().isoformat()
+    hi = (NOW + timedelta(days=ahead)).date().isoformat()
+    todo = [g for g in games.values() if g["has_tv"] and lo <= g["day"] <= hi]
+    todo.sort(key=lambda g: g["day"])
+    todo = todo[:cap]
+
+    def one(g):
+        try:
+            js = ss_get("game/?gameId=%s&langId=1&timezoneName=Africa/Cairo&userCountryId=131" % g["id"])
+            names = [(t or {}).get("name") for t in ((js.get("game") or {}).get("tvNetworks") or [])]
+            g["tv"] = [n for n in names if n]
+        except Exception:
+            g["tv"] = []
+
+    try:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            list(ex.map(one, todo))
+    except Exception:
+        for g in todo:
+            one(g)
+            time.sleep(0.15)
+    return sum(1 for g in todo if g["tv"])
+
+def ss_attach(data, games):
+    """Attach the 365Scores id (and channel list when it has one) to each match."""
+    by_comp = {}
+    for g in games.values():
+        by_comp.setdefault(g["comp"], []).append(g)
+    linked = with_tv = 0
+    for lg, league in (data.get("leagues") or {}).items():
+        cids = SS_COMPS.get(lg)
+        if not cids:
+            continue
+        cand = [g for c in cids for g in (by_comp.get(c) or [])]
+        # score every (match, game) pair on the same day, then assign greedily:
+        # inside one competition a team plays once, so a single exact team name
+        # plus the right day is enough to identify the fixture.
+        pairs = []
+        for mi, m in enumerate(league.get("matches") or []):
+            day = cairo_day(m.get("date"))
+            if not day:
+                continue
+            ht = data["teams"].get(m.get("home") or "") or {}
+            at = data["teams"].get(m.get("away") or "") or {}
+            hn = ss_name(ht.get("en") or SS_EGY.get(m.get("home_ar") or "", "") or m.get("home_ar") or "")
+            an = ss_name(at.get("en") or SS_EGY.get(m.get("away_ar") or "", "") or m.get("away_ar") or "")
+            if not hn or not an:
+                continue
+            dnum = datetime.strptime(day, "%Y-%m-%d").toordinal()
+            for g in cand:
+                if abs(dnum - datetime.strptime(g["day"], "%Y-%m-%d").toordinal()) > 1:
+                    continue
+                sc = ss_sim(hn, g["home"]) + ss_sim(an, g["away"])
+                if sc >= 1.0:
+                    pairs.append((sc, mi, g))
+        pairs.sort(key=lambda p: -p[0])
+        used_m, used_g = set(), set()
+        for sc, mi, g in pairs:
+            if mi in used_m or g["id"] in used_g:
+                continue
+            used_m.add(mi)
+            used_g.add(g["id"])
+            m = league["matches"][mi]
+            m["ss"] = g["id"]
+            linked += 1
+            if g.get("tv"):
+                m["tv"] = g["tv"]
+                with_tv += 1
+    return linked, with_tv
+
 def load_prev_data():
     try:
         with open("data.json", encoding="utf-8") as f:
@@ -858,6 +1029,16 @@ def main():
                           "logo": crests.get(nk), "espn_id": None}, "egy")
     except Exception as e:
         errors.append("egy: %s" % e)
+
+    # channels per match + live game ids (365Scores, MENA listings)
+    try:
+        games = ss_games()
+        n_tv = ss_tv(games)
+        linked, with_tv = ss_attach(data, games)
+        print("365scores: %d games, %d channel lists, %d matches linked (%d with channels)"
+              % (len(games), n_tv, linked, with_tv))
+    except Exception as e:
+        errors.append("365scores: %s" % e)
 
     def league_names(k):
         return {t["ar"] for t in data["teams"].values() if k in t.get("lgs", []) and t.get("ar")}
