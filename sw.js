@@ -1,5 +1,5 @@
 /* هتاف service worker: network-first, so the page is never stale; cache only for offline. */
-const V = 'hatef-v16';
+const V = 'hatef-v17';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()

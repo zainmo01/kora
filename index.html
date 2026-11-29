@@ -564,7 +564,38 @@ td.tn[data-t]{cursor:pointer}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="هتاف">
-</head>
+<style id="calm17">.pills{display:block;overflow:visible;margin-bottom:16px}
+.fbtn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:600;color:var(--mut)}
+.fbtn b{color:var(--text);margin-inline-start:6px;margin-inline-end:auto}
+.fpan{border:1px solid var(--line);border-top:0;background:var(--card)}
+.fpan .pill{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid var(--line);padding:12px 14px;font-size:15px}
+/* v17 calm layout: one filter, one main card, short league lists, list-style squads */
+body{font-size:16px}
+main{padding:18px 20px 28px}
+.top .d{display:none}
+#hl{display:none}
+.hero{padding:26px 16px 32px;margin-bottom:6px}
+.hero .hsc{font-size:42px}
+.hero .disc{width:72px;height:72px}
+.hero .disc .cr{width:48px;height:48px}
+.hero .hnm{font-size:15px}
+.hero .hlg{font-size:13px;margin-top:12px}
+.hero .hmeta{font-size:13px;margin-top:16px}
+.dates{margin:14px -20px 4px;padding:0 20px}
+.dayfull{margin:14px 2px 0;font-size:14px;color:var(--mut)}
+.lg{margin:22px 2px 8px;font-size:16px}
+.card .m,.m{padding:15px 14px}
+.tm{font-size:15.5px}
+.more{display:block;width:100%;padding:13px;border:1px solid var(--line);border-top:0;background:var(--card);font-size:14px;font-weight:700;color:var(--g);text-align:center}
+.m.hid{display:none}
+.sqgrid{grid-template-columns:1fr!important}
+.sqt{display:grid!important;grid-template-columns:64px 1fr;grid-template-areas:"i f" "i l";column-gap:14px;align-content:center;text-align:right;padding:10px 12px!important;border-left:0!important}
+.sqi{grid-area:i;aspect-ratio:1/1;width:64px}
+.sqf{grid-area:f;align-self:end;margin-top:0;font-size:13px}
+.sql{grid-area:l;align-self:start;font-size:16px}
+.sqi.no b{font-size:24px}.sqi:not(.no) b{display:none}
+.sqwrap{gap:20px}
+</style></head>
 <body>
 <div id="splash" role="button" aria-label="دخول هتاف">
 <svg class="pitch" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#ecdfcd" stroke-width="3"><rect x="20" y="20" width="360" height="760"/><path d="M20 400h360"/><circle cx="200" cy="400" r="70"/><rect x="100" y="20" width="200" height="110"/><rect x="100" y="670" width="200" height="110"/></g><circle cx="200" cy="400" r="5" fill="#ecdfcd"/></svg>
@@ -2414,6 +2445,20 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)setT
     else oClose();
   },true);
 })();
+</script>
+<script id="calm17js">
+/* one filter instead of 12 chips */
+window.pills=function(){const c=L.find(l=>l.k===lg)||L[0];
+ document.getElementById('pills').innerHTML='<button class="fbtn" data-ft>الدوري: <b>'+c.n+'</b> <span>▾</span></button>'+(window._fo?'<div class="fpan">'+L.map(l=>'<button class="pill'+(l.k===lg?' on':'')+'" data-l="'+l.k+'">'+l.n+'</button>').join('')+'</div>':'')};
+document.getElementById('pills').addEventListener('click',e=>{if(e.target.closest('[data-ft]')){window._fo=!window._fo;pills()}else if(e.target.closest('.pill'))window._fo=false},true);
+pills();
+const _m=window.matches;
+window.matches=function(){_m();
+ document.querySelectorAll('#list .lgsect').forEach(s=>{const rows=[...s.querySelectorAll('.card .m')];
+  if(rows.length>4){rows.slice(4).forEach(r=>r.classList.add('hid'));
+   const b=document.createElement('button');b.className='more';b.textContent='عرض الكل ('+rows.length+')';
+   b.onclick=()=>{rows.forEach(r=>r.classList.remove('hid'));b.remove()};s.appendChild(b)}})};
+matches();
 </script>
 </body>
 </html>
