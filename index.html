@@ -534,6 +534,7 @@ function mapTeams(){EN2AR={};const ts=(D&&D.teams)||{};Object.keys(ts).forEach(k
 function arTeam(en){return EN2AR[en]||en||''}
 function crestEn(en){const k=EN2AR[en];if(k)return crest(k);
   return '<span class="cr" style="display:inline-grid;place-items:center;background:var(--g);color:#fff;font-size:9px;font-weight:800">'+esc(String(en||'?').slice(0,3).toUpperCase())+'</span>'}
+function bdi(t){return '<bdi>'+esc(t==null?'':t)+'</bdi>'}
 function cdTextOf(iso){
   const t=new Date(iso).getTime()-Date.now();
   if(!(t>0))return '';
@@ -619,7 +620,7 @@ function sumPanel(m,s){
       const asst=(g.participants&&g.participants[1]&&g.participants[1].athlete&&g.participants[1].athlete.displayName)||'';
       const tt=(g.type&&g.type.text)||'';
       const kind=/penalty/i.test(tt)?'ضربة جزاء':(/own/i.test(tt)?'هدف عكسي':(/header/i.test(tt)?'برأس':''));
-      return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">⚽</div><div class="who"><b>'+esc(who)+(kind?' <span class="tag2">'+kind+'</span>':'')+'</b>'+(asst?'<small>صناعة: '+esc(asst)+'</small>':'')+'<small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
+      return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">⚽</div><div class="who"><b>'+bdi(who)+(kind?' <span class="tag2">'+kind+'</span>':'')+'</b>'+(asst?'<small>صناعة: '+bdi(asst)+'</small>':'')+'<small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
     }).join('')+'</div>';
   }else{
     const evs=(m.events||[]).filter(x=>['goal','pen','og'].indexOf(x.type)>=0);
@@ -630,7 +631,7 @@ function sumPanel(m,s){
       const side=evSide(s,g.team&&g.team.id);
       const who=(g.participants&&g.participants[0]&&g.participants[0].athlete&&g.participants[0].athlete.displayName)||'';
       const red=/red/i.test(g.type&&g.type.type||'');
-      return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">'+(red?'🟥':'🟨')+'</div><div class="who"><b>'+esc(who)+'</b><small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
+      return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">'+(red?'🟥':'🟨')+'</div><div class="who"><b>'+bdi(who)+'</b><small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
     }).join('')+'</div>';
   }
   const hst=teamStanding(m.home),ast=teamStanding(m.away);
@@ -647,7 +648,7 @@ function luRow(a){
   const n=(a.athlete&&(a.athlete.shortName||a.athlete.displayName))||'';
   const pos=(a.position&&(a.position.abbreviation||a.position.name))||'';
   const mark=a.subbedOut?'<span class="io out">↓</span>':(a.subbedIn?'<span class="io in">↑</span>':'');
-  return '<div class="lurow"><span class="jn n">'+esc(a.jersey||'')+'</span><span class="ln">'+esc(n)+mark+'</span><span class="lp">'+esc(pos)+'</span></div>';
+  return '<div class="lurow"><span class="jn n">'+esc(a.jersey||'')+'</span><span class="ln">'+bdi(n)+mark+'</span><span class="lp">'+esc(pos)+'</span></div>';
 }
 function linePanel(m,s){
   const rs=(s.rosters||[]).filter(r=>r&&r.roster&&r.roster.length);
@@ -682,17 +683,26 @@ function statsPanel(m,s){
 const EVICON={'goal':'⚽','goal---header':'⚽','goal---penalty':'⚽','goal---volley':'⚽','goal---own':'⚽','penalty---scored':'⚽','own-goal':'⚽','yellow-card':'🟨','red-card':'🟥','second-yellow':'🟥','substitution':'🔄','var':'📺','kickoff':'▶','halftime':'⏸','start-2nd-half':'▶','end-regular-time':'⏹','penalty---missed':'❌','start-delay':'⏱','end-delay':'⏱'};
 const EVLABEL={'goal':'هدف','goal---header':'هدف برأس','goal---penalty':'هدف من ضربة جزاء','goal---volley':'هدف','penalty---scored':'هدف من ضربة جزاء','own-goal':'هدف عكسي','yellow-card':'كارت أصفر','red-card':'كارت أحمر','second-yellow':'كارت أحمر','substitution':'تبديل','var':'VAR','kickoff':'بداية الماتش','halftime':'بين الشوطين','start-2nd-half':'بداية الشوط التاني','end-regular-time':'نهاية الماتش','penalty---missed':'ضربة جزاء ضايعة'};
 function evsPanel(m,s){
-  const evs=(s.keyEvents||[]).filter(x=>EVICON[x.type&&x.type.type]||/goal|card|substitution|var/i.test(x.type&&x.type.type||''));
+  const seen={};
+  const evs=(s.keyEvents||[]).filter(x=>{
+    const ty=(x.type&&x.type.type)||'';
+    if(/delay/i.test(ty))return false;
+    if(!(EVICON[ty]||/goal|card|substitution|var/i.test(ty)))return false;
+    const k=ty+'|'+((x.clock&&x.clock.displayValue)||'')+'|'+((x.team&&x.team.id)||'');
+    if(seen[k])return false;
+    seen[k]=1;return true;
+  });
   if(!evs.length)return '<div class="empty">الأحداث بالدقيقة مش متاحة للماتش ده</div>';
   return '<div class="card">'+evs.map(g=>{
     const ty=(g.type&&g.type.type)||'';
     const side=evSide(s,g.team&&g.team.id);
     const ps=(g.participants||[]).map(p=>p.athlete&&p.athlete.displayName).filter(Boolean);
-    let who='';
-    if(ty==='substitution'&&ps.length>1)who=ps[0]+' <span class="tag2">دخل</span> / '+ps[1];
-    else who=ps.join(' · ');
     const lab=EVLABEL[ty]||'';
-    return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">'+(EVICON[ty]||'•')+'</div><div class="who"><b>'+esc(who||lab)+(lab&&who?' <span class="tag2">'+lab+'</span>':'')+'</b>'+(g.team?'<small>'+esc(arTeam(g.team.displayName))+'</small>':'')+'</div></div>';
+    let main='',sub='';
+    if(ty==='substitution'){main=ps[0]||lab;sub=ps[1]?('خرج: '+ps[1]):''}
+    else if(/goal|penalty/i.test(ty)){main=ps[0]||lab;sub=ps[1]?('صناعة: '+ps[1]):lab}
+    else{main=ps[0]||lab;sub=(ps[0]&&lab)?lab:''}
+    return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">'+(EVICON[ty]||'•')+'</div><div class="who"><b>'+bdi(main)+'</b>'+(sub?'<small>'+bdi(sub)+'</small>':'')+(g.team?'<small>'+esc(arTeam(g.team.displayName))+'</small>':'')+'</div></div>';
   }).join('')+'</div>';
 }
 function h2hPanel(m,s){
@@ -710,7 +720,7 @@ function h2hPanel(m,s){
 /* ---------- top scorers view ---------- */
 function scoreTable(title,rows,k){
   return '<div class="sct"><div class="scth">'+title+'</div><div class="tw"><table><tr><th>#</th><th class="tn">اللاعب</th><th class="tn">الفريق</th><th>'+(k==='g'?'أهداف':'صناعة')+'</th><th class="only-d">لعب</th></tr>'+
-    rows.map((r,i)=>'<tr class="tmrow" data-t="'+esc(arTeam(r.t))+'"><td class="rk n">'+(i+1)+'</td><td class="tn"><b>'+esc(r.n||r.sn||'')+'</b></td><td class="tn">'+crestEn(r.t)+esc(arTeam(r.t))+'</td><td class="pt n">'+r[k]+'</td><td class="only-d n">'+(r.m==null?'—':r.m)+'</td></tr>').join('')+
+    rows.map((r,i)=>'<tr class="tmrow" data-t="'+esc(arTeam(r.t))+'"><td class="rk n">'+(i+1)+'</td><td class="tn"><b>'+bdi(r.n||r.sn||'')+'</b></td><td class="tn">'+crestEn(r.t)+esc(arTeam(r.t))+'</td><td class="pt n">'+r[k]+'</td><td class="only-d n">'+(r.m==null?'—':r.m)+'</td></tr>').join('')+
     '</table></div></div>';
 }
 function scorers(){
