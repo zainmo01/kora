@@ -79,7 +79,7 @@ main{padding:14px 16px 24px}
 .m:active{background:#f6ecdd}
 .tm{display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:14px}
 .tm.a{flex-direction:row-reverse;text-align:left}
-.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;line-height:1.35;overflow-wrap:anywhere}
 .cr{flex:0 0 auto;width:28px;height:28px;object-fit:contain}
 .mid{text-align:center}
 .mid .t{font-weight:800;font-size:14px}
@@ -539,6 +539,7 @@ td.tn[data-t]{cursor:pointer}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#b11226">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="هتاف">
 </head>
@@ -1489,10 +1490,11 @@ function dates(ms){
   document.getElementById('dates').innerHTML=list.map(d=>{
     return '<button class="dt'+(d===day?' on':'')+(d===tk?' today':'')+'" data-d="'+d+'"><b>'+dayLabel(d)+'</b><span class="n">'+dm(d+'T12:00:00Z')+'</span></button>'}).join('');
   const el=document.querySelector('.dt.on');if(el)el.scrollIntoView({inline:'center',block:'nearest'})}
+function liveLabel(m){const d=String(m.detail||'');if(/^(HT|half)/i.test(d))return 'استراحة';const x=d.match(/^(\d+)(\+\d+)?/);return x?x[0]+"'":'جاري'}
 function matchRow(m){
   const done=m.status==='post',live=m.status==='in';
   let mid;
-  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st">'+(live?'جاري':'انتهت')+'</div></div>';
+  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st">'+(live?liveLabel(m):'انتهت')+'</div></div>';
   else mid='<div class="mid"><div class="t n">'+hm(m.date)+'</div></div>';
   const hw=done&&m.home_score>m.away_score,aw=done&&m.away_score>m.home_score;
   return '<button class="m" data-m="'+m.mid+'"><div class="tm '+(hw?'win':aw?'lose':'')+'">'+crest(m.home)+'<span class="nm">'+esc(m.home_ar)+'</span></div>'+mid+
@@ -1640,7 +1642,7 @@ document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if
   closeScreens();
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.s));scrollTo(0,0)};
-function load(first){return fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;if(first||!document.querySelector('.screen.on'))render()}).catch(()=>{if(first)document.getElementById('list').innerHTML='<div class="empty">حصلت مشكلة في تحميل البيانات. جرّب تاني.</div>'})}
+function load(first){return fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;if(window.applyLive)applyLive();if(first||!document.querySelector('.screen.on'))render()}).catch(()=>{if(first)document.getElementById('list').innerHTML='<div class="empty">حصلت مشكلة في تحميل البيانات. جرّب تاني.</div>'})}
 load(true);setInterval(()=>{if(!document.hidden)load(false)},120000);
 </script>
 <script>
@@ -1866,7 +1868,7 @@ function scorers(){
 function matchRow(m){
   const done=m.status==='post',live=m.status==='in';
   let mid;
-  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st">'+(live?'جاري':'انتهت')+'</div></div>';
+  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st">'+(live?liveLabel(m):'انتهت')+'</div></div>';
   else mid='<div class="mid"><div class="t n">'+hm(m.date)+'</div><div class="cd" data-cd="'+m.date+'">'+cdTextOf(m.date)+'</div></div>';
   const hw=done&&m.home_score>m.away_score,aw=done&&m.away_score>m.home_score;
   return '<button class="m" data-m="'+m.mid+'"><div class="tm '+(hw?'win':aw?'lose':'')+'">'+crest(m.home)+'<span class="nm">'+esc(m.home_ar)+'</span></div>'+mid+
@@ -2265,6 +2267,46 @@ setTimeout(initV9,0);
   sp.addEventListener('click',go);document.addEventListener('keydown',go);
   setTimeout(go,2800);
 })();
+
+/* ===== v11: live score sync. data.json is rebuilt by a scheduled job that GitHub can delay,
+   so for matches that are on right now we read the scoreboard straight from ESPN (same source). ===== */
+var LIVE={},LIVE_AT=0;
+function applyLive(){
+  if(!D||!D.leagues)return false;var ch=false;
+  for(var k in D.leagues){var ms=(D.leagues[k]||{}).matches||[];
+    for(var i=0;i<ms.length;i++){var m=ms[i],o=m.eid&&LIVE[m.eid];if(!o)continue;
+      if(m.status!==o.st||m.home_score!==o.hs||m.away_score!==o.as||m.detail!==o.dt){m.status=o.st;m.home_score=o.hs;m.away_score=o.as;m.detail=o.dt;ch=true}}}
+  return ch;
+}
+function liveLeaguesNow(){
+  var now=Date.now(),set={};
+  for(var k in (D&&D.leagues)||{}){if(!ESPN_SLUG[k])continue;
+    var ms=(D.leagues[k]||{}).matches||[];
+    for(var i=0;i<ms.length;i++){var m=ms[i],t=new Date(m.date).getTime();
+      if(m.status==='in'||(m.status==='pre'&&t-now<600000&&now-t<4*3600000))set[k]=1}}
+  return Object.keys(set);
+}
+function ymd(d){return d.getUTCFullYear()+('0'+(d.getUTCMonth()+1)).slice(-2)+('0'+d.getUTCDate()).slice(-2)}
+function liveSync(){
+  if(document.hidden||!D)return;
+  var ks=liveLeaguesNow();if(!ks.length)return;
+  var now=new Date(),days=[ymd(now)];if(now.getUTCHours()<5)days.push(ymd(new Date(now.getTime()-864e5)));
+  var jobs=[];ks.forEach(function(k){days.forEach(function(dy){jobs.push([k,dy])})});
+  Promise.all(jobs.map(function(j){
+    return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[j[0]]+'/scoreboard?dates='+j[1]+'&limit=100')
+      .then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+  })).then(function(all){
+    var got=false;
+    all.forEach(function(d){if(!d)return;(d.events||[]).forEach(function(ev){
+      var comp=(ev.competitions||[])[0]||{},cs=comp.competitors||[];
+      var h=cs.filter(function(c){return c.homeAway==='home'})[0],a=cs.filter(function(c){return c.homeAway==='away'})[0];
+      if(!h||!a)return;var ty=(ev.status&&ev.status.type)||{},st=ty.state||'pre';
+      LIVE[ev.id]={st:st==='in'||st==='post'?st:'pre',hs:st==='pre'?null:(parseInt(h.score,10)||0),as:st==='pre'?null:(parseInt(a.score,10)||0),dt:ty.shortDetail||''};got=true})});
+    if(got&&applyLive()){if(!document.querySelector('.screen.on'))render();titleBadge()}
+  });
+}
+setTimeout(liveSync,2500);setInterval(liveSync,60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(liveSync,300)});
 </script>
 </body>
 </html>

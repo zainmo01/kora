@@ -882,6 +882,12 @@ def main():
         data["team_news"][nm] = clean_news(gnews('"%s"' % q, days="4d", limit=15, attempts=1), {q}, 5)
         time.sleep(0.3)
 
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import crests as _crests
+        _crests.localize(data)
+    except Exception as e:
+        errors.append("crests: %s" % e)
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     for e in errors:
