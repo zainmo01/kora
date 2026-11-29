@@ -2354,5 +2354,66 @@ function liveSync(){
 setTimeout(liveSync,2500);setInterval(liveSync,60000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(liveSync,300)});
 </script>
+<style>
+#exitToast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#7c0a19;color:#fdf7ee;font-family:'Hataf','Cairo','Segoe UI',Tahoma,sans-serif;font-size:14px;font-weight:700;line-height:1.6;padding:11px 18px;border:0;border-radius:0;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1200}
+#exitToast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){#exitToast{bottom:26px}}
+</style>
+<script>
+/* back button: back walks screens one by one; on the root screen the first back only
+   shows a toast, a second back within 2s leaves the app */
+(function(){
+  var h=window.history,EXIT_MS=2000,armed=false,timer=null,skip=0,T=null;
+  function depth(){return (h.state&&typeof h.state.d==='number')?h.state.d:null}
+  function want(){return (SCSTACK.length)+1}
+  function toastExit(){
+    if(!T){T=document.createElement('div');T.id='exitToast';T.setAttribute('role','status');document.body.appendChild(T)}
+    T.textContent='اضغط رجوع مرة تانية للخروج';
+    void T.offsetWidth;T.classList.add('on');
+    clearTimeout(timer);armed=true;
+    timer=setTimeout(function(){armed=false;T.classList.remove('on')},EXIT_MS);
+  }
+  function hideToast(){clearTimeout(timer);armed=false;if(T)T.classList.remove('on')}
+  /* bring history depth in line with the screens that are open (programmatic open/close) */
+  function sync(){
+    var w=want(),c=depth();
+    if(c===null)return;
+    if(w>c){for(var i=c+1;i<=w;i++)h.pushState({d:i},'')}
+    else if(w<c){skip++;h.go(w-c)}
+  }
+  try{
+    if(depth()===null||depth()===0){h.replaceState({d:0},'');h.pushState({d:1},'')}
+    else h.replaceState({d:1},'');
+  }catch(e){return}
+  var oOpen=window.openScreen,oBack=window.goBack,oClose=window.closeScreens;
+  window.openScreen=function(id){hideToast();var r=oOpen.apply(this,arguments);sync();return r};
+  window.goBack=function(){var r=oBack.apply(this,arguments);sync();return r};
+  window.closeScreens=function(){var r=oClose.apply(this,arguments);sync();return r};
+  window.addEventListener('popstate',function(){
+    if(skip>0){skip--;return}
+    var d=depth();
+    if(d===null)return;
+    if(d>=1){
+      /* back from a screen: close down to the matching depth */
+      var guardN=50;
+      while(SCSTACK.length>d-1&&guardN--)oBack();
+      return;
+    }
+    /* d===0: back pressed on the root screen */
+    if(SCSTACK.length){while(SCSTACK.length)oBack();}
+    if(armed){hideToast();h.back();return}   /* second press: really leave */
+    h.pushState({d:1},'');
+    toastExit();
+  });
+  /* in-app arrow = same as the system back button */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-back]');
+    if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    if(SCSTACK.length&&depth()>1)h.back();
+    else oClose();
+  },true);
+})();
+</script>
 </body>
 </html>
