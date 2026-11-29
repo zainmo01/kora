@@ -135,6 +135,16 @@ tr.tmrow:active{background:#f0f4f0}
 .tag{padding:1px 8px;font-size:10.5px;font-weight:700;color:#fff}
 .tag.eng{background:#7b5cd6}.tag.esp{background:var(--y)}.tag.egy{background:var(--r)}
 .tag.ucl{background:#1a3c8f}.tag.uel{background:#e88410}.tag.caf{background:#00693c}.tag.ccaf{background:#c96a12}
+.nw .tt{display:flex;gap:10px;align-items:flex-start}
+.nw .tt .cr{width:26px;height:26px;margin-top:2px}
+.nw .tx{min-width:0}
+.nw .tn2{font-size:11.5px;font-weight:800;color:var(--g);display:block}
+.fav{margin-right:auto;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--mut)}
+.fav.on{color:var(--y);border-color:var(--y)}
+.rowst{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.rowst:last-child{border-bottom:0}
+.rowst b{font-weight:700}.rowst span{color:var(--mut);font-size:12.5px}
+.note{background:var(--card);border:1px solid var(--line);padding:14px;color:var(--mut);font-size:13px}
 .sk{height:60px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
 </style>
 </head>
@@ -163,11 +173,14 @@ tr.tmrow:active{background:#f0f4f0}
 </nav>
 <script>
 const TZ='Africa/Cairo';
-const L=[{k:'all',n:'الكل'},{k:'egy',n:'المصري'},{k:'caf',n:'أبطال أفريقيا'},{k:'ccaf',n:'الكونفدرالية'},{k:'ucl',n:'دوري الأبطال'},{k:'uel',n:'يوروبا ليك'},{k:'eng',n:'الإنجليزي'},{k:'esp',n:'الإسباني'}];
+const L=[{k:'all',n:'الكل'},{k:'fav',n:'⭐ فرقي'},{k:'egy',n:'المصري'},{k:'caf',n:'أبطال أفريقيا'},{k:'ccaf',n:'الكونفدرالية'},{k:'ucl',n:'دوري الأبطال'},{k:'uel',n:'يوروبا ليك'},{k:'eng',n:'الإنجليزي'},{k:'esp',n:'الإسباني'}];
 const LN={eng:'الدوري الإنجليزي',esp:'الدوري الإسباني',egy:'الدوري المصري',ucl:'دوري أبطال أوروبا',uel:'الدوري الأوروبي',caf:'دوري أبطال أفريقيا',ccaf:'كأس الكونفدرالية الأفريقية'};
 const LSHORT={eng:'الإنجليزي',esp:'الإسباني',egy:'المصري',ucl:'الأبطال',uel:'يوروبا ليك',caf:'أبطال أفريقيا',ccaf:'الكونفدرالية'};
 const LK=Object.keys(LN);
 let D=null,lg='all',day=null;
+let FAV=[];try{FAV=JSON.parse(localStorage.getItem('kora_fav')||'[]')}catch(e){}
+const isFav=n=>FAV.includes(n);
+function toggleFav(n){FAV=isFav(n)?FAV.filter(x=>x!==n):[...FAV,n];try{localStorage.setItem('kora_fav',JSON.stringify(FAV))}catch(e){}}
 const key=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(d));
 const wd=d=>new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'short'}).format(new Date(d));
 const dm=d=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'numeric',month:'numeric'}).format(new Date(d));
@@ -187,8 +200,9 @@ function crest(name){
   if(t&&t.logo)return '<img class="cr" src="'+t.logo+'" alt="" loading="lazy" data-fb="'+esc(name)+'" onerror="this.outerHTML=window._fb(this.dataset.fb)">';
   return fb(name)}
 function fm(f){return f?'<span class="fm">'+[...f].map(c=>'<s class="'+c+'">'+({W:'ف',D:'ت',L:'خ'})[c]+'</s>').join('')+'</span>':'—'}
-function keys(){const have=LK.filter(k=>D.leagues&&D.leagues[k]);return lg==='all'?have:have.filter(k=>k===lg)}
+function keys(){const have=LK.filter(k=>D.leagues&&D.leagues[k]);return (lg==='all'||lg==='fav')?have:have.filter(k=>k===lg)}
 function all(){let a=[];keys().forEach(k=>(D.leagues[k]?.matches||[]).forEach(m=>a.push({...m,lg:k,mid:k+'_'+m.date+'_'+m.home})));
+  if(lg==='fav')a=a.filter(m=>isFav(m.home)||isFav(m.away));
   return a.sort((x,y)=>new Date(x.date)-new Date(y.date))}
 function findMatch(mid){for(const k of LK)for(const m of(D.leagues[k]?.matches||[]))if(k+'_'+m.date+'_'+m.home===mid)return{...m,lg:k,mid};return null}
 
@@ -221,7 +235,7 @@ function matches(){
   let out='';
   keys().forEach(k=>{const r=dayM.filter(m=>m.lg===k);if(!r.length)return;
     out+='<div class="lg '+k+'"><i></i>'+LN[k]+'</div><div class="card">'+r.map(matchRow).join('')+'</div>'});
-  document.getElementById('list').innerHTML=out||'<div class="empty">مفيش ماتشات في اليوم ده</div>'}
+  document.getElementById('list').innerHTML=out||(lg==='fav'&&!FAV.length?'<div class="empty">لسه ماختارتش فرق. افتح صفحة أي فريق واضغط ⭐</div>':'<div class="empty">مفيش ماتشات في اليوم ده</div>')}
 </script>
 <script>
 function openScreen(id){document.getElementById(id).classList.add('on');document.body.style.overflow='hidden'}
@@ -269,13 +283,17 @@ function openTeam(name){
   const past=ms.filter(m=>m.status==='post').slice(-5).reverse();
   const next=ms.find(m=>m.status!=='post');
   const lnames=(t.lgs||[]).map(k=>LN[k]).filter(Boolean).join(' · ');
-  let h='<div class="thead">'+crest(name)+'<div><h3>'+esc(t.ar||name)+'</h3><div class="sub">'+(t.en?esc(t.en)+' · ':'')+lnames+'</div></div></div>';
+  let h='<div class="thead">'+crest(name)+'<div><h3>'+esc(t.ar||name)+'</h3><div class="sub">'+(t.en?esc(t.en)+' · ':'')+lnames+'</div></div><button class="fav'+(isFav(name)?' on':'')+'" data-fav="'+esc(name)+'" aria-label="فريقي">'+(isFav(name)?'★':'☆')+'</button></div>';
   h+='<div class="stats"><div class="stat"><b class="n">'+(st?st.rank:'—')+'</b><span>المركز'+(st?' · '+LSHORT[st.lg]:'')+'</span></div><div class="stat"><b class="n">'+(st?st.pts:'—')+'</b><span>نقطة</span></div><div class="stat"><b>'+(st&&st.form?fm(st.form):'—')+'</b><span>آخر 5</span></div></div>';
-  if(next){
+  const nexts=ms.filter(m=>m.status!=='post').slice(0,3);
+  if(nexts.length>1)h+='<div class="sect">الماتشات الجاية</div><div class="card">'+nexts.map(matchRow).join('')+'</div>';
+  else if(next){
     const opp=next.home===name?next.away_ar:next.home_ar;
     const where=next.home===name?'على أرضه':'خارج أرضه';
     h+='<div class="sect">الماتش الجاي · '+LN[next.lg]+'</div><div class="card">'+matchRow(next)+'<div class="ev"><div class="who"><small>'+full(next.date)+' · '+hm(next.date)+' · '+where+' ضد '+esc(opp)+(next.venue?' · '+esc(next.venue):'')+'</small></div></div></div>';
   }
+  const sts=LK.map(k=>{const r=(D.leagues[k]?.standings||[]).find(r=>r.team===name);return r?{...r,lg:k}:null}).filter(Boolean);
+  if(sts.length>1||(sts.length&&sts[0].group))h+='<div class="sect">الترتيب في كل بطولة</div><div class="card">'+sts.map(r=>'<div class="rowst"><b>'+LN[r.lg]+(r.group?' · مجموعة '+r.group:'')+'</b><span><span class="n">'+r.pts+'</span> نقطة · المركز <span class="n">'+r.rank+'</span></span></div>').join('')+'</div>';
   if(past.length){
     h+='<div class="sect">آخر النتايج</div><div class="card">'+past.map(m=>{
       const won=(m.home===name&&m.home_score>m.away_score)||(m.away===name&&m.away_score>m.home_score);
@@ -284,21 +302,21 @@ function openTeam(name){
   }
   const news=((D.team_news||{})[name])||[];
   if(news.length){
-    h+='<div class="sect">أخبار الفريق</div>'+news.map(n=>'<div class="nw"><div class="tt">'+esc(n.title)+'</div><div class="mt"><span>'+esc(n.source)+'</span><span>'+rel(n.published)+'</span></div></div>').join('');
-  }else h+='<div class="sect">أخبار الفريق</div><div class="empty">مفيش أخبار جديدة للفريق ده</div>';
+    h+='<div class="sect">آخر أخبار الفريق</div>'+news.map(n=>'<div class="nw"><div class="tt"><div class="tx">'+esc(n.title)+'</div></div><div class="mt"><span>'+esc(n.source)+'</span><span>'+rel(n.published)+'</span></div></div>').join('');
+  }else h+='<div class="sect">أخبار الفريق</div><div class="empty">مفيش أخبار عن الفريق ده في آخر 4 أيام</div>';
   document.getElementById('st-body').innerHTML=h;
   openScreen('sc-team')}
 
 const narm=s=>(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ـ/g,'').trim();
 function teamsGrid(q){
   const items=Object.entries(D.teams||{});
-  const flt=items.filter(([n,t])=>lg==='all'?true:(t.lgs||[]).includes(lg));
+  const flt=items.filter(([n,t])=>lg==='all'?true:lg==='fav'?isFav(n):(t.lgs||[]).includes(lg));
   const qq=narm(q||'');
   const list=qq?flt.filter(([n,t])=>narm(t.ar).includes(qq)||narm(t.en||'').toLowerCase().includes(qq.toLowerCase())||narm(n).toLowerCase().includes(qq.toLowerCase())):flt;
   const ord={};LK.forEach((k,i)=>ord[k]=i);
-  list.sort((a,b)=>{const la=Math.min(...(a[1].lgs||['zz']).map(k=>ord[k]??99)),lb=Math.min(...(b[1].lgs||['zz']).map(k=>ord[k]??99));
+  list.sort((a,b)=>{if(isFav(a[0])!==isFav(b[0]))return isFav(a[0])?-1:1;const la=Math.min(...(a[1].lgs||['zz']).map(k=>ord[k]??99)),lb=Math.min(...(b[1].lgs||['zz']).map(k=>ord[k]??99));
     return (la-lb)||((a[1].ar||a[0]).localeCompare(b[1].ar||b[0],'ar'))});
-  document.getElementById('tgrid').innerHTML=list.map(([n,t])=>'<button class="g" data-t="'+esc(n)+'">'+crest(n)+'<span>'+esc(t.ar)+'</span></button>').join('')||'<div class="empty">مفيش فريق بالاسم ده</div>'}
+  document.getElementById('tgrid').innerHTML=list.map(([n,t])=>'<button class="g" data-t="'+esc(n)+'">'+crest(n)+'<span>'+(isFav(n)?'★ ':'')+esc(t.ar)+'</span></button>').join('')||'<div class="empty">مفيش فريق بالاسم ده</div>'}
 
 function zone(k,i,n){
   if(k==='ucl'||k==='uel')return i<8?'z1':i<24?'z2':'';
@@ -324,12 +342,23 @@ function table(){
       if(g)o+='<div class="gph"><i></i>المجموعة '+g+'</div>';
       o+=tblRows(groups[g],k)});
     o+=lgLegend(k)});
+  if(lg==='caf'||lg==='ccaf'){if(!(D.leagues[lg]?.standings||[]).length)o+='<div class="lg '+lg+'"><i></i>'+LN[lg]+'</div><div class="note">جدول المجموعات لسه مابدأش. هيظهر هنا أول ما تبدأ دور المجموعات.</div>'}
   document.getElementById('tbl').innerHTML=o}
 function rel(i){if(!i)return'';const s=(Date.now()-new Date(i))/1e3;if(s<3600)return'من '+Math.max(1,Math.floor(s/60))+' دقيقة';if(s<86400)return'من '+Math.floor(s/3600)+' ساعة';return'من '+Math.floor(s/86400)+' يوم'}
+function newsTeam(title){
+  let best=null;
+  for(const [n,t] of Object.entries(D.teams||{})){const a=narm(t.ar);if(a.length>=4&&narm(title).includes(a)&&(!best||a.length>best[1]))best=[n,a.length]}
+  return best?best[0]:null}
+function newsCard(n){
+  const tn=n.team||newsTeam(n.title);
+  return '<div class="nw"><div class="tt">'+(tn?crest(tn):'')+'<div class="tx">'+(tn?'<span class="tn2">'+esc(D.teams[tn].ar)+'</span>':'')+esc(n.title)+'</div></div><div class="mt">'+(n.lg?'<span class="tag '+n.lg+'">'+LSHORT[n.lg]+'</span>':'')+'<span>'+esc(n.source)+'</span><span>'+rel(n.published)+'</span></div></div>'}
 function news(){
-  let it=[];keys().forEach(k=>(D.news[k]||[]).forEach(n=>it.push({...n,lg:k})));
+  let it=[];
+  if(lg==='fav'){FAV.forEach(f=>((D.team_news||{})[f]||[]).forEach(n=>it.push({...n,team:f})))}
+  else keys().forEach(k=>((D.news||{})[k]||[]).forEach(n=>it.push({...n,lg:k})));
+  const seen=new Set();it=it.filter(n=>{const k=n.title.slice(0,30);if(seen.has(k))return false;seen.add(k);return true});
   it.sort((a,b)=>new Date(b.published||0)-new Date(a.published||0));
-  document.getElementById('news').innerHTML=it.slice(0,30).map(n=>'<div class="nw"><div class="tt">'+esc(n.title)+'</div><div class="mt"><span class="tag '+n.lg+'">'+LSHORT[n.lg]+'</span><span>'+esc(n.source)+'</span><span>'+rel(n.published)+'</span></div></div>').join('')||'<div class="empty">مفيش أخبار دلوقتي</div>'}
+  document.getElementById('news').innerHTML=it.slice(0,30).map(newsCard).join('')||'<div class="empty">مفيش أخبار دلوقتي</div>'}
 function render(){pills();matches();teamsGrid(document.getElementById('q').value);table();news();
   const g=D.generated_at;document.getElementById('upd').textContent=g?'آخر تحديث: '+hm(g)+' '+full(g):'';
   document.getElementById('today').textContent=full(Date.now())}
@@ -339,13 +368,15 @@ document.getElementById('q').oninput=e=>teamsGrid(e.target.value);
 document.getElementById('tgrid').onclick=e=>{const b=e.target.closest('.g');if(b)openTeam(b.dataset.t)};
 document.getElementById('tbl').onclick=e=>{const r=e.target.closest('tr[data-t]');if(r)openTeam(r.dataset.t)};
 document.getElementById('list').onclick=e=>{const b=e.target.closest('.m');if(b)openMatch(b.dataset.m)};
-document.getElementById('st-body').onclick=e=>{const b=e.target.closest('.m');if(b){closeScreens();openMatch(b.dataset.m)}};
+document.getElementById('st-body').onclick=e=>{const f=e.target.closest('.fav');if(f){toggleFav(f.dataset.fav);f.classList.toggle('on',isFav(f.dataset.fav));f.textContent=isFav(f.dataset.fav)?'★':'☆';pills();matches();teamsGrid(document.getElementById('q').value);return}
+  const b=e.target.closest('.m');if(b){closeScreens();openMatch(b.dataset.m)}};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=closeScreens);
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   closeScreens();
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.s));scrollTo(0,0)};
-fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{document.getElementById('list').innerHTML='<div class="empty">حصلت مشكلة في تحميل البيانات. جرّب تاني.</div>'});
+function load(first){return fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;if(first||!document.querySelector('.screen.on'))render()}).catch(()=>{if(first)document.getElementById('list').innerHTML='<div class="empty">حصلت مشكلة في تحميل البيانات. جرّب تاني.</div>'})}
+load(true);setInterval(()=>{if(!document.hidden)load(false)},120000);
 </script>
 </body>
 </html>
