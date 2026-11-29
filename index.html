@@ -289,6 +289,17 @@ nav{background:var(--bg)}
 #toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--gd);color:#fff;font-size:13.5px;font-weight:700;padding:11px 16px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 6px 24px #0003}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(min-width:900px){#toast{bottom:26px}}
+/* squad */
+.sgh{font-size:12px;font-weight:800;color:var(--mut);margin:12px 2px 6px}
+.sqr{display:grid;grid-template-columns:36px 26px 1fr auto auto auto;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.sqr:last-child{border-bottom:0}
+.sqr .ph{width:34px;height:34px;object-fit:cover;object-position:top center;background:#efe2d0;display:block}
+.sqr .ph.ini{display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--mut)}
+.sqr .sqj{font-weight:800;color:var(--mut);font-size:12.5px;text-align:center}
+.sqr .sqn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.sqr .sqp{color:var(--mut);font-size:11.5px;font-weight:700;white-space:nowrap}
+.sqr .sqa{color:var(--mut);font-size:12px;min-width:20px;text-align:center}
+.sqr .fl{width:18px;height:13px;object-fit:cover;display:block}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#b11226">
@@ -446,7 +457,8 @@ function openTeam(name){
     h+='<div class="sect">آخر أخبار الفريق</div>'+news.map(n=>'<div class="nw"><div class="tt"><div class="tx">'+esc(n.title)+'</div></div><div class="mt"><span>'+esc(n.source)+'</span><span>'+rel(n.published)+'</span></div></div>').join('');
   }else h+='<div class="sect">أخبار الفريق</div><div class="empty">مفيش أخبار عن الفريق ده في آخر 4 أيام</div>';
   document.getElementById('st-body').innerHTML=h;
-  openScreen('sc-team')}
+  openScreen('sc-team');
+  if(typeof loadSquad==='function')loadSquad(name);}
 
 const narm=s=>(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ـ/g,'').trim();
 function teamsGrid(q){
@@ -842,6 +854,67 @@ function initV7(){
   if(('serviceWorker' in navigator)&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 setTimeout(initV7,0);
+
+</script>
+<script>
+/* ---------- team squads (ESPN roster, free) ---------- */
+const SQ={};let SQCUR=null;
+const POS_AR={G:'حراس',D:'دفاع',M:'وسط',F:'هجوم'};
+const POS_ROW={G:'حارس',D:'مدافع',M:'وسط',F:'مهاجم'};
+window._ini=function(t){return '<span class="ph ini">'+esc(t||'')+'</span>'};
+function sqPhoto(a){
+  const ini=((a.firstName||a.fullName||'?').slice(0,1)+(a.lastName||'').slice(0,1)).toUpperCase();
+  const hs=a.headshot&&a.headshot.href;
+  if(hs)return '<img class="ph" src="'+hs+'" alt="" loading="lazy" data-i="'+esc(ini)+'" onerror="this.outerHTML=window._ini(this.dataset.i)">';
+  return '<span class="ph ini">'+esc(ini)+'</span>';
+}
+function squadHTML(d){
+  const ath=(d&&d.athletes)||[];
+  if(!ath.length)return '<div class="sect">قائمة اللاعبين</div><div class="note">قائمة اللاعبين مش متاحة للفريق ده.</div>';
+  const groups={G:[],D:[],M:[],F:[],'':[]};
+  ath.forEach(a=>{
+    const ab=(a.position&&a.position.abbreviation)||'';
+    (groups[ab]||groups['']).push(a);
+  });
+  let h='<div class="sect">قائمة اللاعبين <span class="tag2">'+ath.length+' لاعب</span></div>';
+  ['G','D','M','F',''].forEach(k=>{
+    const rows=groups[k];if(!rows||!rows.length)return;
+    rows.sort((x,y)=>(parseInt(x.jersey||'99')||99)-(parseInt(y.jersey||'99')||99));
+    if(k)h+='<div class="sgh">'+(POS_AR[k]||'')+'</div>';
+    h+='<div class="card">'+rows.map(a=>{
+      const flag=a.flag&&a.flag.href?'<img class="fl" src="'+a.flag.href+'" alt="'+esc(a.flag.alt||'')+'" loading="lazy">':'';
+      const pos=(a.position&&(POS_ROW[a.position.abbreviation]||a.position.displayName))||'';
+      return '<div class="sqr">'+sqPhoto(a)+'<span class="sqj n">'+esc(a.jersey||'—')+'</span><span class="sqn">'+bdi(a.displayName||a.fullName||'')+'</span><span class="sqp">'+esc(pos)+'</span><span class="sqa n">'+(a.age||'—')+'</span>'+flag+'</div>';
+    }).join('')+'</div>';
+  });
+  return h;
+}
+function loadSquad(name){
+  SQCUR=name;
+  const body=document.getElementById('st-body');
+  if(!body||!D)return;
+  const t=(D.teams||{})[name];
+  if(!t)return;
+  let host=document.getElementById('squadbox');
+  if(!host){
+    host=document.createElement('div');host.id='squadbox';
+    const st=body.querySelector('.stats');
+    if(st&&st.insertAdjacentElement)st.insertAdjacentElement('afterend',host);else body.appendChild(host);
+  }
+  const id=t.espn_id;
+  const lgKey=(t.lgs||[]).filter(k=>ESPN_SLUG[k])[0];
+  if(!id||!lgKey){host.innerHTML='';return}
+  const key=id+'|'+lgKey;
+  if(SQ[key]){host.innerHTML=SQ[key];return}
+  host.innerHTML='<div class="sect">قائمة اللاعبين</div><div class="card"><div class="sqr"><span class="sqn">بنحمّل القائمة…</span></div></div>';
+  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[lgKey]+'/teams/'+id+'/roster')
+    .then(r=>r.json()).then(d=>{
+      const html=squadHTML(d);SQ[key]=html;
+      if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML=html;
+    }).catch(()=>{
+      if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML='<div class="sect">قائمة اللاعبين</div><div class="note">مش قادر أجيب القائمة دلوقتي. جرّب تفتح صفحة الفريق تاني.</div>';
+    });
+}
 
 </script>
 </body>
