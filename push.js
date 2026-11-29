@@ -41,8 +41,8 @@ window.hfPushOn=function(){
     return getSub(true).then(register).then(function(){
       window.HF_PUSH_ON=true;
       /* test message to this phone only */
-      fetch(NTFY+'/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:dev(),title:'🔔 تمام',message:favs().length?'هيجيلك إشعار مع كل جول لفريقك':'علّم فريقك بـ⭐ عشان يجيلك إشعار بأهدافه',tags:['test'+Date.now()]})}).catch(function(){});
-      return favs().length?'🔔 تمام. هيجيلك إشعار مع كل جول لفريقك':'🔔 شغّال. علّم فريقك بـ⭐ الأول'
+      fetch(NTFY+'/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:dev(),title:'🔔 تمام',message:favs().length?'هيجيلك إشعار بالجول وضربة الجزاء والفار والطرد لفريقك':'علّم فريقك بـ⭐ عشان يجيلك إشعار بأهدافه',tags:['test'+Date.now()]})}).catch(function(){});
+      return favs().length?'🔔 تمام. هيجيلك إشعار بالجول والجزاء والفار والطرد':'🔔 شغّال. علّم فريقك بـ⭐ الأول'
     })
   }).catch(function(){return 'مقدرتش أشغّل الإشعارات. جرّب تاني'})
 };

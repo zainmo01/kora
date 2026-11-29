@@ -85,30 +85,48 @@ def check_game(gid, names):
     hk, ak, har, aar = names
     hs, as_ = int(h.get("score") or 0), int(a.get("score") or 0)
     for ev in g.get("events") or []:
-        if (ev.get("eventType") or {}).get("id") != 1 or ev.get("notInPlay"):
+        et = ev.get("eventType") or {}
+        kind = None
+        if et.get("id") == 1:
+            sub = et.get("subTypeId")
+            kind = "pen" if sub == 3 else ("og" if sub == 2 else "goal")
+        elif et.get("id") == 6:
+            kind = "penmiss"
+        elif et.get("id") == 11:
+            kind = "var"
+        elif et.get("id") == 3:
+            kind = "red"
+        if not kind or ev.get("notInPlay"):
             continue
-        age = now_min - (ev.get("gameTime") or 0)
-        if age > MAX_AGE_MIN:
+        if now_min - (ev.get("gameTime") or 0) > MAX_AGE_MIN:
             continue
+        # competitorId is the team the event is credited to (own goals too)
         home = ev.get("competitorId") == h.get("id")
-        team_key, team_ar = (hk, har) if home else (ak, aar)
-        if not team_key:
-            continue
+        me_key, me_ar = (hk, har) if home else (ak, aar)
+        op_key, op_ar = (ak, aar) if home else (hk, har)
         key = "g%s_%s" % (gid, ev.get("order"))
-        tp = topic(team_key)
-        done = sent_keys(tp)
-        if done is None or key in done:
-            continue
         who = members.get(ev.get("playerId"), "")
         minute = (ev.get("gameTimeDisplay") or "").strip()
-        title = "⚽ جول! %s" % team_ar
-        body = "%s %d - %d %s" % (har, hs, as_, aar)
-        if minute:
-            body += " · " + minute
-        if who:
-            body += " · " + who
-        print("publish", tp, key, body)
-        publish(tp, title, body, key)
+        score = "%s %d - %d %s" % (har, hs, as_, aar)
+        tail = (" · " + minute if minute else "") + (" · " + who if who else "")
+        # (title for the team it is credited to, title for the other team)
+        T = {
+            "goal": ("⚽ جول! %s" % me_ar, "🥅 جول على %s" % op_ar, score + tail),
+            "pen": ("⚽ جول من ضربة جزاء! %s" % me_ar, "🥅 جول من ضربة جزاء على %s" % op_ar, score + tail),
+            "og": ("⚽ جول عكسي لصالح %s" % me_ar, "🥅 جول عكسي على %s" % op_ar, score + tail),
+            "penmiss": ("❌ ضربة جزاء ضاعت: %s" % me_ar, "🧤 ضربة جزاء ضاعت على %s" % op_ar, score + tail),
+            "var": ("🖥️ الفار ألغى جول %s" % me_ar, "🖥️ الفار ألغى جول ضد %s" % op_ar, score + tail),
+            "red": ("🟥 طرد في %s" % me_ar, "🟥 طرد في %s" % me_ar, score + tail),
+        }[kind]
+        for tk, title in ((me_key, T[0]), (op_key, T[1])):
+            if not tk:
+                continue
+            tp = topic(tk)
+            done = sent_keys(tp)
+            if done is None or key in done:
+                continue
+            print("publish", tp, key, kind, title)
+            publish(tp, title, T[2], key)
 
 
 def main():
