@@ -2035,13 +2035,14 @@ function squadHTML(d,tname,slug){
   return h+'</div>';
 }
 /* real photos from Wikipedia only when the page is clearly a footballer; otherwise the clean placeholder stays */
-const WPH=(function(){try{return JSON.parse(localStorage.getItem('hatafWP')||'{}')}catch(e){return {}}})();
-function wpSave(){try{localStorage.setItem('hatafWP',JSON.stringify(WPH))}catch(e){}}
-function wpTry(title){
+const WPH=(function(){try{return JSON.parse(localStorage.getItem('hatafWP2')||'{}')}catch(e){return {}}})();
+function wpSave(){try{localStorage.setItem('hatafWP2',JSON.stringify(WPH))}catch(e){}}
+function wpTry(title,by){
   return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')),{headers:{'Accept':'application/json'}})
     .then(r=>r.ok?r.json():null).then(j=>{
       if(!j||j.type!=='standard')return null;
       if(!/footballer|soccer/i.test(j.description||''))return null;
+      if(!by||(j.extract||'').indexOf(by)<0)return null;
       return j.thumbnail&&j.thumbnail.source||null;
     }).catch(()=>null);
 }
@@ -2050,7 +2051,7 @@ function wpPhoto(el){
   if(!id||!box||!box.classList.contains('no'))return;
   const put=u=>{if(!u)return;box.classList.remove('no');const im=new Image();im.alt='';im.src=u;im.onerror=()=>{im.remove();box.classList.add('no')};box.appendChild(im)};
   if(id in WPH){put(WPH[id]);return}
-  wpTry(nm).then(u=>u||(by?wpTry(nm+' (footballer, born '+by+')'):null)).then(u=>{WPH[id]=u||'';wpSave();put(u)});
+  wpTry(nm,by).then(u=>u||(by?wpTry(nm+' (footballer, born '+by+')',by):null)).then(u=>{WPH[id]=u||'';wpSave();put(u)});
 }
 function wpLoad(host){
   const els=[].slice.call(host.querySelectorAll('.sqt[data-p]'));
