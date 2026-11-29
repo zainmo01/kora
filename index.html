@@ -2015,8 +2015,9 @@ function avSmall(o){
 
 /* ---------- screen stack (back returns to the previous screen) ---------- */
 const SCSTACK=[];
-function openScreen(id){const el=document.getElementById(id);if(!el)return;el.classList.add('on');document.body.style.overflow='hidden';
-  const i=SCSTACK.indexOf(id);if(i>=0)SCSTACK.length=i+1;else SCSTACK.push(id)}
+function openScreen(id){const el=document.getElementById(id);if(!el)return;
+  const i=SCSTACK.indexOf(id);if(i>=0)SCSTACK.length=i+1;else SCSTACK.push(id);
+  el.style.zIndex=String(40+SCSTACK.length);el.classList.add('on');document.body.style.overflow='hidden'}
 function goBack(){const cur=SCSTACK.pop();if(cur){const el=document.getElementById(cur);if(el)el.classList.remove('on')}
   document.body.style.overflow=SCSTACK.length?'hidden':''}
 function closeScreens(){SCSTACK.length=0;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.body.style.overflow=''}
