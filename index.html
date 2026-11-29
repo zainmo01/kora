@@ -536,6 +536,26 @@ td.tn[data-t]{cursor:pointer}
 .sqr{width:100%;text-align:right}
 .sqr:active{background:#f6ecdd}
 @media(min-width:900px){.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:0;padding:0;overflow:visible}.stc{width:auto}#hl .card{max-width:820px}#pl-body{max-width:820px;margin:0 auto}#sc-search .sbody{max-width:820px;margin:0 auto}#squadbox{max-width:880px}}
+
+/* ===== v12: squad in broadcast style ===== */
+.sqwrap{display:flex;flex-direction:column;gap:14px}
+.sqsec{display:flex;align-items:stretch;gap:0;background:var(--card);border:1px solid var(--line)}
+.sqlab{flex:0 0 34px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;padding:8px 0}
+.sqlab span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:15px;letter-spacing:0;white-space:nowrap}
+.sqgrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.sqt{display:flex;flex-direction:column;align-items:stretch;text-align:center;padding:0 0 9px;background:transparent;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;color:var(--text)}
+.sqt:active{background:#f6ecdd}
+.sqi{position:relative;display:block;aspect-ratio:3/4;background:#f3e6d2;overflow:hidden}
+.sqi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.sqi.no b{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:900;color:#e6d2b2}
+.sqi:not(.no) b{position:absolute;top:4px;right:6px;z-index:2;font-size:13px;font-weight:800;background:var(--g);color:#fff;padding:0 6px;line-height:20px}
+.sqf{display:block;font-size:11.5px;color:var(--mut);margin-top:7px;padding:0 4px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
+.sql{display:block;font-size:14.5px;font-weight:800;padding:0 4px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sqg{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px;min-height:15px}
+.sqg .fl{width:20px;height:14px;object-fit:cover;display:block}
+.sqg i{font-style:normal;font-size:11.5px;color:var(--mut)}
+@media(min-width:600px){.sqgrid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:900px){#squadbox{max-width:none}.sqgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sqlab{flex-basis:44px}.sqlab span{font-size:17px}.sqi.no b{font-size:56px}.sql{font-size:15.5px}.sqf{font-size:12.5px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#b11226">
@@ -1980,6 +2000,24 @@ function sqPhoto(a){
   if(hs)return '<img class="ph" src="'+hs+'" alt="" loading="lazy" data-i="'+esc(ini)+'" onerror="this.outerHTML=window._ini(this.dataset.i)">';
   return '<span class="ph ini">'+esc(ini)+'</span>';
 }
+function sqNames(a){
+  const full=a.displayName||a.fullName||'';
+  const ar=pn(full);
+  if(ar!==full){const p=ar.trim().split(/\s+/);return p.length>1?[p[0],p.slice(1).join(' ')]:['',ar]}
+  const fn=(a.firstName||'').trim(),ln=(a.lastName||'').trim();
+  if(fn&&ln)return [fn,ln];
+  return ['',full];
+}
+function sqTile(a,tname,slug){
+  const nm=a.displayName||a.fullName||'';
+  const [f,l]=sqNames(a);
+  const ini=((a.firstName||a.fullName||'?').slice(0,1)+(a.lastName||'').slice(0,1)).toUpperCase();
+  const hs=a.headshot&&a.headshot.href;
+  const ph=hs?'<img src="'+hs+'" alt="" loading="lazy" onerror="this.remove()">':'';
+  const flag=a.flag&&a.flag.href?'<img class="fl" src="'+a.flag.href+'" alt="'+esc(a.flag.alt||'')+'" title="'+esc(a.flag.alt||'')+'" loading="lazy">':'';
+  const at=' data-p="'+esc(a.id||'')+'" data-s="'+esc(slug||'')+'" data-n="'+esc(nm)+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&a.position.abbreviation)||'')+'" data-age="'+esc(a.age||'')+'" data-fl="'+esc((a.flag&&a.flag.href)||'')+'" data-hs="'+esc(hs||'')+'" data-t="'+esc(tname||'')+'" data-by="'+esc((a.dateOfBirth||'').slice(0,4))+'"';
+  return '<button class="sqt"'+at+'><span class="sqi'+(hs?'':' no')+'" data-i="'+esc(ini)+'"><b class="n">'+esc(a.jersey||'')+'</b>'+ph+'</span><span class="sqf">'+(f?bdi(f):'&nbsp;')+'</span><span class="sql">'+bdi(l)+'</span><span class="sqg">'+flag+'<i class="n">'+(a.age?esc(a.age):'')+'</i></span></button>';
+}
 function squadHTML(d,tname,slug){
   const ath=(d&&d.athletes)||[];
   if(!ath.length)return '<div class="sect">قائمة اللاعبين</div><div class="note">قائمة اللاعبين مش متاحة للفريق ده.</div>';
@@ -1988,20 +2026,36 @@ function squadHTML(d,tname,slug){
     const ab=(a.position&&a.position.abbreviation)||'';
     (groups[ab]||groups['']).push(a);
   });
-  let h='<div class="sect">قائمة اللاعبين <span class="tag2">'+ath.length+' لاعب</span></div>';
-  ['G','D','M','F',''].forEach(k=>{
+  let h='<div class="sect">قائمة اللاعبين <span class="tag2">'+ath.length+' لاعب</span></div><div class="sqwrap">';
+  [['G','حراس المرمى'],['D','المدافعين'],['M','لاعبي الوسط'],['F','المهاجمين'],['','أخرى']].forEach(([k,lab])=>{
     const rows=groups[k];if(!rows||!rows.length)return;
     rows.sort((x,y)=>(parseInt(x.jersey||'99')||99)-(parseInt(y.jersey||'99')||99));
-    if(k)h+='<div class="sgh">'+(POS_AR[k]||'')+'</div>';
-    h+='<div class="card">'+rows.map(a=>{
-      const flag=a.flag&&a.flag.href?'<img class="fl" src="'+a.flag.href+'" alt="'+esc(a.flag.alt||'')+'" loading="lazy">':'';
-      const pos=(a.position&&(POS_ROW[a.position.abbreviation]||a.position.displayName))||'';
-      const nm=a.displayName||a.fullName||'';
-      const at=' data-p="'+esc(a.id||'')+'" data-s="'+esc(slug||'')+'" data-n="'+esc(nm)+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&a.position.abbreviation)||'')+'" data-age="'+esc(a.age||'')+'" data-fl="'+esc((a.flag&&a.flag.href)||'')+'" data-hs="'+esc((a.headshot&&a.headshot.href)||'')+'" data-t="'+esc(tname||'')+'"';
-      return '<button class="sqr"'+at+'>'+sqPhoto(a)+'<span class="sqj n">'+esc(a.jersey||'—')+'</span><span class="sqn">'+bdi(pn(nm))+'</span><span class="sqp">'+esc(pos)+'</span><span class="sqa n">'+(a.age||'—')+'</span>'+flag+'</button>';
-    }).join('')+'</div>';
+    h+='<div class="sqsec"><div class="sqlab"><span>'+lab+'</span></div><div class="sqgrid">'+rows.map(a=>sqTile(a,tname,slug)).join('')+'</div></div>';
   });
-  return h;
+  return h+'</div>';
+}
+/* real photos from Wikipedia only when the page is clearly a footballer; otherwise the clean placeholder stays */
+const WPH=(function(){try{return JSON.parse(localStorage.getItem('hatafWP')||'{}')}catch(e){return {}}})();
+function wpSave(){try{localStorage.setItem('hatafWP',JSON.stringify(WPH))}catch(e){}}
+function wpTry(title){
+  return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')),{headers:{'Accept':'application/json'}})
+    .then(r=>r.ok?r.json():null).then(j=>{
+      if(!j||j.type!=='standard')return null;
+      if(!/footballer|soccer/i.test(j.description||''))return null;
+      return j.thumbnail&&j.thumbnail.source||null;
+    }).catch(()=>null);
+}
+function wpPhoto(el){
+  const id=el.dataset.p,nm=el.dataset.n,by=el.dataset.by,box=el.querySelector('.sqi');
+  if(!id||!box||!box.classList.contains('no'))return;
+  const put=u=>{if(!u)return;box.classList.remove('no');const im=new Image();im.alt='';im.src=u;im.onerror=()=>{im.remove();box.classList.add('no')};box.appendChild(im)};
+  if(id in WPH){put(WPH[id]);return}
+  wpTry(nm).then(u=>u||(by?wpTry(nm+' (footballer, born '+by+')'):null)).then(u=>{WPH[id]=u||'';wpSave();put(u)});
+}
+function wpLoad(host){
+  const els=[].slice.call(host.querySelectorAll('.sqt[data-p]'));
+  let i=0;function next(){const e=els[i++];if(!e)return;wpPhoto(e);setTimeout(next,60)}
+  next();next();next();
 }
 function loadSquad(name){
   SQCUR=name;
@@ -2019,12 +2073,12 @@ function loadSquad(name){
   const lgKey=(t.lgs||[]).filter(k=>ESPN_SLUG[k])[0];
   if(!id||!lgKey){host.innerHTML='';return}
   const key=id+'|'+lgKey;
-  if(SQ[key]){host.innerHTML=SQ[key];return}
+  if(SQ[key]){host.innerHTML=SQ[key];wpLoad(host);return}
   host.innerHTML='<div class="sect">قائمة اللاعبين</div><div class="card"><div class="sqr"><span class="sqn">بنحمّل القائمة…</span></div></div>';
   fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[lgKey]+'/teams/'+id+'/roster')
     .then(r=>r.json()).then(d=>{
       const html=squadHTML(d,name,ESPN_SLUG[lgKey]);SQ[key]=html;
-      if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML=html;
+      if(SQCUR===name&&document.getElementById('squadbox')){document.getElementById('squadbox').innerHTML=html;wpLoad(document.getElementById('squadbox'))}
     }).catch(()=>{
       if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML='<div class="sect">قائمة اللاعبين</div><div class="note">مش قادر أجيب القائمة دلوقتي. جرّب تفتح صفحة الفريق تاني.</div>';
     });
@@ -2250,7 +2304,7 @@ function initV9(){
   });
   const stb=document.getElementById('st-body');
   if(stb)stb.addEventListener('click',e=>{
-    const r=e.target.closest('.sqr[data-p]');if(!r)return;
+    const r=e.target.closest('.sqt[data-p]');if(!r)return;
     openPlayer({id:r.dataset.p,slug:r.dataset.s,n:r.dataset.n,j:r.dataset.j,pos:r.dataset.pos,age:r.dataset.age,flag:r.dataset.fl,hs:r.dataset.hs,teamAr:r.dataset.t});
   });
   const plb=document.getElementById('pl-body');
