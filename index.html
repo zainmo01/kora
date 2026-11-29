@@ -2042,7 +2042,7 @@ function wpTry(title,by){
     .then(r=>r.ok?r.json():null).then(j=>{
       if(!j||j.type!=='standard')return null;
       if(!/footballer|soccer/i.test(j.description||''))return null;
-      if(!by||(j.extract||'').indexOf(by)<0)return null;
+      if(!by||(j.description||'').indexOf('born '+by)<0)return null;
       return j.thumbnail&&j.thumbnail.source||null;
     }).catch(()=>null);
 }
