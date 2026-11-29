@@ -452,6 +452,59 @@ header{box-shadow:0 1px 0 rgba(30,23,18,.04)}
   .sct th,.sct td{padding:9px 4px}
   .sct td.tn{max-width:132px}
 }
+/* ===== v9: search, player page, highlights ===== */
+.srch{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);flex:0 0 auto}
+.srch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.srch:active{background:#f6ecdd}
+#sres{background:var(--card);border:1px solid var(--line)}
+#sres:empty{display:none}
+.sr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;background:var(--card)}
+.sr:last-child{border-bottom:0}
+.sr:active{background:#f6ecdd}
+.sr .cr{width:26px;height:26px;flex:0 0 auto}
+.sr .srx{flex:1;min-width:0}
+.sr .srn{display:block;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr .srs{display:block;color:var(--mut);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr .ph{width:32px;height:34px;object-fit:cover;object-position:top center;background:#efe2d0;flex:0 0 auto}
+.sr .ph.ini{display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--mut)}
+.phead{background:var(--card);border:1px solid var(--line);padding:16px;display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.pimg{position:relative;width:76px;height:88px;background:#efe2d0;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;font-weight:800;color:var(--mut);font-size:22px}
+.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.phead h3{font-size:20px;font-weight:800;line-height:1.3}
+.phead .pen{color:var(--mut);font-size:12.5px;direction:ltr;text-align:right;margin-top:1px}
+.pmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pmeta .chip{display:inline-flex;align-items:center;gap:5px}
+.pmeta .fl{width:16px;height:11px;object-fit:cover}
+.ptm{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);padding:12px 14px;width:100%;margin-bottom:12px;text-align:right}
+.ptm .cr{width:30px;height:30px}
+.ptm b{font-weight:700;font-size:14.5px}
+.ptm .go{margin-right:auto;color:var(--mut);font-size:11.5px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:900px){.pgrid{grid-template-columns:repeat(6,1fr)}}
+.pstat{background:var(--card);border:1px solid var(--line);padding:12px 6px;text-align:center}
+.pstat b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.pstat span{font-size:11.5px;color:var(--mut)}
+#hl:empty{display:none}
+.qv{display:grid;gap:8px}
+@media(min-width:900px){.qv{grid-template-columns:1fr 1fr}}
+.qcard{background:var(--card);border:1px solid var(--line);border-right:3px solid var(--g);padding:11px 13px;display:flex;align-items:center;gap:10px;width:100%;text-align:right}
+.qcard:active{background:#f6ecdd}
+.qcard .cr{width:34px;height:34px}
+.qcard .qn{font-weight:800;font-size:14.5px}
+.qcard .qs{color:var(--mut);font-size:11.5px;margin-top:1px}
+.qcard .qm{margin-right:auto;text-align:left;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.qcard .qm b{display:block;color:var(--text);font-size:13px;font-weight:800}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.strip::-webkit-scrollbar{display:none}
+.stc{flex:0 0 auto;width:94px;background:var(--card);border:1px solid var(--line);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-align:center}
+.stc:active{background:#f6ecdd}
+.stc .cr{width:34px;height:34px}
+.stc span{width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;max-height:2.7em}
+.plr{cursor:pointer}
+td.tn[data-t]{cursor:pointer}
+.sqr{width:100%;text-align:right}
+.sqr:active{background:#f6ecdd}
+@media(min-width:900px){.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:0;padding:0;overflow:visible}.stc{width:auto}#hl .card{max-width:820px}#pl-body{max-width:820px;margin:0 auto}#sc-search .sbody{max-width:820px;margin:0 auto}#squadbox{max-width:880px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#b11226">
@@ -469,11 +522,11 @@ header{box-shadow:0 1px 0 rgba(30,23,18,.04)}
     <button data-s="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>الأخبار</button>
     <button data-s="scorers"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM17 4h3v2a3 3 0 0 1-3 3M7 4H4v2a3 3 0 0 0 3 3"/></svg>الهدافين</button>
   </nav>
-  <button class="bell" id="bell" aria-label="تنبيهات الأهداف" title="تنبيهات الأهداف"><svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/><path d="M4 3.5l16 17"/></svg><svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/></svg></button><span class="d" id="today"></span></div>
+  <button class="srch" id="srch" aria-label="بحث" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="bell" id="bell" aria-label="تنبيهات الأهداف" title="تنبيهات الأهداف"><svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/><path d="M4 3.5l16 17"/></svg><svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/></svg></button><span class="d" id="today"></span></div>
 </div></header>
 <div class="wrap"><main>
   <div class="pills" id="pills"></div>
-  <section class="view on" id="v-matches"><div id="hero"></div><div class="dates" id="dates"></div><div class="dayfull" id="dayfull"></div><div id="list"><div class="sk"></div><div class="sk"></div></div></section>
+  <section class="view on" id="v-matches"><div id="hero"></div><div id="hl"></div><div class="dates" id="dates"></div><div class="dayfull" id="dayfull"></div><div id="list"><div class="sk"></div><div class="sk"></div></div></section>
   <section class="view" id="v-teams">
     <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="دوّر على أي فريق…"></div>
     <div class="grid" id="tgrid"></div>
@@ -485,6 +538,8 @@ header{box-shadow:0 1px 0 rgba(30,23,18,.04)}
 </main></div>
 <div class="screen" id="sc-match"><div class="shead"><button class="back" data-back><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><h2 id="sm-title">الماتش</h2></div><div class="sbody" id="sm-body"></div></div>
 <div class="screen" id="sc-team"><div class="shead"><button class="back" data-back><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><h2 id="st-title">الفريق</h2></div><div class="sbody" id="st-body"></div></div>
+<div class="screen" id="sc-search"><div class="shead"><button class="back" data-back><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><h2>بحث</h2></div><div class="sbody"><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" type="search" placeholder="اسم فريق أو لاعب…" autocomplete="off"></div><div id="sres"></div></div></div>
+<div class="screen" id="sc-player"><div class="shead"><button class="back" data-back><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><h2 id="pl-title">اللاعب</h2></div><div class="sbody" id="pl-body"></div></div>
 <script>
 const TZ='Africa/Cairo';
 const L=[{k:'all',n:'الكل'},{k:'fav',n:'⭐ فرقي'},{k:'egy',n:'المصري'},{k:'caf',n:'أبطال أفريقيا'},{k:'ccaf',n:'الكونفدرالية'},{k:'ucl',n:'دوري الأبطال'},{k:'uel',n:'يوروبا ليك'},{k:'uecl',n:'دوري المؤتمر'},{k:'eng',n:'الإنجليزي'},{k:'esp',n:'الإسباني'},{k:'ita',n:'الإيطالي'},{k:'ger',n:'الألماني'},{k:'fra',n:'الفرنسي'},{k:'ksa',n:'السعودي'}];
@@ -503,6 +558,867 @@ const hm=d=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:TZ,hour:'numeric
 const tk=key(Date.now());
 const shiftKey=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return key(d)};
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+/* ---- Arabic player names (curated; unknown names fall back to English) ---- */
+const AR_P_RAW=`Erling Haaland|إيرلينغ هالاند
+Phil Foden|فيل فودين
+Rodri|رودري
+Bernardo Silva|برناردو سيلفا
+Kevin De Bruyne|كيفن دي بروين
+Rúben Dias|روبن دياز
+Josko Gvardiol|جوسكو جفارديول
+Ederson|إيدرسون
+Savinho|سافينيو
+Jeremy Doku|جيريمي دوكو
+Omar Marmoush|عمر مرموش
+Matheus Nunes|ماتيوس نونيز
+Nathan Aké|ناثان أكي
+John Stones|جون ستونز
+Manuel Akanji|مانويل أكانجي
+Abdukodir Khusanov|عبدالقادر خوسانوف
+Rayan Aït-Nouri|ريان آيت نوري
+Tijjani Reijnders|تيجاني رايندرز
+Rico Lewis|ريكو لويس
+Oscar Bobb|أوسكار بوب
+Nico González|نيكو غونزاليس
+İlkay Gündoğan|إلكاي غوندوغان
+Stefan Ortega|ستيفان أورتيغا
+Bukayo Saka|بوكايو ساكا
+Martin Ødegaard|مارتن أوديغارد
+Declan Rice|ديكلان رايس
+Kai Havertz|كاي هافيرتز
+Gabriel Martinelli|غابرييل مارتينيلي
+Gabriel Jesus|غابرييل جيسوس
+William Saliba|ويليام ساليبا
+Gabriel Magalhães|غابرييل ماغالياس
+David Raya|ديفيد رايا
+Jurriën Timber|يوريان تيمبر
+Ben White|بن وايت
+Mikel Merino|ميكيل ميرينو
+Leandro Trossard|لياندرو تروسار
+Noni Madueke|نوني مادويكي
+Myles Lewis-Skelly|مايلز لويس سكيلي
+Viktor Gyökeres|فيكتور غيوكيريش
+Eberechi Eze|إيبيريتشي إيزي
+Martín Zubimendi|مارتن زوبيميندي
+Christian Nørgaard|كريستيان نورغارد
+Kepa Arrizabalaga|كيبا أريزابالاغا
+Mohamed Salah|محمد صلاح
+Virgil van Dijk|فيرجيل فان دايك
+Alisson|أليسون
+Trent Alexander-Arnold|ترينت ألكسندر أرنولد
+Alexis Mac Allister|أليكسيس ماك أليستر
+Dominik Szoboszlai|دومينيك سوبوسلاي
+Ryan Gravenberch|ريان غرافينبيرخ
+Cody Gakpo|كودي جاكبو
+Luis Díaz|لويس دياز
+Diogo Jota|ديوغو جوتا
+Florian Wirtz|فلوريان فيرتز
+Alexander Isak|ألكسندر إيزاك
+Milos Kerkez|ميلوش كيركيز
+Ibrahima Konaté|إبراهيما كوناتي
+Andrew Robertson|أندرو روبرتسون
+Federico Chiesa|فيديريكو كييزا
+Curtis Jones|كورتيس جونز
+Joe Gomez|جو غوميز
+Conor Bradley|كونور برادلي
+Giorgi Mamardashvili|جيورجي مامارداشفيلي
+Bradley Barcola|برادلي باركولا
+Hugo Ekitike|هوغو إيكيتيكي
+Wataru Endo|واتارو إندو
+Jeremie Frimpong|جيريمي فرينبونغ
+Cole Palmer|كول بالمر
+Enzo Fernández|إنزو فرنانديز
+Moisés Caicedo|مويسيس كايسيدو
+Nicolas Jackson|نيكولاس جاكسون
+Robert Sánchez|روبرت سانشيز
+Reece James|ريس جيمس
+Levi Colwill|ليفي كولويل
+Pedro Neto|بيدرو نيتو
+João Pedro|جواو بيدرو
+Liam Delap|ليام ديلاب
+Marc Cucurella|مارك كوكوريلا
+Malo Gusto|مالو غوستو
+Romeo Lavia|روميو لافيا
+Wesley Fofana|ويسلي فوفانا
+Tosin Adarabioyo|توسين أدارابيويو
+Estêvão|إستيفاو
+Jamie Gittens|جيمي غيتنز
+Andrey Santos|أندريه سانتوس
+Filip Jörgensen|فيليب يورغنسن
+Bruno Fernandes|برونو فيرنانديز
+Marcus Rashford|ماركوس راشفورد
+Kobbie Mainoo|كوبي ماينو
+Rasmus Højlund|راسموس هويلوند
+Lisandro Martínez|ليساندرو مارتينيز
+Matthijs de Ligt|ماتياس دي ليخت
+André Onana|أندريه أونانا
+Luke Shaw|لوك شو
+Diogo Dalot|ديوغو دالوت
+Mason Mount|ماسون مونت
+Amad Diallo|أماد ديالو
+Casemiro|كاسيميرو
+Manuel Ugarte|مانويل أوغارتي
+Noussair Mazraoui|ناصر مزراوي
+Bryan Mbeumo|برايان مبيمو
+Matheus Cunha|ماتيوس كونيا
+Benjamin Šeško|بنيامين شيشكو
+Patrick Dorgu|باتريك دورغو
+Leny Yoro|ليني يورو
+Altay Bayındır|ألتاي بايندير
+Son Heung-min|سون هيونغ مين
+James Maddison|جيمس ماديسون
+Cristian Romero|كريستيان روميرو
+Micky van de Ven|ميكي فان دي فين
+Guglielmo Vicario|غولييلمو فيكاريو
+Pedro Porro|بيدرو بورو
+Destiny Udogie|ديستني أودوجي
+Brennan Johnson|برينان جونسون
+Dominic Solanke|دومينيك سولانكي
+Dejan Kulusevski|ديان كولوسيفسكي
+Rodrigo Bentancur|رودريغو بينتانكور
+Pape Matar Sarr|باب ماتار سار
+Yves Bissouma|إيف بيسوما
+Richarlison|ريتشارليسون
+Mohammed Kudus|محمد كودوس
+João Palhinha|جواو بالينيا
+Xavi Simons|تشافي سيمونز
+Wilson Odobert|ويلسون أودوبير
+Anthony Gordon|أنتوني غوردون
+Bruno Guimarães|برونو غيماريش
+Joelinton|جويلينتون
+Sven Botman|سفين بوتمان
+Nick Pope|نيك بوب
+Kieran Trippier|كيران تريبير
+Sandro Tonali|ساندرو تونالي
+Harvey Barnes|هارفي بارنز
+Joe Willock|جو ويلوك
+Dan Burn|دان بيرن
+Fabian Schär|فابيان شار
+Jacob Murphy|جاكوب ميرفي
+Nick Woltemade|نيك فولتيماده
+Malick Thiaw|مالك ثياو
+Lewis Hall|لويس هول
+Tino Livramento|تينو ليفرامينتو
+Emiliano Martínez|إميليانو مارتينيز
+Ollie Watkins|أولي واتكينز
+Morgan Rogers|مورغان روجرز
+Youri Tielemans|يوري تيليمانس
+John McGinn|جون ماكجين
+Ezri Konsa|إزري كونسا
+Pau Torres|باو توريس
+Boubacar Kamara|بوباكار كامارا
+Leon Bailey|ليون بيلي
+Amadou Onana|أمادو أونانا
+Jacob Ramsey|جاكوب رامزي
+Matty Cash|ماتي كاش
+Donyell Malen|دونيل مالين
+Jadon Sancho|جادون سانشو
+Kaoru Mitoma|كاورو ميتوما
+Danny Welbeck|داني ويلبيك
+Bart Verbruggen|بارت فيربروغن
+Lewis Dunk|لويس دنك
+Jan Paul van Hecke|يان بول فان هيكه
+Yasin Ayari|ياسين أياري
+Carlos Baleba|كارلوس باليبا
+Georginio Rutter|جيورجينيو روتر
+Yankuba Minteh|يانكوبا مينتي
+Brajan Gruda|برايان غرودا
+Diego Gómez|دييغو غوميز
+Ferdi Kadıoğlu|فردي قاديوغلو
+Matt O'Riley|مات أورايلي
+Jarrod Bowen|جارود بوين
+Jean-Philippe Mateta|جان فيليب ماتيتا
+Marc Guéhi|مارك غيهي
+Iliman Ndiaye|إيليمان نداي
+Jordan Pickford|جوردان بيكفورد
+Jack Grealish|جاك غريليش
+Dwight McNeil|دوايت مكنيل
+Dominic Calvert-Lewin|دومينيك كالفرت لوين
+Antoine Semenyo|أنطوان سيمينيو
+Evanilson|إيفانيلسون
+Ryan Christie|ريان كريستي
+Marcus Tavernier|ماركوس تافيرنييه
+Yoane Wissa|يوان ويسا
+Igor Thiago|إيغور تياغو
+Kevin Schade|كيفن شادي
+Mark Flekken|مارك فليكن
+Chris Wood|كريس وود
+Morgan Gibbs-White|مورغان غيبس وايت
+Elliot Anderson|إليوت أندرسون
+Callum Hudson-Odoi|كالوم هودسون أودوي
+Ola Aina|أولا أينا
+Neco Williams|نيكو ويليامز
+Murillo|موريللو
+Matz Sels|ماتز سيلز
+Kylian Mbappé|كيليان مبابي
+Vinícius Júnior|فينيسيوس جونيور
+Jude Bellingham|جود بيلينغهام
+Rodrygo|رودريغو
+Federico Valverde|فيديريكو فالفيردي
+Thibaut Courtois|تيبو كورتوا
+Antonio Rüdiger|أنطونيو روديغر
+Éder Militão|إيدر ميليتاو
+Aurélien Tchouaméni|أوريلين تشواميني
+Eduardo Camavinga|إدواردو كامافينغا
+Arda Güler|أردا غولر
+Brahim Díaz|إبراهيم دياز
+Ferland Mendy|فيرلاند ميندي
+Dani Carvajal|داني كارفاخال
+Raúl Asencio|راؤول أسينسيو
+Dean Huijsen|دين هاوزن
+Álvaro Carreras|ألفارو كارييراس
+Gonzalo García|غونزالو غارسيا
+Endrick|إندريك
+Lamine Yamal|لامين جمال
+Raphinha|رافينيا
+Robert Lewandowski|روبرت ليفاندوفسكي
+Pedri|بيدري
+Gavi|غافي
+Frenkie de Jong|فرينكي دي يونغ
+Marc-André ter Stegen|مارك أندريه تير شتيغن
+Ronald Araújo|رونالد أرواخو
+Jules Koundé|جول كوندي
+Alejandro Balde|أليخاندرو بالدي
+Dani Olmo|داني أولمو
+Ferran Torres|فيران توريس
+Pau Cubarsí|باو كوبارسي
+Iñigo Martínez|إينيغو مارتينيز
+Eric García|إريك غارسيا
+Fermín López|فيرمين لوبيز
+Antoine Griezmann|أنطوان غريزمان
+Julián Álvarez|خوليان ألفاريز
+Jan Oblak|يان أوبلاك
+José María Giménez|خوسيه ماريا خيمينيز
+Koke|كوكي
+Marcos Llorente|ماركوس يورينتي
+Alexander Sørloth|ألكسندر سورلوث
+Ángel Correa|أنخيل كوريا
+Robin Le Normand|روبن لو نورمان
+Pablo Barrios|بابلو باريوس
+Giuliano Simeone|جوليانو سيميوني
+Conor Gallagher|كونور غالاغر
+Clément Lenglet|كليمان لونغليه
+Nico Williams|نيكو ويليامز
+Iñaki Williams|إينياكي ويليامز
+Oihan Sancet|أويان سانسيت
+Unai Simón|أوناي سيمون
+Gorka Guruzeta|غوركا غوروثيتا
+Álex Berenguer|أليكس بيرينغير
+Mikel Vesga|ميكيل فيسغا
+Aitor Paredes|أيتور باريديس
+Yeray Álvarez|ييراي ألفاريز
+Isco|إيسكو
+Antony|أنتوني
+Pablo Fornals|بابلو فورنالس
+Giovani Lo Celso|جيوفاني لو سيلسو
+Abde Ezzalzouli|عبد الصمد الزلزولي
+Borja Iglesias|بورخا إغليسياس
+Marc Bartra|مارك بارترا
+Héctor Bellerín|هيكتور بيليرين
+Aitor Ruibal|أيتور رويبال
+Diego Llorente|دييغو يورينتي
+Hugo Duro|هوغو دورو
+Luis Rioja|لويس ريوخا
+Pepelu|بيبيلو
+Dimitri Foulquier|ديميتري فولكييه
+André Almeida|أندريه ألميدا
+César Tárrega|سيزار تاريغا
+Cristhian Mosquera|كريستيان موسكيرا
+Diego López|دييغو لوبيز
+Ayoze Pérez|أيوثي بيريز
+Gerard Moreno|جيرارد مورينو
+Nicolas Pépé|نيكولا بيبي
+Dani Parejo|داني باريخو
+Santi Comesaña|سانتي كوميسانيا
+Álex Baena|أليكس باينا
+Yeremy Pino|ييريمي بينو
+Juan Foyth|خوان فويث
+Logan Costa|لوغان كوستا
+Rafa Mir|رافا مير
+Takefusa Kubo|تاكيفوسا كوبو
+Mikel Oyarzabal|ميكيل أويارزابال
+Brais Méndez|برايس مينديز
+Orri Óskarsson|أوري أوسكارسون
+Sergio Gómez|سيرخيو غوميز
+Álex Remiro|أليكس ريميرو
+Igor Zubeldia|إيغور ثوبيلديا
+Jon Aramburu|جون أرامبورو
+Ander Barrenetxea|أندير بارينيتكسيا
+Luka Sučić|لوكا سوتشيتش
+Arsen Zakharyan|أرسين زاخاريان
+Aihen Muñoz|أيين مونيوز
+Beñat Turrientes|بينات تورينتيس
+Jon Olasagasti|جون أولاساغاستي
+Lautaro Martínez|لاوتارو مارتينيز
+Marcus Thuram|ماركوس تورام
+Hakan Çalhanoğlu|هاكان تشالهان أوغلو
+Nicolò Barella|نيكولو باريلا
+Alessandro Bastoni|أليساندرو باستوني
+Yann Sommer|يان سومر
+Denzel Dumfries|دينزل دومفريس
+Federico Dimarco|فيديريكو ديماركو
+Henrikh Mkhitaryan|هنريخ مخيتاريان
+Davide Frattesi|دافيدي فراتيسي
+Francesco Acerbi|فرانشيسكو أتشيربي
+Stefan de Vrij|ستيفان دي فري
+Piotr Zieliński|بيوتر جيلينسكي
+Mehdi Taremi|مهدي طارمي
+Marko Arnautović|ماركو أرناوتوفيتش
+Josep Martínez|جوزيب مارتينيز
+Carlos Augusto|كارلوس أوغوستو
+Kristjan Asllani|كريستيان أصلاني
+Petar Sučić|بيتار سوتشيتش
+Andy Diouf|أندي ديوف
+Rafael Leão|رافاييل لياو
+Christian Pulisic|كريستيان بوليسيتش
+Luka Modrić|لوكا مودريتش
+Mike Maignan|مايك مينان
+Theo Hernández|تيو هيرنانديز
+Fikayo Tomori|فيكاتو توموري
+Strahinja Pavlović|ستراهينيا بافلوفيتش
+Youssouf Fofana|يوسف فوفانا
+Adrien Rabiot|أدريان رابيو
+Santiago Giménez|سانتياغو خيمينيز
+Ruben Loftus-Cheek|روبن لوفتوس تشيك
+Samuel Chukwueze|صامويل تشوكويزي
+Alexis Saelemaekers|أليكسيس ساليمايكرز
+Matteo Gabbia|ماتيو غابيا
+Davide Bartesaghi|دافيدي بارتيساغي
+Yunus Musah|يونس موسى
+Noah Okafor|نوح أوكافور
+Dušan Vlahović|دوشان فلاهوفيتش
+Kenan Yıldız|كنان يلدز
+Jonathan David|جوناثان ديفيد
+Manuel Locatelli|مانويل لوكاتيلي
+Khéphren Thuram|كيفرين تورام
+Andrea Cambiaso|أندريا كامبياسو
+Gleison Bremer|غليسون بريمر
+Michele Di Gregorio|ميكيلي دي غريغوريو
+Pierre Kalulu|بيير كالولو
+Weston McKennie|ويستون مكيني
+Francisco Conceição|فرانسيسكو كونسيساو
+Loïs Openda|لويس أوبيندا
+Teun Koopmeiners|تيون كوبمينرز
+João Mário|جواو ماريو
+Lloyd Kelly|لويد كيلي
+Timothy Weah|تيموثي وياه
+Romelu Lukaku|روميلو لوكاكو
+Scott McTominay|سكوت مكتوميناي
+Giovanni Di Lorenzo|جيوفاني دي لورينزو
+Alessandro Buongiorno|أليساندرو بونجيورنو
+Alex Meret|أليكس ميريت
+Stanislav Lobotka|ستانيسلاف لوبوتكا
+Frank Anguissa|فرانك أنغويسا
+Matteo Politano|ماتيو بوليتانو
+David Neres|دافيد نيريس
+Noa Lang|نوا لانغ
+Miguel Gutiérrez|ميغيل غوتييريز
+Amir Rrahmani|أمير رحماني
+Leonardo Spinazzola|ليوناردو سبينازولا
+Billy Gilmour|بيلي غيلمور
+Eljif Elmas|إليف إلماس
+Paulo Dybala|باولو ديبالا
+Artem Dovbyk|أرتيم دوفبيك
+Lorenzo Pellegrini|لورينزو بيليغريني
+Gianluca Mancini|جانلوكا مانشيني
+Evan Ndicka|إيفان ندييكا
+Mile Svilar|ميل سفيلار
+Zeki Çelik|زكي تشيليك
+Bryan Cristante|برايان كريستانتي
+Manu Koné|مانو كوني
+Angeliño|أنجيلينيو
+Matías Soulé|ماتياس سولي
+Tommaso Baldanzi|توماسو بالدانزي
+Stephan El Shaarawy|ستيفان الشعراوي
+Mario Hermoso|ماريو هيرموسو
+Rasmus Kristensen|راسموس كريستنسن
+Mattia Zaccagni|ماتيا زاكانيي
+Valentín Castellanos|فالنتين كاستيانوس
+Gustav Isaksen|غوستاف إيساكسن
+Ivan Provedel|إيفان بروفيديل
+Alessio Romagnoli|أليسيو رومانيولي
+Mattéo Guendouzi|ماتيو غندوزي
+Nicolò Rovella|نيكولو روفيلا
+Boulaye Dia|بولاي ديا
+Pedro Rodríguez|بيدرو رودريغيز
+Adam Marušić|آدم ماروشيتش
+Elseid Hysaj|إلسيد هيساي
+Danilo Cataldi|دانيلو كاتالدي
+Ademola Lookman|أدييمولا لوكمان
+Charles De Ketelaere|شارل دي كيتيلير
+Gianluca Scamacca|جانلوكا سكاماكا
+Marten de Roon|مارتن دي رون
+Marco Carnesecchi|ماركو كارنيسيكي
+Isak Hien|إيزاك هيين
+Berat Djimsiti|بيرات جيمسيتي
+Sead Kolašinac|سعاد كولاشيناك
+Davide Zappacosta|دافيدي زاباكوستا
+Raoul Bellanova|راؤول بيلانوفا
+Éderson|إيدرسون
+Lazar Samardžić|لازار ساماردجيتش
+Nikola Krstović|نيكولا كرستوفيتش
+Daniel Maldini|دانيال مالديني
+Kamaldeen Sulemana|كامالدين سليمانا
+Mitchel Bakker|ميتشل باكر
+Moise Kean|مويس كين
+Albert Guðmundsson|ألبرت غودموندسون
+Edoardo Bove|إدواردو بوفي
+Nicolò Fagioli|نيكولو فاجيولي
+Pietro Comuzzo|بيترو كوموتزو
+Luca Ranieri|لوكا رانييري
+David de Gea|دافيد دي خيا
+Rolando Mandragora|رولاندو ماندراغورا
+Cher Ndour|شير ندور
+Riccardo Orsolini|ريكاردو أورسوليني
+Santiago Castro|سانتياغو كاسترو
+Remo Freuler|ريمو فرويلر
+Łukasz Skorupski|لوكاش سكوروبسكي
+Jhon Lucumí|جون لوكومي
+Nicolò Casale|نيكولو كازالي
+Nico Paz|نيكو باز
+Álvaro Morata|ألفارو موراتا
+Assane Diao|أسان دياو
+Jean Butez|جان بوتيز
+Harry Kane|هاري كين
+Michael Olise|مايكل أوليسي
+Jamal Musiala|جمال موسيالا
+Joshua Kimmich|يوشوا كيميش
+Manuel Neuer|مانويل نوير
+Alphonso Davies|ألفونسو ديفيز
+Dayot Upamecano|دايوت أوباميكانو
+Kim Min-jae|كيم مين جاي
+Leon Goretzka|ليون غوريتسكا
+Serge Gnabry|سيرج غنابري
+Kingsley Coman|كينغسلي كومان
+Leroy Sané|ليروي ساني
+Thomas Müller|توماس مولر
+Aleksandar Pavlović|ألكسندر بافلوفيتش
+Konrad Laimer|كونراد لايمر
+Raphaël Guerreiro|رافاييل غيريرو
+Sven Ulreich|سفين أولريتش
+Tom Bischof|توم بيشوف
+Serhou Guirassy|سيرهو غيراسي
+Karim Adeyemi|كريم أديمي
+Julian Brandt|يوليان براندت
+Gregor Kobel|غريغور كوبيل
+Nico Schlotterbeck|نيكو شلوتربيك
+Waldemar Anton|فالديمار أنطون
+Emre Can|أمره جان
+Marcel Sabitzer|مارسيل سابيتزر
+Felix Nmecha|فيليكس نميشا
+Pascal Groß|باسكال غروس
+Maximilian Beier|ماكسيميليان باير
+Julian Ryerson|يوليان رايرسون
+Yan Couto|يان كوتو
+Ramy Bensebaini|رامي بن سبعيني
+Salih Özcan|صالح أوزجان
+Daniel Svensson|دانييل سفينسون
+Patrik Schick|باتريك شيك
+Granit Xhaka|غرانيت تشاكا
+Jonathan Tah|جوناثان تاه
+Edmond Tapsoba|إدموند تابسوبا
+Alejandro Grimaldo|أليخاندرو غريمالدو
+Lukáš Hrádecký|لوكاش هراديكي
+Robert Andrich|روبرت أندريتش
+Piero Hincapié|بييرو هينكابيي
+Exequiel Palacios|إكسيكيل بالاسيوس
+Nathan Tella|ناثان تيلا
+Amine Adli|أمين عدلي
+Victor Boniface|فيكتور بونيفاس
+Malik Tillman|مالك تيلمان
+Jarell Quansah|جاريل كوانساه
+Aleix García|أليكس غارسيا
+David Raum|دافيد راوم
+Willi Orbán|ويلي أوربان
+Péter Gulácsi|بيتر غولاتشي
+Castello Lukeba|كاستيلو لوكيبا
+Antonio Nusa|أنطونيو نوسا
+Christoph Baumgartner|كريستوف باومغارتنر
+Mario Götze|ماريو غوتزه
+Hugo Larsson|هوغو لارسون
+Nathaniel Brown|ناثانيال براون
+Can Uzun|جان أوزون
+Randal Kolo Muani|راندال كولو مواني
+Deniz Undav|دينيز أونداف
+Ermedin Demirović|إرميدين ديميروفيتش
+Chris Führich|كريس فوريش
+Atakan Karazor|أتكان كارازور
+Alexander Nübel|ألكسندر نوبل
+Angelo Stiller|أنجيلو شتيلر
+Maximilian Mittelstädt|ماكسيميليان ميتلشتات
+Jamie Leweling|جيمي ليويلينغ
+Tiago Tomás|تياغو توماس
+Ousmane Dembélé|عثمان ديمبيلي
+Vitinha|فيتينيا
+João Neves|جواو نيفيس
+Achraf Hakimi|أشرف حكيمي
+Marquinhos|ماركينيوس
+Willian Pacho|ويليان باتشو
+Nuno Mendes|نونو مينديز
+Gianluigi Donnarumma|جانلويجي دوناروما
+Lucas Chevalier|لوكاس شوفالييه
+Désiré Doué|ديزيريه دوي
+Kang-in Lee|لي كانغ إن
+Fabián Ruiz|فابيان رويز
+Warren Zaïre-Emery|وارن زائير إيمري
+Senny Mayulu|سيني مايولو
+Ilya Zabarnyi|إيليا زابارني
+Lucas Hernández|لوكاس هيرنانديز
+Presnel Kimpembe|بريسنيل كيمبيمبي
+Quentin Merlin|كوينتن ميرلين
+Mason Greenwood|ماسون غرينوود
+Amine Gouiri|أمين غويري
+Pierre-Emerick Aubameyang|بيير إيميريك أوباميانغ
+Gerónimo Rulli|جيرونيمو رولي
+Leonardo Balerdi|ليوناردو باليردي
+Nayef Aguerd|نايف أكرد
+Hamed Traorè|حامد تراوري
+Igor Paixão|إيغور بايشاو
+Bilal Nadir|بلال نذير
+Geoffrey Kondogbia|جيفري كوندوغبيا
+Emerson Palmieri|إيمرسون بالميري
+Corentin Tolisso|كورنتان توليسو
+Moussa Niakhaté|موسى نياكاتي
+Lucas Perri|لوكاس بيري
+Nicolás Tagliafico|نيكولاس تاغليافيكو
+Malick Fofana|مالك فوفانا
+Ernest Nuamah|إرنست نواما
+Georges Mikautadze|جورج ميكاوتادزه
+Afonso Moreira|أفونسو موريرا
+Ruben Kluivert|روبن كليفرت
+Folarin Balogun|فولارين بالوغون
+Maghnes Akliouche|مانييس أكليوش
+Takumi Minamino|تاكومي مينامينو
+Aleksandr Golovin|ألكسندر غولوفين
+Denis Zakaria|دينيس زاكاريا
+Thilo Kehrer|تيلو كيرير
+Philipp Köhn|فيليب كوهن
+Vanderson|فانديرسون
+Caio Henrique|كايو هنريكي
+Lamine Camara|لامين كامارا
+Ansu Fati|أنسو فاتي
+Jordan Teze|جوردان تيزي
+Mohammed Salisu|محمد ساليسو
+Eric Dier|إيريك داير
+Olivier Giroud|أوليفييه جيرو
+Edon Zhegrova|إيدون جيغروفا
+Hákon Haraldsson|هاكون هارالدسون
+Thomas Meunier|توماس مونييه
+Alexsandro|أليكساندرو
+Tiago Santos|تياغو سانتوس
+Terem Moffi|تيريم موفي
+Evann Guessand|إيفان غيسان
+Melvin Bard|ملفين بارد
+Marcin Bułka|مارسين بولكا
+Hicham Boudaoui|هشام بوداوي
+Sofiane Diop|سفيان ديوپ
+Florian Sotoca|فلوريان سوتوكا
+Adrien Thomasson|أدريان توما
+Brice Samba|بريس سامبا
+Jonathan Gradit|جوناثان غراديت
+Facundo Medina|فاكوندو ميدينا
+Ruben Aguilar|روبن أغيلار
+Cristiano Ronaldo|كريستيانو رونالدو
+Sadio Mané|ساديو ماني
+Karim Benzema|كريم بنزيما
+N'Golo Kanté|نغولو كانتي
+Fabinho|فابينيو
+Riyad Mahrez|رياض محرز
+Mohamed Kanno|محمد كنو
+Salem Al-Dawsari|سالم الدوسري
+Aleksandar Mitrović|ألكسندر ميتروفيتش
+Rúben Neves|روبن نيفيس
+Kalidou Koulibaly|خاليدو كوليبالي
+Sergej Milinković-Savić|سيرجي ميلينكوفيتش سافيتش
+Yassine Bounou|ياسين بونو
+Édouard Mendy|إدوارد ميندي
+Roberto Firmino|روبرتو فيرمينو
+Malcom|مالكولم
+João Félix|جواو فيليكس
+Neymar|نيمار
+Marcos Leonardo|ماركوس ليوناردو
+Darwin Núñez|داروين نونيز
+Moussa Diaby|موسى ديابي
+Houssem Aouar|حسام عوار
+Franck Kessié|فرانك كيسي
+Ivan Toney|إيفان توني
+Steven Bergwijn|ستيفن بيرغفين
+Seko Fofana|سيكو فوفانا
+Mohammed Al-Owais|محمد العويس
+Sultan Al-Ghannam|سلطان الغنام
+Ali Al-Bulaihi|علي البليهي
+Hassan Al-Tambakti|حسن التمبكتي
+Nasser Al-Dawsari|ناصر الدوسري
+Firas Al-Buraikan|فراس البريكان
+Saleh Al-Shehri|صالح الشهري
+Abdullah Al-Hamdan|عبدالله الحمدان
+Musab Al-Juwayr|مصعب الجوير
+Marwan Al-Sahafi|مروان الصحفي
+Mohamed El-Shenawy|محمد الشناوي
+Mostafa Shobeir|مصطفى شوبير
+Rami Rabia|رامي ربيعة
+Mohamed Hany|محمد هاني
+Karim Fouad|كريم فؤاد
+Yasser Ibrahim|ياسر إبراهيم
+Ali Maaloul|علي معلول
+Marwan Attia|مروان عطية
+Emam Ashour|إمام عاشور
+Mohamed Magdy Afsha|محمد مجدي أفشة
+Hussein El-Shahat|حسين الشحات
+Ahmed Abdelkader|أحمد عبدالقادر
+Mahmoud Kahraba|محمود كهربا
+Wessam Abou Ali|وسام أبو علي
+Mohamed Sherif|محمد شريف
+Ahmed Sayed Zizo|أحمد سيد زيزو
+Nasser Maher|ناصر ماهر
+Shikabala|شيكابالا
+Mahmoud Alaa|محمود علاء
+Omar Gaber|عمر جابر
+Nabil Emad Donga|نبيل عماد دونغا
+Mostafa Mohamed|مصطفى محمد
+Ibrahim Adel|إبراهيم عادل
+Fiston Mayele|فيستون ماييلي
+Marwan Hamdy|مروان حمدي
+Ramadan Sobhi|رمضان صبحي
+Mohamed Abou Gabal|محمد أبو جبل
+Ahmed Fatouh|أحمد فتوح
+Youssef Obama|يوسف أوباما
+Mahmoud Genesh|محمود جنش
+Karim Hafez|كريم حافظ
+Mahmoud Trezeguet|محمود تريزيغيه
+Trézéguet|محمود تريزيغيه
+Ahmed Hegazi|أحمد حجازي
+Ali Gabr|علي جبر
+Akram Tawfik|أكرم توفيق
+Hamdi Fathi|حمدي فتحي
+Mohamed Elneny|محمد النني
+Yassir Zabiri|ياسر الزبيري
+Tasos Douvikas|تاسوس دوفيكاس
+Gustavo Varela|غوستافو فاريلا
+Alphadjo Cissè|ألفادجو سيسي
+Niclas Füllkrug|نيكلاس فولكروغ
+Ante Budimir|أنتي بوديمير
+Lassine Sinayoko|لاسين سينايوكو
+Antonio Raimondo|أنطونيو رايموندو
+Youssef En-Nesyri|يوسف النصيري
+Sergio Camello|سيرخيو كامييو
+Roberto Fernández|روبرتو فرنانديز
+Michael Gregoritsch|ميشائيل غريغوريتش
+Esteban Lepaul|إستيبان ليبول
+Julien Domingues|جوليان دومينغيز
+Alexandre Lacazette|ألكسندر لاكازيت
+Mateo Retegui|ماتيو ريتيغي
+Thierno Barry|تييرنو باري
+Lucas Boyé|لوكاس بويه
+Fer Niño|فير نينييو
+Tijjani Noslin|تيجاني نوسلين
+Milutin Osmajic|ميلوتين أوسماييتش
+Pio Esposito|بيو إسبوزيتو
+Jonathan Burkardt|يوناثان بوركاردت
+Phillip Tietz|فيليب تيتز
+Rômulo|رومولو
+Elye Wahi|إيلي واهي
+Cameron Archer|كاميرون آرتشر
+Julián Quiñones|خوليان كينيونيس
+Francisco Trincão|فرانسيسكو ترينكاو
+George Ilenikhena|جورج إيلينيكينا
+Alexandre Mendy|ألكسندر ميندي
+Yannick Carrasco|يانيك كاراسكو
+Luis Suárez|لويس سواريز
+Rayan Cherki|رايان شرقي
+Giacomo Calo|جياكومو كالو
+Igor Matanovic|إيغور ماتانوفيتش
+Florian Thauvin|فلوريان توفان
+Casper Tengstedt|كاسبر تينغستيدت
+Louis Mafouta|لويس مافوتا
+Ludovic Ajorque|لودوفيك أزورك
+Josh Maja|جوش ماجا
+Mohammed Abu Al-Shamat|محمد أبو الشامات
+Nicolo Tresoldi|نيكولو تريسولدي
+Bryan Linssen|برايان لينسن
+Brayan Léon Muñiz|برايان ليون مونيز
+Pascal Gross|باسكال غروس
+Pascal Groß|باسكال غروس
+Oliver McBurnie|أوليفر مكبرني
+Mariano Díaz|ماريانو دياز
+Kamory Doumbia|كاموري دومبيا
+Alexey Batrakov|أليكسي باتراكوف
+Camilo Durán|كاميلو دوران
+Dion Drena Beljo|ديون درينا بيليو
+Oumar Diakité|عمر دياكيتي
+Niklas Castro|نيكلاس كاسترو
+Mounir Chouiar|منير شويار
+Ahmed Atef|أحمد عاطف
+Jonathan Clauss|جوناثان كلوس
+Tolu Arokodare|تولو أروكوداري
+Cyriel Dessers|سيريل ديسرس
+Albian Ajeti|ألبيان أجيتي
+Kristoffer Zachariassen|كريستوفر زاكارياسن
+Romano Schmid|رومانو شميد
+Marco Grüll|ماركو غرول
+Fabian Rieder|فابيان ريدر
+Sheraldo Becker|شيرالدو بيكر
+Alberto Moleiro|ألبرتو موليرو
+Eduard Spertsyan|إدوارد سبيرتسيان
+Zlatko Tripic|زلاتكو تريبيتش
+Ibrahim Osman|إبراهيم عثمان
+Marc Gual|مارك غوال
+Kings Kangwa|كينغز كانغوا
+Clement Bischoff|كليمنت بيشوف
+Tjaronn Chery|تجارون تشيري
+Junior Olaitan|جونيور أوليتان
+Franculino Djú|فرانكولينو دجو
+Noah Holm|نوح هولم
+Aboubacar Diakite|أبوبكر دياكيتي
+Paul Bassene|بول باسين
+Taddeus Nkeng|تاديوس نكينغ
+Zachary Athekame|زاكاري أتيكامي
+Daouda Weidmann|داودا وايدمان
+Vicente Taborda|فيسنتي تابوردا
+Santiago Godoy|سانتياغو غودوي
+Pablo Pagis|بابلو باجيس
+Alisson Becker|أليسون بيكر
+Freddie Woodman|فريدي وودمان
+Vitezslav Jaros|فيتيزسلاف ياروش
+Harvey Davies|هارفي ديفيز
+Jeremy Jacquet|جيريمي جاكيه
+Jérémý Jacquet|جيريمي جاكيه
+Emam|إمام عاشور`;
+const NAT_RAW=`Norway|النرويج
+Egypt|مصر
+Brazil|البرازيل
+Argentina|الأرجنتين
+France|فرنسا
+England|إنجلترا
+Spain|إسبانيا
+Portugal|البرتغال
+Germany|ألمانيا
+Italy|إيطاليا
+Netherlands|هولندا
+Belgium|بلجيكا
+Croatia|كرواتيا
+Serbia|صربيا
+Poland|بولندا
+Sweden|السويد
+Denmark|الدنمارك
+Senegal|السنغال
+Morocco|المغرب
+Algeria|الجزائر
+Tunisia|تونس
+Nigeria|نيجيريا
+Ghana|غانا
+Ivory Coast|ساحل العاج
+Cameroon|الكاميرون
+Mali|مالي
+Guinea|غينيا
+Burkina Faso|بوركينا فاسو
+DR Congo|الكونغو الديمقراطية
+Congo|الكونغو
+South Africa|جنوب أفريقيا
+Japan|اليابان
+South Korea|كوريا الجنوبية
+Australia|أستراليا
+United States|الولايات المتحدة
+USA|الولايات المتحدة
+Mexico|المكسيك
+Uruguay|أوروغواي
+Colombia|كولومبيا
+Chile|تشيلي
+Peru|بيرو
+Ecuador|الإكوادور
+Paraguay|باراغواي
+Scotland|اسكتلندا
+Wales|ويلز
+Ireland|أيرلندا
+Republic of Ireland|أيرلندا
+Austria|النمسا
+Switzerland|سويسرا
+Turkey|تركيا
+Ukraine|أوكرانيا
+Russia|روسيا
+Georgia|جورجيا
+Slovakia|سلوفاكيا
+Slovenia|سلوفينيا
+Czechia|التشيك
+Czech Republic|التشيك
+Hungary|المجر
+Greece|اليونان
+Albania|ألبانيا
+Bosnia and Herzegovina|البوسنة والهرسك
+Kosovo|كوسوفو
+North Macedonia|مقدونيا الشمالية
+Finland|فنلندا
+Iceland|آيسلندا
+Israel|إسرائيل
+Iran|إيران
+Saudi Arabia|السعودية
+United Arab Emirates|الإمارات
+Qatar|قطر
+Iraq|العراق
+Jordan|الأردن
+Syria|سوريا
+Lebanon|لبنان
+Libya|ليبيا
+Sudan|السودان
+Angola|أنغولا
+Zambia|زامبيا
+Zimbabwe|زيمبابوي
+Kenya|كينيا
+Uganda|أوغندا
+Tanzania|تنزانيا
+Mozambique|موزمبيق
+Cape Verde|الرأس الأخضر
+Benin|بنين
+Togo|توغو
+Gabon|الغابون
+Central African Republic|أفريقيا الوسطى
+Comoros|جزر القمر
+Mauritania|موريتانيا
+Gambia|غامبيا
+Sierra Leone|سيراليون
+Liberia|ليبيريا
+Equatorial Guinea|غينيا الاستوائية
+Madagascar|مدغشقر
+New Zealand|نيوزيلندا
+Canada|كندا
+Costa Rica|كوستاريكا
+Panama|بنما
+Jamaica|جامايكا
+Honduras|هندوراس
+Venezuela|فنزويلا
+Bolivia|بوليفيا
+Trinidad and Tobago|ترينيداد وتوباغو
+Haiti|هايتي
+Curaçao|كوراساو
+Suriname|سورينام
+Guyana|غيانا
+Belarus|بيلاروسيا
+Moldova|مولدوفا
+Armenia|أرمينيا
+Azerbaijan|أذربيجان
+Kazakhstan|كازاخستان
+Uzbekistan|أوزبكستان
+China|الصين
+Indonesia|إندونيسيا
+Thailand|تايلاند
+Vietnam|فيتنام
+Philippines|الفلبين
+India|الهند
+Estonia|إستونيا
+Latvia|لاتفيا
+Lithuania|ليتوانيا
+Luxembourg|لوكسمبورغ
+Cyprus|قبرص
+Malta|مالطا
+Bulgaria|بلغاريا
+Romania|رومانيا
+Montenegro|الجبل الأسود`;
+function nk(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'\u2019\-\u2013]/g,' ').replace(/\s+/g,' ').trim()}
+const AR_P={};(function(){AR_P_RAW.split('\n').forEach(function(l){const i=l.indexOf('|');if(i<1)return;AR_P[nk(l.slice(0,i))]=l.slice(i+1).trim()})})();
+const NAT_AR={};(function(){NAT_RAW.split('\n').forEach(function(l){const i=l.indexOf('|');if(i<1)return;NAT_AR[nk(l.slice(0,i))]=l.slice(i+1).trim()})})();
+function pn(s){if(!s)return '';return AR_P[nk(s)]||s}
+function natAr(s){if(!s)return '';return NAT_AR[nk(s)]||s}
+
 const COL=['#c0392b','#2e86de','#8e44ad','#16a085','#d35400','#2c3e50','#7f8c1f','#b03a73','#1f7a8c','#a0522d'];
 function fb(en){const s=(en||'?').replace(/\b(FC|CF|SC|AFC|Club|City|United)\b/g,'').trim()||en;
   const w=s.split(/\s+/);const ab=(w.length>1?w[0][0]+w[1][0]+(w[2]?w[2][0]:''):s.slice(0,3)).toUpperCase();
@@ -560,7 +1476,7 @@ function heroCard(ms){
    '<div class="hteam"><div class="disc">'+crest(m.away)+'</div><div class="hnm">'+esc(m.away_ar)+'</div></div></div>'+
    '<div class="hmeta">'+(m.venue?esc(m.venue)+' · ':'')+full(m.date)+(!done&&m.status!=='in'?' · '+hm(m.date):'')+'</div></div>'}
 function matches(){
-  const ms=all();dates(ms);heroCard(ms);
+  const ms=all();dates(ms);heroCard(ms);highlights(ms);
   const dayM=ms.filter(m=>key(m.date)===day);
   document.getElementById('dayfull').innerHTML=(day===tk?'<b>النهارده</b> · ':'')+full(day+'T12:00:00Z');
   let out='';
@@ -785,7 +1701,7 @@ function sumPanel(m,s){
       const asst=(g.participants&&g.participants[1]&&g.participants[1].athlete&&g.participants[1].athlete.displayName)||'';
       const tt=(g.type&&g.type.text)||'';
       const kind=/penalty/i.test(tt)?'ضربة جزاء':(/own/i.test(tt)?'هدف عكسي':(/header/i.test(tt)?'برأس':''));
-      return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">⚽</div><div class="who"><b>'+bdi(who)+(kind?' <span class="tag2">'+kind+'</span>':'')+'</b>'+(asst?'<small>صناعة: '+bdi(asst)+'</small>':'')+'<small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
+      return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">⚽</div><div class="who"><b>'+bdi(pn(who))+(kind?' <span class="tag2">'+kind+'</span>':'')+'</b>'+(asst?'<small>صناعة: '+bdi(pn(asst))+'</small>':'')+'<small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
     }).join('')+'</div>';
   }else{
     const evs=(m.events||[]).filter(x=>['goal','pen','og'].indexOf(x.type)>=0);
@@ -796,7 +1712,7 @@ function sumPanel(m,s){
       const side=evSide(s,g.team&&g.team.id);
       const who=(g.participants&&g.participants[0]&&g.participants[0].athlete&&g.participants[0].athlete.displayName)||'';
       const red=/red/i.test(g.type&&g.type.type||'');
-      return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">'+(red?'🟥':'🟨')+'</div><div class="who"><b>'+bdi(who)+'</b><small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
+      return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">'+(red?'🟥':'🟨')+'</div><div class="who"><b>'+bdi(pn(who))+'</b><small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
     }).join('')+'</div>';
   }
   const hst=teamStanding(m.home),ast=teamStanding(m.away);
@@ -813,7 +1729,7 @@ function luRow(a){
   const n=(a.athlete&&(a.athlete.shortName||a.athlete.displayName))||'';
   const pos=(a.position&&(a.position.abbreviation||a.position.name))||'';
   const mark=a.subbedOut?'<span class="io out">↓</span>':(a.subbedIn?'<span class="io in">↑</span>':'');
-  return '<div class="lurow"><span class="jn n">'+esc(a.jersey||'')+'</span><span class="ln">'+bdi(n)+mark+'</span><span class="lp">'+esc(pos)+'</span></div>';
+  return '<div class="lurow"><span class="jn n">'+esc(a.jersey||'')+'</span><span class="ln">'+bdi(pn(n))+mark+'</span><span class="lp">'+esc(pos)+'</span></div>';
 }
 function linePanel(m,s){
   const rs=(s.rosters||[]).filter(r=>r&&r.roster&&r.roster.length);
@@ -864,9 +1780,9 @@ function evsPanel(m,s){
     const ps=(g.participants||[]).map(p=>p.athlete&&p.athlete.displayName).filter(Boolean);
     const lab=EVLABEL[ty]||'';
     let main='',sub='';
-    if(ty==='substitution'){main=ps[0]||lab;sub=ps[1]?('خرج: '+ps[1]):''}
-    else if(/goal|penalty/i.test(ty)){main=ps[0]||lab;sub=ps[1]?('صناعة: '+ps[1]):lab}
-    else{main=ps[0]||lab;sub=(ps[0]&&lab)?lab:''}
+    if(ty==='substitution'){main=ps[0]?pn(ps[0]):lab;sub=ps[1]?('خرج: '+pn(ps[1])):''}
+    else if(/goal|penalty/i.test(ty)){main=ps[0]?pn(ps[0]):lab;sub=ps[1]?('صناعة: '+pn(ps[1])):lab}
+    else{main=ps[0]?pn(ps[0]):lab;sub=(ps[0]&&lab)?lab:''}
     return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">'+(EVICON[ty]||'•')+'</div><div class="who"><b>'+bdi(main)+'</b>'+(sub?'<small>'+bdi(sub)+'</small>':'')+(g.team?'<small>'+esc(arTeam(g.team.displayName))+'</small>':'')+'</div></div>';
   }).join('')+'</div>';
 }
@@ -883,9 +1799,11 @@ function h2hPanel(m,s){
 }
 
 /* ---------- top scorers view ---------- */
-function scoreTable(title,rows,k){
+function scoreTable(title,rows,k,lg){
+  const slug=(typeof PL_SLUG!=='undefined'&&PL_SLUG[lg])||ESPN_SLUG[lg]||'';
   return '<div class="sct"><div class="scth">'+title+'</div><div class="tw"><table><tr><th>#</th><th class="tn">اللاعب</th><th class="tn">الفريق</th><th>'+(k==='g'?'أهداف':'صناعة')+'</th><th class="only-d">لعب</th></tr>'+
-    rows.map((r,i)=>'<tr class="tmrow" data-t="'+esc(arTeam(r.t))+'"><td class="rk n">'+(i+1)+'</td><td class="tn"><b>'+bdi(r.n||r.sn||'')+'</b></td><td class="tn">'+crestEn(r.t)+esc(arTeam(r.t))+'</td><td class="pt n">'+r[k]+'</td><td class="only-d n">'+(r.m==null?'—':r.m)+'</td></tr>').join('')+
+    rows.map((r,i)=>{const tar=r.ta||arTeam(r.t)||'';
+      return '<tr class="tmrow"><td class="rk n">'+(i+1)+'</td><td class="tn plr" data-p="'+esc(r.aid||'')+'" data-s="'+esc(slug)+'" data-n="'+esc(r.n||r.sn||'')+'" data-tm="'+esc(tar)+'"><b>'+bdi(pn(r.n||r.sn||''))+'</b></td><td class="tn"'+(tar?' data-t="'+esc(tar)+'"':'')+'>'+(tar?crestEn(r.t)+esc(tar):'—')+'</td><td class="pt n">'+r[k]+'</td><td class="only-d n">'+(r.m==null?'—':r.m)+'</td></tr>'}).join('')+
     '</table></div></div>';
 }
 function scorers(){
@@ -898,8 +1816,8 @@ function scorers(){
     const a=sc.slice().sort((x,y)=>y.a-x.a||y.g-x.g).filter(x=>x.a>0).slice(0,8);
     if(!g.length&&!a.length)return;
     o+='<section class="tblsect"><div class="lg '+k+'"><i></i>'+LN[k]+'</div>';
-    if(g.length)o+=scoreTable('هدّافين',g,'g');
-    if(a.length)o+=scoreTable('صنّاع الأهداف',a,'a');
+    if(g.length)o+=scoreTable('هدّافين',g,'g',k);
+    if(a.length)o+=scoreTable('صنّاع الأهداف',a,'a',k);
     o+='</section>';
   });
   el.innerHTML=o||'<div class="empty">مفيش هدافين في البطولة دي لسه</div>';
@@ -1021,7 +1939,7 @@ function sqPhoto(a){
   if(hs)return '<img class="ph" src="'+hs+'" alt="" loading="lazy" data-i="'+esc(ini)+'" onerror="this.outerHTML=window._ini(this.dataset.i)">';
   return '<span class="ph ini">'+esc(ini)+'</span>';
 }
-function squadHTML(d){
+function squadHTML(d,tname,slug){
   const ath=(d&&d.athletes)||[];
   if(!ath.length)return '<div class="sect">قائمة اللاعبين</div><div class="note">قائمة اللاعبين مش متاحة للفريق ده.</div>';
   const groups={G:[],D:[],M:[],F:[],'':[]};
@@ -1037,7 +1955,9 @@ function squadHTML(d){
     h+='<div class="card">'+rows.map(a=>{
       const flag=a.flag&&a.flag.href?'<img class="fl" src="'+a.flag.href+'" alt="'+esc(a.flag.alt||'')+'" loading="lazy">':'';
       const pos=(a.position&&(POS_ROW[a.position.abbreviation]||a.position.displayName))||'';
-      return '<div class="sqr">'+sqPhoto(a)+'<span class="sqj n">'+esc(a.jersey||'—')+'</span><span class="sqn">'+bdi(a.displayName||a.fullName||'')+'</span><span class="sqp">'+esc(pos)+'</span><span class="sqa n">'+(a.age||'—')+'</span>'+flag+'</div>';
+      const nm=a.displayName||a.fullName||'';
+      const at=' data-p="'+esc(a.id||'')+'" data-s="'+esc(slug||'')+'" data-n="'+esc(nm)+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&a.position.abbreviation)||'')+'" data-age="'+esc(a.age||'')+'" data-fl="'+esc((a.flag&&a.flag.href)||'')+'" data-hs="'+esc((a.headshot&&a.headshot.href)||'')+'" data-t="'+esc(tname||'')+'"';
+      return '<button class="sqr"'+at+'>'+sqPhoto(a)+'<span class="sqj n">'+esc(a.jersey||'—')+'</span><span class="sqn">'+bdi(pn(nm))+'</span><span class="sqp">'+esc(pos)+'</span><span class="sqa n">'+(a.age||'—')+'</span>'+flag+'</button>';
     }).join('')+'</div>';
   });
   return h;
@@ -1062,13 +1982,236 @@ function loadSquad(name){
   host.innerHTML='<div class="sect">قائمة اللاعبين</div><div class="card"><div class="sqr"><span class="sqn">بنحمّل القائمة…</span></div></div>';
   fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[lgKey]+'/teams/'+id+'/roster')
     .then(r=>r.json()).then(d=>{
-      const html=squadHTML(d);SQ[key]=html;
+      const html=squadHTML(d,name,ESPN_SLUG[lgKey]);SQ[key]=html;
       if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML=html;
     }).catch(()=>{
       if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML='<div class="sect">قائمة اللاعبين</div><div class="note">مش قادر أجيب القائمة دلوقتي. جرّب تفتح صفحة الفريق تاني.</div>';
     });
 }
 
+</script>
+<script>
+/* ================= v9: search, player pages, highlights ================= */
+const PL_SLUG=Object.assign({},ESPN_SLUG,{egy:'egy.1'});
+const POSFULL={G:'حارس مرمى',D:'مدافع',M:'وسط',F:'مهاجم'};
+function posAr(ab,name){
+  if(ab&&POSFULL[ab])return POSFULL[ab];
+  const s=(name||'').toLowerCase();
+  if(/keeper/.test(s))return 'حارس مرمى';
+  if(/back|defender/.test(s))return 'مدافع';
+  if(/midfield/.test(s))return 'وسط';
+  if(/forward|winger|striker|attacker/.test(s))return 'مهاجم';
+  return name||''}
+function ini2(n){const w=String(n||'?').trim().split(/\s+/).filter(Boolean);return ((w[0]||'?').slice(0,1)+(w.length>1?(w[w.length-1]||'').slice(0,1):'')).toUpperCase()}
+function avHTML(o){
+  const i=esc(ini2(o&&o.n));
+  const hs=o&&o.hs;
+  return '<span class="pimg"><b>'+i+'</b>'+(hs?'<img src="'+esc(hs)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span>'}
+function avSmall(o){
+  const i=esc(ini2(o&&o.n));
+  const hs=o&&o.hs;
+  if(hs)return '<span class="ph"><img src="'+esc(hs)+'" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top center" onerror="this.parentNode.className=\'ph ini\';this.parentNode.textContent=\''+i+'\';this.remove()"></span>';
+  return '<span class="ph ini">'+i+'</span>'}
+
+/* ---------- screen stack (back returns to the previous screen) ---------- */
+const SCSTACK=[];
+function openScreen(id){const el=document.getElementById(id);if(!el)return;el.classList.add('on');document.body.style.overflow='hidden';
+  const i=SCSTACK.indexOf(id);if(i>=0)SCSTACK.length=i+1;else SCSTACK.push(id)}
+function goBack(){const cur=SCSTACK.pop();if(cur){const el=document.getElementById(cur);if(el)el.classList.remove('on')}
+  document.body.style.overflow=SCSTACK.length?'hidden':''}
+function closeScreens(){SCSTACK.length=0;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.body.style.overflow=''}
+
+/* ---------- player page ---------- */
+const PL={};let PLCUR=null;
+function statMap(s){
+  const o={};
+  try{((s&&s.splits&&s.splits.categories)||[]).forEach(c=>{(c.stats||[]).forEach(x=>{if(x.displayValue!=null)o[x.name]=x.displayValue})})}catch(e){}
+  return o}
+const PST=[['appearances','مشاركات'],['minutes','دقائق لعب'],['totalGoals','أهداف'],['goalAssists','صناعة أهداف'],['totalShots','تسديدات'],['shotsOnTarget','على المرمى'],['passPct','دقة التمرير'],['yellowCards','كروت صفراء'],['redCards','كروت حمراء']];
+const PST_GK=[['appearances','مشاركات'],['minutes','دقائق لعب'],['saves','تصديات'],['cleanSheet','شباك نظيفة'],['goalsConceded','أهداف عليه']];
+function openPlayer(o){
+  if(!o||!o.id)return;
+  PLCUR=o;
+  const nm=o.n||'';
+  document.getElementById('pl-title').textContent=pn(nm)||'لاعب';
+  drawPlayer();
+  openScreen('sc-player');
+  const key=(o.slug||'')+'|'+o.id;
+  if(PL[key])return;
+  if(!o.slug){PL[key]={state:'err'};drawPlayer();return}
+  PL[key]={state:'load'};
+  const a1='https://site.api.espn.com/apis/common/v3/sports/soccer/'+o.slug+'/athletes/'+o.id;
+  fetch(a1).then(r=>r.ok?r.json():null).catch(()=>null).then(A=>{
+    const yr=A&&A.season&&A.season.year;
+    if(!yr)return {a:A,s:null};
+    const a2='https://sports.core.api.espn.com/v2/sports/soccer/leagues/'+o.slug+'/seasons/'+yr+'/types/1/athletes/'+o.id+'/statistics';
+    return fetch(a2).then(r=>r.ok?r.json():null).catch(()=>null).then(S=>({a:A,s:S}));
+  }).then(res=>{PL[key]={state:'ok',a:res.a,s:res.s};if(PLCUR&&PLCUR.id===o.id&&(PLCUR.slug||'')===(o.slug||''))drawPlayer()});
+}
+function drawPlayer(){
+  const o=PLCUR;if(!o)return;
+  const key=(o.slug||'')+'|'+o.id,c=PL[key]||{};
+  const A=(c.a&&c.a.athlete)||null;
+  const nm=(A&&A.displayName)||o.n||'';
+  const teamEn=(A&&A.team&&A.team.displayName)||o.teamEn||'';
+  const teamAr=o.teamAr||(teamEn?arTeam(teamEn):'');
+  const jersey=(A&&A.jersey)||o.j||'';
+  const posAb=(A&&A.position&&A.position.abbreviation)||o.pos||'';
+  const posName=(A&&A.position&&A.position.displayName)||'';
+  const age=(A&&A.age)||o.age||'';
+  const cit=(A&&A.citizenship)||o.cit||'';
+  const flag=(A&&A.flag&&A.flag.href)||o.flag||'';
+  const hs=(A&&A.headshot&&A.headshot.href)||o.hs||'';
+  const st=statMap(c.s);
+  const ss=(A&&A.statsSummary&&A.statsSummary.statistics)||[];
+  ss.forEach(x=>{if(st[x.name]==null&&x.displayValue!=null)st[x.name]=x.displayValue});
+  const isGK=posAb==='G';
+  const chips=[];
+  if(jersey)chips.push('<span class="chip">رقم <b class="n">'+esc(jersey)+'</b></span>');
+  const posTxt=posAr(posAb,posName);
+  if(posTxt)chips.push('<span class="chip">'+esc(posTxt)+'</span>');
+  if(age)chips.push('<span class="chip"><b class="n">'+esc(age)+'</b> سنة</span>');
+  if(cit)chips.push('<span class="chip">'+(flag?'<img class="fl" src="'+esc(flag)+'" alt="" loading="lazy">':'')+esc(natAr(cit))+'</span>');
+  let h='<div class="phead">'+avHTML({n:nm,hs:hs})+'<div><h3>'+esc(pn(nm)||nm)+'</h3>'+(pn(nm)&&pn(nm)!==nm?'<div class="pen">'+esc(nm)+'</div>':'')+'<div class="pmeta">'+chips.join('')+'</div></div></div>';
+  if(teamAr){
+    const known=D&&D.teams&&D.teams[teamAr];
+    h+=known?'<button class="ptm" data-t="'+esc(teamAr)+'">'+crest(teamAr)+'<b>'+esc(teamAr)+'</b><span class="go">صفحة الفريق ›</span></button>'
+      :'<div class="ptm">'+(teamEn?crestEn(teamEn):'')+'<b>'+esc(teamAr)+'</b></div>';
+  }
+  const tiles=[];
+  (isGK?PST_GK:PST).forEach(p=>{
+    const v=st[p[0]];if(v==null||v==='')return;
+    let dv=v;
+    if(p[0]==='passPct'){const n=parseFloat(v);if(!isNaN(n))dv=(n<=1?Math.round(n*100):Math.round(n))+'%'}
+    tiles.push('<div class="pstat"><b class="n">'+esc(dv)+'</b><span>'+p[1]+'</span></div>');
+  });
+  const seas=(c.a&&c.a.season&&(c.a.season.abbreviation||c.a.season.year))||'';
+  if(tiles.length){
+    h+='<div class="sect">إحصاءات الموسم'+(seas?' <span class="tag2">'+esc(String(seas))+'</span>':'')+'</div><div class="pgrid">'+tiles.join('')+'</div>';
+    h+='<div class="note" style="margin-top:12px">الأرقام دي من ESPN للموسم الحالي (كل البطولات اللي عندهم بيانات عنها). مافيش أي أرقام أو مراكز من عندنا.</div>';
+  }else if(c.state==='load'){
+    h+='<div class="sect">إحصاءات الموسم</div><div class="note">بنحمّل إحصاءات اللاعب…</div>';
+  }else{
+    h+='<div class="sect">إحصاءات الموسم</div><div class="note">ESPN مابيوفرش إحصاءات للموسم الحالي للاعب ده دلوقتي.</div>';
+  }
+  document.getElementById('pl-body').innerHTML=h;
+}
+
+/* ---------- search ---------- */
+function openSearch(){
+  openScreen('sc-search');
+  const q=document.getElementById('sq');
+  renderSearch(q?q.value:'');
+  setTimeout(()=>{try{q.focus()}catch(e){}},80);
+}
+function renderSearch(v){
+  const box=document.getElementById('sres');if(!box||!D)return;
+  const qq=narm(v||'').toLowerCase().trim();
+  if(!qq){box.innerHTML='<div class="note" style="border:0">اكتب اسم فريق أو لاعب واختار من النتائج.</div>';return}
+  const teams=Object.entries(D.teams||{}).filter(([n,t])=>{
+    return narm(t.ar||n).toLowerCase().includes(qq)||narm(t.en||'').toLowerCase().includes(qq)||narm(n).toLowerCase().includes(qq)
+  }).slice(0,10);
+  const seen={},ps=[];
+  LK.forEach(k=>{
+    ((D.leagues[k]||{}).scorers||[]).forEach(r=>{
+      if(!r.aid||seen[r.aid])return;
+      const nm=r.n||r.sn||'';
+      if(!narm(nm).toLowerCase().includes(qq)&&!narm(pn(nm)).toLowerCase().includes(qq))return;
+      seen[r.aid]=1;ps.push({...r,lgk:k});
+    });
+  });
+  let h='';
+  if(teams.length){
+    h+='<div class="sect" style="margin-top:4px">الفرق</div>';
+    h+=teams.map(([n,t])=>'<button class="sr" data-t="'+esc(n)+'">'+crest(n)+'<span class="srx"><span class="srn">'+esc(t.ar||n)+'</span><span class="srs">'+esc((t.lgs||[]).map(k=>LSHORT[k]).filter(Boolean).join(' · '))+'</span></span></button>').join('');
+  }
+  if(ps.length){
+    h+='<div class="sect">لاعبين</div>';
+    h+=ps.slice(0,8).map(r=>{
+      const nm=r.n||r.sn||'';
+      return '<button class="sr" data-p="'+esc(r.aid)+'" data-s="'+esc(PL_SLUG[r.lgk]||'')+'" data-n="'+esc(nm)+'" data-tm="'+esc(r.ta||'')+'">'+avSmall({n:nm})+'<span class="srx"><span class="srn">'+esc(pn(nm))+'</span><span class="srs">'+esc(r.ta||arTeam(r.t)||'')+(r.g!=null?' · '+r.g+' هدف':'')+'</span></span></button>';
+    }).join('');
+  }
+  box.innerHTML=h||'<div class="note" style="border:0">مفيش نتايج بالاسم ده. جرّب اسم تاني أو شوف تبويب «الفرق».</div>';
+}
+
+/* ---------- highlights: my team, match of the day, top teams ---------- */
+const BIG=['ريال مدريد','برشلونة','مانشستر سيتي','ليفربول','أرسنال','مانشستر يونايتد','تشيلسي','بايرن ميونخ','بوروسيا دورتموند','يوفنتوس','إنتر ميلان','ميلان','باريس سان جيرمان','أتلتيكو مدريد','توتنهام','نيوكاسل يونايتد','نابولي','باير ليفركوزن','الأهلي','الزمالك','الهلال السعودي','النصر','الاتحاد','الأهلي السعودي','بيراميدز'];
+function bigRank(n){const i=BIG.indexOf(n);return i<0?999:i}
+function highlights(ms){
+  const box=document.getElementById('hl');if(!box)return;
+  let h='';
+  if(FAV.length){
+    let cards='';
+    FAV.slice(0,2).forEach(f=>{
+      const t=(D.teams||{})[f];if(!t)return;
+      const st=teamStanding(f),tm=teamMatches(f);
+      const nx=tm.filter(m=>m.status!=='post')[0];
+      const last=tm.filter(m=>m.status==='post').slice(-1)[0];
+      let sub='',right='';
+      if(st)sub='المركز <b class="n">'+st.rank+'</b> · <b class="n">'+st.pts+'</b> نقطة';
+      if(nx){
+        const opp=nx.home===f?nx.away_ar:nx.home_ar;
+        right='<b class="n">'+hm(nx.date)+'</b>'+dayLabel(key(nx.date))+' ضد '+esc(opp);
+      }else if(last){
+        const opp=last.home===f?last.away_ar:last.home_ar;
+        const sc=last.home===f?last.home_score+'-'+last.away_score:last.away_score+'-'+last.home_score;
+        right='<b class="n">'+sc+'</b>آخر ماتش ضد '+esc(opp);
+      }
+      cards+='<button class="qcard" data-t="'+esc(f)+'">'+crest(f)+'<div><div class="qn">'+esc(t.ar||f)+'</div><div class="qs">'+(sub||'لسه مافيش ترتيب')+'</div></div><div class="qm">'+(right||'')+'</div></button>';
+    });
+    if(cards)h+='<div class="sect">فريقي</div><div class="qv">'+cards+'</div>';
+  }
+  const heroEl=document.querySelector('#hero .hero');
+  const heroMid=heroEl?heroEl.getAttribute('data-m'):null;
+  let best=null,bestS=-1;
+  ms.filter(m=>key(m.date)===tk).forEach(m=>{
+    if(m.mid===heroMid)return;
+    const r=Math.min(bigRank(m.home),bigRank(m.away));
+    if(r>=999)return;
+    const sc=(m.status==='in'?200:0)+(999-r);
+    if(sc>bestS){bestS=sc;best=m}
+  });
+  if(best)h+='<div class="sect">ماتش اليوم</div><div class="card">'+matchRow(best)+'</div>';
+  const tops=BIG.filter(n=>D.teams&&D.teams[n]).slice(0,14);
+  if(tops.length)h+='<div class="sect">أبرز الفرق</div><div class="strip">'+tops.map(n=>'<button class="stc" data-t="'+esc(n)+'">'+crest(n)+'<span>'+esc((D.teams[n]&&D.teams[n].ar)||n)+'</span></button>').join('')+'</div>';
+  box.innerHTML=h;
+}
+
+/* ---------- wiring ---------- */
+function initV9(){
+  const srch=document.getElementById('srch');if(srch)srch.onclick=openSearch;
+  const sq=document.getElementById('sq');if(sq)sq.oninput=e=>renderSearch(e.target.value);
+  document.querySelectorAll('[data-back]').forEach(b=>b.onclick=goBack);
+  const sres=document.getElementById('sres');
+  if(sres)sres.addEventListener('click',e=>{
+    const pl=e.target.closest('[data-p]');
+    if(pl){openPlayer({id:pl.dataset.p,slug:pl.dataset.s,n:pl.dataset.n,teamAr:pl.dataset.tm});return}
+    const tm=e.target.closest('[data-t]');if(tm)openTeam(tm.dataset.t);
+  });
+  const hl=document.getElementById('hl');
+  if(hl)hl.addEventListener('click',e=>{
+    const m=e.target.closest('[data-m]');
+    if(m){openMatch(m.getAttribute('data-m'));return}
+    const t=e.target.closest('[data-t]');if(t)openTeam(t.dataset.t);
+  });
+  const scl=document.getElementById('scl');
+  if(scl)scl.addEventListener('click',e=>{
+    const pl=e.target.closest('[data-p]');
+    if(pl){openPlayer({id:pl.dataset.p,slug:pl.dataset.s,n:pl.dataset.n,teamAr:pl.dataset.tm});return}
+    const tm=e.target.closest('td[data-t]');if(tm)openTeam(tm.dataset.t);
+  });
+  const stb=document.getElementById('st-body');
+  if(stb)stb.addEventListener('click',e=>{
+    const r=e.target.closest('.sqr[data-p]');if(!r)return;
+    openPlayer({id:r.dataset.p,slug:r.dataset.s,n:r.dataset.n,j:r.dataset.j,pos:r.dataset.pos,age:r.dataset.age,flag:r.dataset.fl,hs:r.dataset.hs,teamAr:r.dataset.t});
+  });
+  const plb=document.getElementById('pl-body');
+  if(plb)plb.addEventListener('click',e=>{
+    const t=e.target.closest('[data-t]');if(t)openTeam(t.dataset.t);
+  });
+}
+setTimeout(initV9,0);
 </script>
 </body>
 </html>
