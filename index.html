@@ -547,7 +547,8 @@ td.tn[data-t]{cursor:pointer}
 .sqt:active{background:#f6ecdd}
 .sqi{position:relative;display:block;aspect-ratio:3/4;background:#f3e6d2;overflow:hidden}
 .sqi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
-.sqi.no b{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:900;color:#e6d2b2}
+.sqi.no svg{position:absolute;inset:0;width:100%;height:100%}
+.sqi.no b{position:absolute;left:0;right:0;bottom:13%;z-index:2;text-align:center;font-size:38px;font-weight:900;color:var(--g);line-height:1}
 .sqi:not(.no) b{position:absolute;top:4px;right:6px;z-index:2;font-size:13px;font-weight:800;background:var(--g);color:#fff;padding:0 6px;line-height:20px}
 .sqf{display:block;font-size:11.5px;color:var(--mut);margin-top:7px;padding:0 4px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
 .sql{display:block;font-size:14.5px;font-weight:800;padding:0 4px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -555,7 +556,7 @@ td.tn[data-t]{cursor:pointer}
 .sqg .fl{width:20px;height:14px;object-fit:cover;display:block}
 .sqg i{font-style:normal;font-size:11.5px;color:var(--mut)}
 @media(min-width:600px){.sqgrid{grid-template-columns:repeat(4,1fr)}}
-@media(min-width:900px){#squadbox{max-width:none}.sqgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sqlab{flex-basis:44px}.sqlab span{font-size:17px}.sqi.no b{font-size:56px}.sql{font-size:15.5px}.sqf{font-size:12.5px}}
+@media(min-width:900px){#squadbox{max-width:none}.sqgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sqlab{flex-basis:44px}.sqlab span{font-size:17px}.sqi.no b{font-size:46px}.sql{font-size:15.5px}.sqf{font-size:12.5px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#b11226">
@@ -2008,14 +2009,17 @@ function sqNames(a){
   if(fn&&ln)return [fn,ln];
   return ['',full];
 }
+/* flat player silhouette used when ESPN has no current-club headshot */
+const SIL='<svg viewBox="0 0 100 122" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#b11226" opacity="0.20"><circle cx="50" cy="36" r="21"/><path d="M8 122c0-36 20-52 42-52s42 16 42 52z"/></g></svg>';
+window._silErr=function(im){const s=im.parentElement;if(!s)return;s.classList.add('no');s.insertAdjacentHTML('beforeend',SIL);im.remove()};
 function sqTile(a,tname,slug){
   const nm=a.displayName||a.fullName||'';
   const [f,l]=sqNames(a);
   const ini=((a.firstName||a.fullName||'?').slice(0,1)+(a.lastName||'').slice(0,1)).toUpperCase();
   const hs=a.headshot&&a.headshot.href;
-  const ph=hs?'<img src="'+hs+'" alt="" loading="lazy" onerror="this.remove()">':'';
+  const ph=hs?'<img src="'+hs+'" alt="" loading="lazy" onerror="window._silErr(this)">':SIL;
   const flag=a.flag&&a.flag.href?'<img class="fl" src="'+a.flag.href+'" alt="'+esc(a.flag.alt||'')+'" title="'+esc(a.flag.alt||'')+'" loading="lazy">':'';
-  const at=' data-p="'+esc(a.id||'')+'" data-s="'+esc(slug||'')+'" data-n="'+esc(nm)+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&a.position.abbreviation)||'')+'" data-age="'+esc(a.age||'')+'" data-fl="'+esc((a.flag&&a.flag.href)||'')+'" data-hs="'+esc(hs||'')+'" data-t="'+esc(tname||'')+'" data-by="'+esc((a.dateOfBirth||'').slice(0,4))+'"';
+  const at=' data-p="'+esc(a.id||'')+'" data-s="'+esc(slug||'')+'" data-n="'+esc(nm)+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&a.position.abbreviation)||'')+'" data-age="'+esc(a.age||'')+'" data-fl="'+esc((a.flag&&a.flag.href)||'')+'" data-hs="'+esc(hs||'')+'" data-t="'+esc(tname||'')+'"';
   return '<button class="sqt"'+at+'><span class="sqi'+(hs?'':' no')+'" data-i="'+esc(ini)+'"><b class="n">'+esc(a.jersey||'')+'</b>'+ph+'</span><span class="sqf">'+(f?bdi(f):'&nbsp;')+'</span><span class="sql">'+bdi(l)+'</span><span class="sqg">'+flag+'<i class="n">'+(a.age?esc(a.age):'')+'</i></span></button>';
 }
 function squadHTML(d,tname,slug){
@@ -2034,30 +2038,8 @@ function squadHTML(d,tname,slug){
   });
   return h+'</div>';
 }
-/* real photos from Wikipedia only when the page is clearly a footballer; otherwise the clean placeholder stays */
-const WPH=(function(){try{return JSON.parse(localStorage.getItem('hatafWP2')||'{}')}catch(e){return {}}})();
-function wpSave(){try{localStorage.setItem('hatafWP2',JSON.stringify(WPH))}catch(e){}}
-function wpTry(title,by){
-  return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')),{headers:{'Accept':'application/json'}})
-    .then(r=>r.ok?r.json():null).then(j=>{
-      if(!j||j.type!=='standard')return null;
-      if(!/footballer|soccer/i.test(j.description||''))return null;
-      if(!by||(j.description||'').indexOf('born '+by)<0)return null;
-      return j.thumbnail&&j.thumbnail.source||null;
-    }).catch(()=>null);
-}
-function wpPhoto(el){
-  const id=el.dataset.p,nm=el.dataset.n,by=el.dataset.by,box=el.querySelector('.sqi');
-  if(!id||!box||!box.classList.contains('no'))return;
-  const put=u=>{if(!u)return;box.classList.remove('no');const im=new Image();im.alt='';im.src=u;im.onerror=()=>{im.remove();box.classList.add('no')};box.appendChild(im)};
-  if(id in WPH){put(WPH[id]);return}
-  wpTry(nm,by).then(u=>u||(by?wpTry(nm+' (footballer, born '+by+')',by):null)).then(u=>{WPH[id]=u||'';wpSave();put(u)});
-}
-function wpLoad(host){
-  const els=[].slice.call(host.querySelectorAll('.sqt[data-p]'));
-  let i=0;function next(){const e=els[i++];if(!e)return;wpPhoto(e);setTimeout(next,60)}
-  next();next();next();
-}
+/* no third-party photo lookups: only ESPN's own current-club headshots are shown; everyone else gets the placeholder tile */
+try{localStorage.removeItem('hatafWP2');localStorage.removeItem('hatafWP')}catch(e){}
 function loadSquad(name){
   SQCUR=name;
   const body=document.getElementById('st-body');
@@ -2074,12 +2056,12 @@ function loadSquad(name){
   const lgKey=(t.lgs||[]).filter(k=>ESPN_SLUG[k])[0];
   if(!id||!lgKey){host.innerHTML='';return}
   const key=id+'|'+lgKey;
-  if(SQ[key]){host.innerHTML=SQ[key];wpLoad(host);return}
+  if(SQ[key]){host.innerHTML=SQ[key];return}
   host.innerHTML='<div class="sect">قائمة اللاعبين</div><div class="card"><div class="sqr"><span class="sqn">بنحمّل القائمة…</span></div></div>';
   fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[lgKey]+'/teams/'+id+'/roster')
     .then(r=>r.json()).then(d=>{
       const html=squadHTML(d,name,ESPN_SLUG[lgKey]);SQ[key]=html;
-      if(SQCUR===name&&document.getElementById('squadbox')){document.getElementById('squadbox').innerHTML=html;wpLoad(document.getElementById('squadbox'))}
+      if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML=html;
     }).catch(()=>{
       if(SQCUR===name&&document.getElementById('squadbox'))document.getElementById('squadbox').innerHTML='<div class="sect">قائمة اللاعبين</div><div class="note">مش قادر أجيب القائمة دلوقتي. جرّب تفتح صفحة الفريق تاني.</div>';
     });
