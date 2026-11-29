@@ -1,0 +1,71 @@
+/* هتاف: توقعات. Self-contained. Adds a tab; uses window.D (data.json) for matches. */
+(function(){
+var CFG=window.PRED_CFG||{},LIVE=!!(CFG.url&&CFG.key),DEMO=!LIVE;
+var qs=location.search+location.hash;
+if(DEMO&&!/pred=1/.test(qs)&&!localStorage.getItem('kora_pred_on'))return; /* hidden until configured */
+if(/pred=1/.test(qs))try{localStorage.setItem('kora_pred_on','1')}catch(e){}
+var LN={eng:'الإنجليزي',esp:'الإسباني',ita:'الإيطالي',ger:'الألماني',fra:'الفرنسي',egy:'المصري',ucl:'الأبطال',uel:'يوروبا',uecl:'المؤتمر',caf:'أبطال أفريقيا',ccaf:'الكونفدرالية',ksa:'السعودي'};
+var st=document.createElement('style');
+st.textContent='#v-pred{padding-top:10px}.pd{font-size:13px}.pd .bx{background:var(--card);border:1px solid var(--line);margin-bottom:8px;padding:10px}'
++'.pd .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.pd .tm{font-weight:700;font-size:13px}.pd .tm.a{text-align:left}'
++'.pd input{width:40px;height:36px;text-align:center;font:700 16px inherit;direction:ltr;border:1px solid var(--line);background:#fff;border-radius:0}'
++'.pd .sc{display:flex;gap:4px;align-items:center;direction:ltr}.pd .mt{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:6px}'
++'.pd .bt{background:var(--g);color:#fff;border-radius:0;padding:6px 14px;font-size:12px;font-weight:700}.pd .bt.o{background:none;color:var(--g);border:1px solid var(--g)}'
++'.pd h3{font-size:13px;margin:12px 0 6px;color:var(--gold)}.pd .lb{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line)}'
++'.pd .lb.me{background:#fff3d6}.pd .pts{font-weight:800;color:var(--g)}.pd .ok{color:var(--win);font-weight:700}.pd .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}'
++'.pd .tabs{display:flex;gap:0;margin-bottom:8px}.pd .tabs button{flex:1;padding:7px;border:1px solid var(--line);font-size:12px;font-weight:700;background:var(--card)}.pd .tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}';
+document.head.appendChild(st);
+var nav=document.getElementById('nav'),main=document.querySelector('main');
+if(!nav||!main)return;
+var b=document.createElement('button');b.dataset.s='pred';
+b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>توقعات';
+nav.appendChild(b);
+var sec=document.createElement('section');sec.className='view';sec.id='v-pred';sec.innerHTML='<div class="pd" id="pd"></div>';
+main.insertBefore(sec,document.getElementById('upd'));
+var $=function(s){return document.getElementById(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var tab='m',user=null,preds={},board=[],busy=false;
+/* storage: demo = localStorage, live = Supabase REST */
+var tok=null;
+function loadSess(){try{var h=location.hash;if(/access_token=/.test(h)){var p=new URLSearchParams(h.slice(1));tok=p.get('access_token');localStorage.setItem('kora_sb',JSON.stringify({t:tok,e:Date.now()+(+p.get('expires_in')||3600)*1000}));history.replaceState(null,'',location.pathname+location.search)}
+ else{var s=JSON.parse(localStorage.getItem('kora_sb')||'null');if(s&&s.e>Date.now())tok=s.t}}catch(e){}}
+function api(path,opt){opt=opt||{};var h={apikey:CFG.key,'Content-Type':'application/json',Authorization:'Bearer '+(tok||CFG.key)};if(opt.prefer)h.Prefer=opt.prefer;
+ return fetch(CFG.url+path,{method:opt.m||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t)});return r.status===204?null:r.json()})}
+function signIn(){location.href=CFG.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)}
+function signOut(){tok=null;user=null;localStorage.removeItem('kora_sb');draw()}
+function uid(){try{return JSON.parse(atob(tok.split('.')[1]).replace(/[^\x20-\x7e]/g,'')).sub}catch(e){return null}}
+function me(){if(DEMO)return{id:'demo',name:'أنت'};if(!tok)return null;try{var j=JSON.parse(decodeURIComponent(escape(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));return{id:j.sub,name:(j.user_metadata&&(j.user_metadata.name||j.user_metadata.full_name))||'لاعب'}}catch(e){return null}}
+function ms(){var out=[];var DD=(typeof D!=='undefined')?D:null;if(!DD)return out;var now=Date.now();
+ Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){var t=new Date(m.date).getTime();
+  if(m.status==='pre'||m.status==='post'||m.status==='in'){if(t>now-864e5/2&&t<now+864e5*4)out.push({mid:k+'_'+m.date+'_'+m.home,lg:k,m:m,t:t})}})});
+ out.sort(function(a,b){return a.t-b.t});return out}
+function pts(p,m){if(m.status!=='post')return null;var ph=p.h,pa=p.a,h=m.home_score,a=m.away_score;if(ph===h&&pa===a)return 3;return Math.sign(ph-pa)===Math.sign(h-a)?1:0}
+function dtxt(t){return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'short',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(t))}
+function loadPreds(){if(DEMO){try{preds=JSON.parse(localStorage.getItem('kora_pred')||'{}')}catch(e){preds={}}return Promise.resolve()}
+ if(!tok)return Promise.resolve();return api('/rest/v1/predictions?select=mid,h,a').then(function(r){preds={};r.forEach(function(x){preds[x.mid]={h:x.h,a:x.a}})}).catch(function(){})}
+function loadBoard(){if(DEMO){board=[{n:'أحمد',p:14},{n:'محمد',p:11},{n:'أنت',p:Object.keys(preds).reduce(function(s,k){var x=ms().filter(function(z){return z.mid===k})[0];var v=x?pts(preds[k],x.m):0;return s+(v||0)},0),me:1},{n:'يوسف',p:6},{n:'كريم',p:3}].sort(function(a,b){return b.p-a.p});return Promise.resolve()}
+ return api('/rest/v1/leaderboard?select=uid,name,points&order=points.desc&limit=50').then(function(r){var u=(me()||{}).id;board=r.map(function(x){return{n:x.name,p:x.points,me:x.uid===u}})}).catch(function(){board=[]})}
+function save(mid,m,h,a){var t=new Date(m.date).getTime();if(Date.now()>=t)return Promise.resolve(false);
+ if(DEMO){preds[mid]={h:h,a:a};localStorage.setItem('kora_pred',JSON.stringify(preds));return Promise.resolve(true)}
+ var u=me();return api('/rest/v1/predictions?on_conflict=uid,mid',{m:'POST',prefer:'resolution=merge-duplicates',body:{uid:u.id,mid:mid,h:h,a:a,kickoff:m.date,home:m.home_ar,away:m.away_ar}}).then(function(){preds[mid]={h:h,a:a};return true}).catch(function(){return false})}
+function draw(){var el=$('pd');if(!el)return;var u=me();
+ if(!u){el.innerHTML='<div class="bx" style="text-align:center;padding:24px"><p style="margin-bottom:6px;font-weight:700">توقّع نتائج الماتشات واكسب نقاط</p><p style="color:var(--mut);margin-bottom:14px">النتيجة بالظبط = 3 نقاط، الفايز بس = نقطة</p><button class="bt" id="pg">دخول بحساب جوجل</button></div>';$('pg').onclick=signIn;return}
+ var h='<div class="top"><span>'+esc(u.name)+(DEMO?' (تجربة)':'')+'</span>'+(DEMO?'':'<button class="bt o" id="po">خروج</button>')+'</div><div class="tabs"><button data-t="m" class="'+(tab==='m'?'on':'')+'">توقعاتي</button><button data-t="l" class="'+(tab==='l'?'on':'')+'">الترتيب</button></div>';
+ if(tab==='l'){h+=board.length?board.map(function(x,i){return'<div class="lb'+(x.me?' me':'')+'"><b class="n">'+(i+1)+'</b><span>'+esc(x.n)+'</span><span class="pts n">'+x.p+'</span></div>'}).join(''):'<p style="color:var(--mut)">لسه مفيش ترتيب</p>'}
+ else{var L=ms();if(!L.length)h+='<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>';
+  L.forEach(function(x){var m=x.m,p=preds[x.mid],lock=Date.now()>=x.t,done=m.status==='post',r=p?pts(p,m):null;
+   h+='<div class="bx"><div class="row"><span class="tm">'+esc(m.home_ar)+'</span><span class="sc"><input class="n" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+'</span></div>'
+   +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span></span>'+(done?'<span class="n">'+m.away_score+' - '+m.home_score+(r!=null?' · <b class="ok">+'+r+'</b>':'')+'</span>':lock?'<span>اتقفل</span>':'<button class="bt" data-sv="'+x.mid+'">حفظ</button>')+'</div></div>'})}
+ el.innerHTML=h;var po=$('po');if(po)po.onclick=signOut;
+ el.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;(tab==='l'?loadBoard():Promise.resolve()).then(draw)}});
+ el.querySelectorAll('[data-sv]').forEach(function(x){x.onclick=function(){var mid=x.dataset.sv,ins=el.querySelectorAll('input[data-m="'+mid+'"]'),A=ins[0].value,H=ins[1].value;
+  if(A===''||H===''||isNaN(A)||isNaN(H))return;var it=ms().filter(function(z){return z.mid===mid})[0];if(!it)return;x.textContent='...';
+  save(mid,it.m,+H,+A).then(function(ok){x.textContent=ok?'تم ✓':'اتقفل'})}})}
+var pl=document.getElementById('pills');function hp(on){if(pl)pl.style.display=on?'none':''}
+nav.addEventListener('click',function(e){var x=e.target.closest('button');if(x)hp(x===b)});
+b.addEventListener('click',function(){loadPreds().then(draw)});
+loadSess();
+/* wait for data.json */
+var n=0,iv=setInterval(function(){if((typeof D!=='undefined'&&D)||++n>40){clearInterval(iv);if(location.hash===''&&tok)0;draw()}},500);
+if(tok){b.click&&0}
+})();
