@@ -236,6 +236,13 @@ def espn_standings(code):
     children = data.get("children") or []
     if not children:
         return []
+    cur = (data.get("season") or {}).get("year")
+    # ESPN keeps serving last season's table until the new group stage starts.
+    # Never show it: it made teams look like they play in a cup they are not in.
+    children = [c for c in children
+                if cur is None or (c.get("standings") or {}).get("season") in (None, cur)]
+    if not children:
+        return []
     multi = len(children) > 1
     rows = []
     for ch in children:
@@ -514,6 +521,32 @@ def gnews(query, days="2d", limit=8, attempts=3):
         sys.stderr.write("news fetch failed for %s: %s\n" % (query, e))
     return out
 
+NEWS_JUNK = re.compile(r"^(تابع |مواعيد مباريات اليوم|جدول مباريات اليوم|موعد مباريات اليوم|ترتيب هدافي|حصاد|نتائج مباريات اليوم)")
+def clean_news(items, names, limit):
+    """Keep only headlines that really mention one of `names`, newest first,
+    no near-duplicates, at most 2 per source."""
+    def nz(x):
+        x = re.sub(r"[\u064B-\u0652\u0640]", "", x or "")
+        return re.sub(r"\s+", " ", x.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي").replace("ة", "ه")).strip()
+    nn = [nz(n) for n in names if n]
+    out, seen, per = [], set(), {}
+    for it in sorted(items, key=lambda x: x.get("published") or "", reverse=True):
+        t = it["title"]
+        if NEWS_JUNK.search(t.strip()) or re.search(r"[\u3000-\u9fff]", t + it["source"]):
+            continue
+        if re.search(r"للشباب|تحت 1[0-9]|تحت 2[0-9]|سجن |إحصائي", t):
+            continue
+        if not any(n and n in nz(t) for n in nn):
+            continue
+        k = nz(t)[:28]
+        if k in seen or per.get(it["source"], 0) >= 2:
+            continue
+        seen.add(k); per[it["source"]] = per.get(it["source"], 0) + 1
+        out.append({"title": t, "source": it["source"], "published": it["published"]})
+        if len(out) >= limit:
+            break
+    return out
+
 BIG = {
     "eng": {"أرسنال", "مانشستر سيتي", "ليفربول", "تشيلسي", "مانشستر يونايتد", "توتنهام", "نيوكاسل يونايتد"},
     "esp": {"برشلونة", "ريال مدريد", "أتلتيكو مدريد", "إشبيلية", "ريال بيتيس", "فياريال"},
@@ -601,13 +634,13 @@ def main():
     except Exception as e:
         errors.append("egy: %s" % e)
 
-    data["news"]["eng"] = gnews("الدوري الإنجليزي")
-    data["news"]["esp"] = gnews("الدوري الإسباني")
-    data["news"]["egy"] = gnews("الدوري المصري", days="3d")
-    data["news"]["ucl"] = gnews("دوري أبطال أوروبا")
-    data["news"]["uel"] = gnews("الدوري الأوروبي")
-    data["news"]["caf"] = gnews("دوري أبطال أفريقيا", days="3d")
-    data["news"]["ccaf"] = gnews("كأس الكونفدرالية الأفريقية", days="3d")
+    def league_names(k):
+        return {t["ar"] for t in data["teams"].values() if k in t.get("lgs", []) and t.get("ar")}
+    for k, q, d in (("eng", "الدوري الإنجليزي", "3d"), ("esp", "الدوري الإسباني", "3d"),
+                    ("egy", "الدوري المصري", "3d"), ("ucl", "دوري أبطال أوروبا", "4d"),
+                    ("uel", "الدوري الأوروبي", "4d"), ("caf", "دوري أبطال أفريقيا", "5d"),
+                    ("ccaf", "كأس الكونفدرالية الأفريقية", "5d")):
+        data["news"][k] = clean_news(gnews(q, days=d, limit=25), league_names(k), 10)
 
     # per-team news (one attempt each so throttling cannot stall the run)
     for nm, t in data["teams"].items():
@@ -616,7 +649,7 @@ def main():
         q = t["ar"] or t["en"]
         if not q:
             continue
-        data["team_news"][nm] = gnews('"%s" كورة' % q, days="7d", limit=5, attempts=1)
+        data["team_news"][nm] = clean_news(gnews('"%s"' % q, days="4d", limit=15, attempts=1), {q}, 5)
         time.sleep(0.3)
 
     with open("data.json", "w", encoding="utf-8") as f:
