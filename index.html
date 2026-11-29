@@ -2153,7 +2153,8 @@ function highlights(ms){
       if(st)sub='المركز <b class="n">'+st.rank+'</b> · <b class="n">'+st.pts+'</b> نقطة';
       if(nx){
         const opp=nx.home===f?nx.away_ar:nx.home_ar;
-        right='<b class="n">'+hm(nx.date)+'</b>'+dayLabel(key(nx.date))+' ضد '+esc(opp);
+        const dk=key(nx.date);
+        right='<b class="n">'+hm(nx.date)+'</b>'+dayLabel(dk)+(dk!==tk&&dk!==shiftKey(tk,1)?' '+dk.slice(8,10)+'/'+dk.slice(5,7):'')+' ضد '+esc(opp);
       }else if(last){
         const opp=last.home===f?last.away_ar:last.home_ar;
         const sc=last.home===f?last.home_score+'-'+last.away_score:last.away_score+'-'+last.home_score;
