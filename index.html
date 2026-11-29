@@ -548,7 +548,8 @@ td.tn[data-t]{cursor:pointer}
 .sqi{position:relative;display:block;aspect-ratio:3/4;background:#f3e6d2;overflow:hidden}
 .sqi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
 .sqi.no svg{position:absolute;inset:0;width:100%;height:100%}
-.sqi.no b{position:absolute;left:0;right:0;bottom:13%;z-index:2;text-align:center;font-size:38px;font-weight:900;color:var(--g);line-height:1}
+.sqi.no b{position:absolute;left:0;right:0;top:60%;z-index:2;text-align:center;font-size:30px;font-weight:900;color:var(--g);line-height:1;letter-spacing:0}
+.sqc{position:absolute;top:7px;left:7px;width:24px;height:24px;object-fit:contain;opacity:.55;z-index:2}
 .sqi:not(.no) b{position:absolute;top:4px;right:6px;z-index:2;font-size:13px;font-weight:800;background:var(--g);color:#fff;padding:0 6px;line-height:20px}
 .sqf{display:block;font-size:11.5px;color:var(--mut);margin-top:7px;padding:0 4px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
 .sql{display:block;font-size:14.5px;font-weight:800;padding:0 4px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -556,7 +557,7 @@ td.tn[data-t]{cursor:pointer}
 .sqg .fl{width:20px;height:14px;object-fit:cover;display:block}
 .sqg i{font-style:normal;font-size:11.5px;color:var(--mut)}
 @media(min-width:600px){.sqgrid{grid-template-columns:repeat(4,1fr)}}
-@media(min-width:900px){#squadbox{max-width:none}.sqgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sqlab{flex-basis:44px}.sqlab span{font-size:17px}.sqi.no b{font-size:46px}.sql{font-size:15.5px}.sqf{font-size:12.5px}}
+@media(min-width:900px){#squadbox{max-width:none}.sqgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.sqlab{flex-basis:44px}.sqlab span{font-size:17px}.sqi.no b{font-size:38px}.sqc{width:30px;height:30px}.sql{font-size:15.5px}.sqf{font-size:12.5px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#b11226">
@@ -2010,14 +2011,15 @@ function sqNames(a){
   return ['',full];
 }
 /* flat player silhouette used when ESPN has no current-club headshot */
-const SIL='<svg viewBox="0 0 100 122" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#b11226" opacity="0.20"><circle cx="50" cy="36" r="21"/><path d="M8 122c0-36 20-52 42-52s42 16 42 52z"/></g></svg>';
+const SIL='<svg viewBox="0 0 100 133" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M36 20C42 27 58 27 64 20L84 27L94 55L78 62L76 126L24 126L22 62L6 55L16 27Z" fill="#b11226" opacity="0.11"/><path d="M36 20C42 27 58 27 64 20" fill="none" stroke="#b11226" stroke-width="2" opacity="0.25"/><path d="M22 62L78 62" stroke="#9a6f1c" stroke-width="2" opacity="0.35"/></svg>';
 window._silErr=function(im){const s=im.parentElement;if(!s)return;s.classList.add('no');s.insertAdjacentHTML('beforeend',SIL);im.remove()};
 function sqTile(a,tname,slug){
   const nm=a.displayName||a.fullName||'';
   const [f,l]=sqNames(a);
   const ini=((a.firstName||a.fullName||'?').slice(0,1)+(a.lastName||'').slice(0,1)).toUpperCase();
   const hs=a.headshot&&a.headshot.href;
-  const ph=hs?'<img src="'+hs+'" alt="" loading="lazy" onerror="window._silErr(this)">':SIL;
+  const lg=(D&&D.teams&&D.teams[tname]&&D.teams[tname].logo)||'';
+  const ph=hs?'<img src="'+hs+'" alt="" loading="lazy" onerror="window._silErr(this)">':SIL+(lg?'<img class="sqc" src="'+esc(lg)+'" alt="">':'');
   const flag=a.flag&&a.flag.href?'<img class="fl" src="'+a.flag.href+'" alt="'+esc(a.flag.alt||'')+'" title="'+esc(a.flag.alt||'')+'" loading="lazy">':'';
   const at=' data-p="'+esc(a.id||'')+'" data-s="'+esc(slug||'')+'" data-n="'+esc(nm)+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&a.position.abbreviation)||'')+'" data-age="'+esc(a.age||'')+'" data-fl="'+esc((a.flag&&a.flag.href)||'')+'" data-hs="'+esc(hs||'')+'" data-t="'+esc(tname||'')+'"';
   return '<button class="sqt"'+at+'><span class="sqi'+(hs?'':' no')+'" data-i="'+esc(ini)+'"><b class="n">'+esc(a.jersey||'')+'</b>'+ph+'</span><span class="sqf">'+(f?bdi(f):'&nbsp;')+'</span><span class="sql">'+bdi(l)+'</span><span class="sqg">'+flag+'<i class="n">'+(a.age?esc(a.age):'')+'</i></span></button>';
@@ -2320,7 +2322,7 @@ function liveLeaguesNow(){
   for(var k in (D&&D.leagues)||{}){if(!ESPN_SLUG[k])continue;
     var ms=(D.leagues[k]||{}).matches||[];
     for(var i=0;i<ms.length;i++){var m=ms[i],t=new Date(m.date).getTime();
-      if(m.status==='in'||(m.status==='pre'&&t-now<600000&&now-t<4*3600000))set[k]=1}}
+      if(m.status==='in'||(m.status!=='post'&&t-now<2*3600000&&now-t<9*3600000))set[k]=1}}
   return Object.keys(set);
 }
 function ymd(d){return d.getUTCFullYear()+('0'+(d.getUTCMonth()+1)).slice(-2)+('0'+d.getUTCDate()).slice(-2)}
