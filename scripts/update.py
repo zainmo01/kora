@@ -318,6 +318,7 @@ def espn_matches(code, days_past=None, days_future=None):
         vowner = venue_owner(venue, tkey(hn), tkey(an))
         out.append({
             "date": ev.get("date"),
+            "eid": ev.get("id"),
             "home": tkey(hn), "away": tkey(an),
             "home_ar": ar(hn), "away_ar": ar(an),
             "status": state_of(ev.get("status")),
@@ -672,6 +673,96 @@ BIG = {
     "ccaf": {"الأهلي", "الزمالك", "بيراميدز", "الجيش الملكي", "الرجاء"},
 }
 
+
+# ---------------- top scorers / assists ----------------
+SEASON_YEAR = NOW.year if NOW.month >= 7 else NOW.year - 1
+
+def _sstat(txt):
+    """'M: 11, G: 9: A: 0' -> (matches, goals, assists)"""
+    m = re.search(r"M:\s*(\d+).*?G:\s*(\d+).*?A:\s*(\d+)", txt or "")
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2)), int(m.group(3))
+
+def _id_from_ref(ref):
+    if not ref:
+        return None
+    return ref.rstrip("/").split("/")[-1].split("?")[0]
+
+def espn_leaders(code, name_cache):
+    """Goals + assists leaders. Athlete/team names are cached across runs to keep
+    the cron run cheap; only new ids are fetched."""
+    base = "https://sports.core.api.espn.com/v2/sports/soccer/leagues/%s/seasons/%d/types/1/leaders"
+    doc = None
+    for yr in (SEASON_YEAR, SEASON_YEAR - 1):
+        try:
+            doc = get_json(base % (code, yr))
+            if doc.get("categories"):
+                break
+        except Exception:
+            doc = None
+    if not doc:
+        return []
+    cats = {c.get("name"): c for c in doc.get("categories") or []}
+
+    picks = []
+    for cat, lim in (("goalsLeaders", 12), ("assistsLeaders", 10)):
+        for it in (cats.get(cat, {}).get("leaders") or [])[:lim]:
+            aid = _id_from_ref((it.get("athlete") or {}).get("$ref"))
+            if aid:
+                picks.append((aid, it))
+
+    # which athlete ids still need a name lookup
+    todo = sorted({aid for aid, _ in picks if aid not in name_cache})
+    if todo:
+        from concurrent.futures import ThreadPoolExecutor
+        urls = ("https://sports.core.api.espn.com/v2/sports/soccer/leagues/%s/seasons/%d/athletes/%s"
+                % (code, SEASON_YEAR, aid) for aid in todo)
+        def fetch(u):
+            try:
+                return get_json(u)
+            except Exception:
+                return None
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for aid, j in zip(todo, ex.map(fetch, urls)):
+                if not j:
+                    continue
+                tid = _id_from_ref(((j.get("team") or {}).get("$ref")) or "")
+                tname, tlogo = "", ""
+                if tid:
+                    try:
+                        tj = get_json("https://sports.core.api.espn.com/v2/sports/soccer/leagues/%s/seasons/%d/teams/%s"
+                                      % (code, SEASON_YEAR, tid))
+                        tname = tj.get("displayName") or ""
+                        tlogo = ((tj.get("logos") or [{}])[0] or {}).get("href") or ""
+                    except Exception:
+                        pass
+                name_cache[aid] = {"n": j.get("displayName") or j.get("fullName") or "",
+                                   "sn": j.get("shortName") or "",
+                                   "t": tname, "lg": tlogo}
+
+    rows = {}
+    for aid, it in picks:
+        info = name_cache.get(aid) or {}
+        st = _sstat(it.get("shortDisplayValue") or it.get("displayValue") or "")
+        if not info.get("n") or not st:
+            continue
+        cur = rows.get(aid) or {"aid": aid, "n": info["n"], "sn": info.get("sn") or "",
+                                "t": info.get("t") or "", "ta": ar(info.get("t") or ""),
+                                "lg": info.get("lg") or "", "g": 0, "a": 0, "m": st[0]}
+        cur["g"] = max(cur["g"], st[1])
+        cur["a"] = max(cur["a"], st[2])
+        cur["m"] = max(cur["m"], st[0])
+        rows[aid] = cur
+    return sorted(rows.values(), key=lambda r: (-r["g"], -r["a"], r["n"]))
+
+def load_prev_data():
+    try:
+        with open("data.json", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
 ESPN_LEAGUES = (
     ("eng", "eng.1"),
     ("esp", "esp.1"),
@@ -688,6 +779,13 @@ ESPN_LEAGUES = (
 
 # per-team news only for these leagues (keeps the cron run fast)
 NEWS_TEAM_LEAGUES = {"eng", "esp", "ita", "ger", "fra", "ksa", "egy", "ucl", "uel"}
+
+NAME_CACHE = {}
+for _lg in (load_prev_data().get("leagues") or {}).values():
+    for _r in (_lg.get("scorers") or []):
+        if _r.get("aid") and _r.get("n"):
+            NAME_CACHE[_r["aid"]] = {"n": _r["n"], "sn": _r.get("sn") or "",
+                                     "t": _r.get("t") or "", "lg": _r.get("lg") or ""}
 
 def main():
     data = {"generated_at": NOW.isoformat(), "leagues": {}, "news": {},
@@ -727,6 +825,10 @@ def main():
                 "matches": matches, "standings": standings,
                 "analysis": analyze(matches, standings, BIG.get(key, set())),
             }
+            try:
+                data["leagues"][key]["scorers"] = espn_leaders(code, NAME_CACHE)
+            except Exception as e:
+                errors.append("scorers %s: %s" % (key, e))
             for nm, t in teams.items():
                 add_team(nm, t, key)
         except Exception as e:

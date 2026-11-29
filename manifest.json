@@ -1,0 +1,15 @@
+{
+  "name": "هتاف · ماتشات وترتيب كورة",
+  "short_name": "هتاف",
+  "description": "متابعة ماتشات وترتيب وهدافين وأخبار كورة، بتوقيت القاهرة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf7ee",
+  "theme_color": "#b11226",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
