@@ -1,0 +1,28 @@
+name: fix-cup
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fix-cup.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          s=open('index.html',encoding='utf-8').read()
+          a="LN[m.lg]"
+          b="(m.lg==='egy'&&!m.week?'كأس عاصمة مصر':LN[m.lg])"
+          if a in s and b not in s:
+              s=s.replace(a,b)
+              open('index.html','w',encoding='utf-8').write(s)
+          PY
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "egy: label cup matches" && git pull --rebase origin main && git push origin HEAD:main)
