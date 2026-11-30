@@ -1,0 +1,34 @@
+name: fix-cup2
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fix-cup2.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          s=open('index.html',encoding='utf-8').read()
+          a="keys().forEach(k=>{const r=dayM.filter(m=>m.lg===k);if(!r.length)return;"
+          b="keys().forEach(k=>{[0,1].forEach(c=>{const r=dayM.filter(m=>m.lg===k&&((k==='egy'&&!m.week)?1:0)===c);if(!r.length)return;"
+          a2="'<section class=\"lgsect\"><div class=\"lg '+k+'\"><i></i>'+LN[k]+'</div>"
+          b2="'<section class=\"lgsect\"><div class=\"lg '+(c?'egc':k)+'\"><i></i>'+(c?'كأس عاصمة مصر':LN[k])+'</div>"
+          a3=".join('')+'</div></section>'});"
+          b3=".join('')+'</div></section>'})});"
+          if a in s and a2 in s and a3 in s:
+              s=s.replace(a,b).replace(a2,b2).replace(a3,b3)
+              open('index.html','w',encoding='utf-8').write(s)
+          else:
+              raise SystemExit('no match')
+          PY
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "egy: split cup section" && git pull --rebase origin main && git push origin HEAD:main)
