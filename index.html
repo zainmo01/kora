@@ -1575,8 +1575,8 @@ function matches(){
   const dayM=ms.filter(m=>key(m.date)===day);
   document.getElementById('dayfull').innerHTML=(day===tk?'<b>النهارده</b> · ':'')+full(day+'T12:00:00Z');
   let out='';
-  keys().forEach(k=>{const r=dayM.filter(m=>m.lg===k);if(!r.length)return;
-    out+='<section class="lgsect"><div class="lg '+k+'"><i></i>'+LN[k]+'</div><div class="card">'+r.map(matchRow).join('')+'</div></section>'});
+  keys().forEach(k=>{[0,1].forEach(c=>{const r=dayM.filter(m=>m.lg===k&&((k==='egy'&&!m.week)?1:0)===c);if(!r.length)return;
+    out+='<section class="lgsect"><div class="lg '+(c?'egc':k)+'"><i></i>'+(c?'كأس عاصمة مصر':LN[k])+'</div><div class="card">'+r.map(matchRow).join('')+'</div></section>'})});
   document.getElementById('list').innerHTML=out||(lg==='fav'&&!FAV.length?'<div class="empty">لسه ماختارتش فرق. افتح صفحة أي فريق واضغط ⭐</div>':'<div class="empty">مفيش ماتشات في اليوم ده</div>')}
 </script>
 <script>
