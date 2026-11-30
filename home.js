@@ -1,6 +1,7 @@
 /* هتاف: personal home. Default view "الرئيسية" = my leagues (default: English, Spanish, Egyptian) + my teams.
    Live matches first, then my teams, then my leagues, other competitions collapsed. Choice saved on the phone. */
 (function(){
+try{localStorage.removeItem('kora_scrollfx')}catch(e){}
 if(window.__khome)return;window.__khome=1;
 if(typeof L==='undefined'||typeof LN==='undefined')return;
 var DEF=['eng','esp','egy'],KEY='kora_myl';
@@ -25,7 +26,7 @@ var _tg=window.teamsGrid;
 if(_tg)window.teamsGrid=function(){if(lg==='home'){lg='all';try{return _tg.apply(this,arguments)}finally{lg='home'}}return _tg.apply(this,arguments)};
 var _m=window.matches,open=0,showOth=0;
 window.matches=function(){
- if(lg!=='home')return _m.apply(this,arguments);
+ if(lg!=='home'){var t0=document.getElementById('hm-top');if(t0)t0.innerHTML='';return _m.apply(this,arguments)}
  lg='all';try{_m.apply(this,arguments)}finally{lg='home'}
  try{shape()}catch(e){console.error("hm",e);window.__hmerr=String(e.stack)}};
 function ms(){lg='all';try{return all()}finally{lg='home'}}
@@ -54,12 +55,13 @@ function shape(){
  var secs=[].slice.call(list.querySelectorAll('.lgsect')),by={};
  secs.forEach(function(s){var d=s.querySelector('.lg');var k=(d&&d.className.split(' ')[1])||'';by[k]=s});
  var frag=document.createDocumentFragment();
+ var top=document.getElementById('hm-top');if(!top){top=document.createElement('div');top.id='hm-top';var hr=document.getElementById('hero');hr.parentNode.insertBefore(top,hr)}top.innerHTML='';
  var bar=document.createElement('div');bar.className='hm-bar';
  bar.innerHTML='<span>بطولاتي: <b>'+my.map(function(k){return LN[k].replace('الدوري ','')}).join(' · ')+'</b></span><button data-hm="edit">'+(open?'تم':'تعديل')+'</button>';
- frag.appendChild(bar);
+ top.appendChild(bar);
  if(open){var ch=document.createElement('div');ch.className='hm-ch';
   ch.innerHTML='<p>اختار البطولات اللي عايز تشوفها الأول (فرقك المفضلة بتظهر دايماً)</p>'+Object.keys(LN).map(function(k){return '<button data-hm="'+k+'" class="'+(my.indexOf(k)>=0?'on':'')+'">'+LN[k].replace('الدوري ','')+'</button>'}).join('');
-  frag.appendChild(ch)}
+  top.appendChild(ch)}
  /* live now (my leagues + my teams) */
  var lv=all_.filter(function(m){return m.status==='in'&&(my.indexOf(m.lg)>=0||isFav(m.home)||isFav(m.away))});
  if(lv.length){var s=document.createElement('section');s.className='lgsect hm-live';s.innerHTML='<div class="lg"><i></i>مباشر دلوقتي</div><div class="card">'+lv.map(matchRow).join('')+'</div>';frag.appendChild(s)}
@@ -75,7 +77,7 @@ function shape(){
  var emp=list.querySelector('.empty');
  list.innerHTML='';list.appendChild(frag);
  if(!list.querySelector('.lgsect'))list.insertAdjacentHTML('beforeend','<div class="empty">مفيش ماتشات في بطولاتك في اليوم ده'+(rest.length?'':'')+'</div>')}
-var lst=document.getElementById('list');
+var lst=document.getElementById('v-matches');
 if(lst)lst.addEventListener('click',function(e){var b=e.target.closest('[data-hm]');if(!b)return;e.stopPropagation();
  var v=b.dataset.hm;
  if(v==='edit')open=!open;
