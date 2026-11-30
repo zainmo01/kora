@@ -1,0 +1,31 @@
+name: remove-espnnote
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/remove-espnnote.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          import re,os
+          s=open('index.html',encoding='utf-8').read()
+          s=re.sub(r"h\+='<div class=\"note\" style=\"margin-top:12px\">الأرقام دي من ESPN[^']*';",'',s)
+          open('index.html','w',encoding='utf-8').write(s)
+          w=open('sw.js',encoding='utf-8').read()
+          m=re.search(r"const V = 'hatef-v(\d+)'",w)
+          if m and 'espnnote-bumped' not in w:
+              w=w.replace(m.group(0),"const V = 'hatef-v%d'; /* espnnote-bumped */"%(int(m.group(1))+1),1)
+              open('sw.js','w',encoding='utf-8').write(w)
+          PY
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "remove ESPN note on player page" && git pull --rebase origin main && git push origin HEAD:main)
