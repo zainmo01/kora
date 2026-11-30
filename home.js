@@ -68,7 +68,7 @@ function shape(){
  /* my teams, from leagues I did not pick */
  var dd=(typeof day!=='undefined'&&day)||today();
  var ft=all_.filter(function(m){return key(m.date)===dd&&m.status!=='in'&&my.indexOf(m.lg)<0&&(isFav(m.home)||isFav(m.away))});
- if(ft.length){var s2=document.createElement('section');s2.className='lgsect';s2.innerHTML='<div class="lg"><i></i>⭐ فرقي</div><div class="card">'+ft.map(matchRow).join('')+'</div>';frag.appendChild(s2)}
+ if(ft.length){var s2=document.createElement('section');s2.className='lgsect';s2.innerHTML='<div class="lg"><i></i>فرقي</div><div class="card">'+ft.map(matchRow).join('')+'</div>';frag.appendChild(s2)}
  my.forEach(function(k){if(by[k]){frag.appendChild(by[k]);delete by[k]}});
  var rest=Object.keys(by);
  if(rest.length){var n=0;rest.forEach(function(k){n+=by[k].querySelectorAll('.m').length});
