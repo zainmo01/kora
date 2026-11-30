@@ -84,3 +84,29 @@ if(lst)lst.addEventListener('click',function(e){var b=e.target.closest('[data-hm
  matches()},true);
 if(typeof D!=='undefined'&&D)render();else{try{pills()}catch(e){}}
 })();
+
+/* keep the same screen after refresh: tab, league filter, open match/team */
+(function(){
+var K='kora_view',st={};
+try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+var rd=0;
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+var nav=document.getElementById('nav');
+if(nav)nav.addEventListener('click',function(e){if(rd)return;var b=e.target.closest('button');if(b&&b.dataset.s){st.s=b.dataset.s;st.scr=null;save()}},true);
+var pl=document.getElementById('pills');
+if(pl)pl.addEventListener('click',function(e){if(rd)return;var p=e.target.closest('.pill');if(p&&p.dataset.l){st.lg=p.dataset.l;save()}},true);
+var oM=window.openMatch,oT=window.openTeam,cS=window.closeScreens;
+if(oM)window.openMatch=function(m){if(!rd){st.scr=['m',m];save()}return oM.apply(this,arguments)};
+if(oT)window.openTeam=function(n){if(!rd){st.scr=['t',n];save()}return oT.apply(this,arguments)};
+if(cS)window.closeScreens=function(){if(!rd&&!(arguments[0]==='keep')){st.scr=null;save()}return cS.apply(this,arguments)};
+var n=0,iv=setInterval(function(){n++;
+ if(typeof D==='undefined'||!D||!D.leagues){if(n>80)clearInterval(iv);return}
+ clearInterval(iv);rd=1;
+ try{
+  if(st.lg&&st.lg!==lg&&(st.lg==='home'||st.lg==='all'||st.lg==='fav'||LK.indexOf(st.lg)>=0)){lg=st.lg;pills();matches()}
+  if(st.s&&st.s!=='matches'){var b=document.querySelector('#nav button[data-s="'+st.s+'"]');if(b)b.click()}
+  if(st.scr&&st.scr[0]==='m'&&findMatch(st.scr[1]))window.openMatch(st.scr[1]);
+  else if(st.scr&&st.scr[0]==='t'&&D.teams&&D.teams[st.scr[1]])window.openTeam(st.scr[1]);
+ }catch(e){console.error('restore',e)}
+ rd=0},150);
+})();
