@@ -1,0 +1,28 @@
+name: bump-sw
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/bump-sw.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: bump
+        run: |
+          python3 - <<'PY'
+          import re
+          w=open('sw.js',encoding='utf-8').read()
+          m=re.search(r"const V = 'hatef-v(\d+)'",w)
+          if m:
+              w=w.replace(m.group(0),"const V = 'hatef-v%d'"%(int(m.group(1))+1),1)
+              open('sw.js','w',encoding='utf-8').write(w)
+          PY
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "sw: bump version" && git pull --rebase origin main && git push origin HEAD:main)
