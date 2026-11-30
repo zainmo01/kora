@@ -21,6 +21,7 @@ st.textContent=
 +'.kmp i{position:absolute;left:0;right:0;top:0;height:100%;background:var(--g);transform-origin:right center;transition:transform 1.4s '+EASE+'}'
 +'.kmp .mw{position:absolute;left:0;right:0;top:0;height:3px;transition:transform 1.4s '+EASE+'}'
 +'.kmp b{position:absolute;right:0;top:-3px;width:9px;height:9px;margin-right:-4.5px;background:var(--gold);transform:rotate(45deg)}';
+st.textContent+='.mid .cd{display:block;width:auto;height:auto;background:none}.bc{display:none!important}';
 st.textContent+='.tblsect,.nw{content-visibility:auto;contain-intrinsic-size:auto 420px}.grid>.g{content-visibility:auto;contain-intrinsic-size:auto 96px}#list>*{content-visibility:auto;contain-intrinsic-size:auto 200px}';
 document.head.appendChild(st);
 /* ---- tab marker: geometry cached, no layout read on switch ---- */
