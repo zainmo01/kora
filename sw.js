@@ -54,6 +54,9 @@ self.addEventListener('push', e => {
     badge: 'icon-192.png',
     lang: 'ar',
     dir: 'rtl',
+    vibrate: [200, 100, 200],
+    renotify: true,
+    silent: false,
     data: { url: './' }
   }));
 });

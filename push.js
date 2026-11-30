@@ -32,34 +32,42 @@ function getSub(create){
   })
 }
 /* turn on: returns a short Arabic status line */
+function setAlerts(v){window.HF_PUSH_ON=v;try{localStorage.setItem('kora_alerts',v?'1':'0')}catch(e){}
+  try{if(typeof ALERTS!=='undefined')ALERTS=v;if(typeof bellUI==='function')bellUI()}catch(e){}}
 window.hfPushOn=function(){
   if(!supported()){
-    return Promise.resolve(isIOS()&&!installed()?'على الايفون: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية» وافتح هتاف منها، وبعدين شغّل الجرس':'المتصفح ده مش بيدعم إشعارات والتطبيق مقفول')
+    return Promise.resolve(isIOS()&&!installed()?'على الايفون: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية» وافتح هتاف منها، وبعدين اضغط الجرس':'المتصفح ده مش بيدعم إشعارات')
   }
   return Notification.requestPermission().then(function(p){
-    if(p!=='granted')return 'الإشعارات مقفولة. افتحها من إعدادات الموبايل للموقع';
+    if(p!=='granted'){setAlerts(false);return 'الإشعارات مقفولة. افتحها من إعدادات الموبايل للموقع'}
     return getSub(true).then(register).then(function(){
-      window.HF_PUSH_ON=true;
-      /* test message to this phone only */
-      fetch(NTFY+'/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:dev(),title:'🔔 تمام',message:favs().length?'هيجيلك إشعار بالجول وضربة الجزاء والفار والطرد لفريقك':'علّم فريقك بـ⭐ عشان يجيلك إشعار بأهدافه',tags:['test'+Date.now()]})}).catch(function(){});
-      return favs().length?'🔔 تمام. هيجيلك إشعار بالجول والجزاء والفار والطرد':'🔔 شغّال. علّم فريقك بـ⭐ الأول'
+      setAlerts(true);
+      /* test message to this phone only, 25 s later, so the app can be closed first */
+      fetch(NTFY+'/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:dev(),delay:'25s',title:'🔔 الإشعارات شغالة',message:favs().length?'هيجيلك إشعار بالجول والجزاء والفار والطرد وبداية الماتش':'علّم فريقك بـ⭐ عشان يجيلك إشعار',tags:['test'+Date.now()]})}).catch(function(){});
+      return favs().length?'🔔 تمام. اقفل التطبيق وهيجيلك إشعار تجريبي بعد 30 ثانية':'🔔 شغّال. علّم فريقك بـ⭐ الأول'
     })
-  }).catch(function(){return 'مقدرتش أشغّل الإشعارات. جرّب تاني'})
+  }).catch(function(){setAlerts(false);return 'مقدرتش أشغّل الإشعارات. جرّب تاني'})
 };
 window.hfPushOff=function(){
-  window.HF_PUSH_ON=false;
+  setAlerts(false);
   if(!supported())return Promise.resolve();
   return getSub(false).then(function(s){
     if(!s)return;var j=s.toJSON();
     return fetch(NTFY+'/v1/webpush',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:j.endpoint})}).catch(function(){}).then(function(){return s.unsubscribe()})
   }).catch(function(){})
 };
-/* after picking/removing a team, or on app open: keep ntfy in sync */
+/* on app open and after picking/removing a team: keep this phone registered */
 window.hfPushSync=function(){
   if(!supported()||Notification.permission!=='granted')return;
-  getSub(false).then(function(s){if(s){window.HF_PUSH_ON=true;return register(s)}}).catch(function(){})
+  var was=false;try{was=localStorage.getItem('kora_alerts')==='1'}catch(e){}
+  getSub(false).then(function(s){
+    if(s){setAlerts(true);return register(s)}
+    if(was)return getSub(true).then(register).then(function(){setAlerts(true)})
+  }).catch(function(){})
 };
 window.addEventListener('load',function(){setTimeout(function(){
-  var on=false;try{on=localStorage.getItem('kora_alerts')==='1'}catch(e){}
-  if(on)hfPushSync()},3000)});
+  /* real state wins: no live push subscription means the bell is off */
+  if(!supported()||Notification.permission!=='granted'){try{if(localStorage.getItem('kora_alerts')==='1')setAlerts(false)}catch(e){};return}
+  getSub(false).then(function(s){if(s){setAlerts(true);return register(s)}else setAlerts(false)}).catch(function(){})
+},2500)});
 })();

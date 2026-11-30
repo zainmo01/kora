@@ -18,6 +18,9 @@ MAX_AGE_MIN = 8                # only goals scored in the last 8 match minutes
 COMPS = {7, 11, 17, 25, 35, 649, 572, 573, 7685, 624, 627, 552, 7808}
 
 
+DONE = set()   # (topic,key) already handled in this run
+
+
 def topic(team):
     return "hfg-" + hashlib.sha1(team.encode("utf-8")).hexdigest()[:16]
 
@@ -84,6 +87,10 @@ def check_game(gid, names):
     now_min = g.get("gameTime") or 0
     hk, ak, har, aar = names
     hs, as_ = int(h.get("score") or 0), int(a.get("score") or 0)
+    if now_min <= 4:
+        send_pair("g%s_start" % gid,
+                  ((hk, "🔔 بدأ الماتش"), (ak, "🔔 بدأ الماتش")),
+                  "%s × %s" % (har, aar))
     for ev in g.get("events") or []:
         et = ev.get("eventType") or {}
         kind = None
@@ -118,15 +125,27 @@ def check_game(gid, names):
             "var": ("🖥️ الفار ألغى جول %s" % me_ar, "🖥️ الفار ألغى جول ضد %s" % op_ar, score + tail),
             "red": ("🟥 طرد في %s" % me_ar, "🟥 طرد في %s" % me_ar, score + tail),
         }[kind]
-        for tk, title in ((me_key, T[0]), (op_key, T[1])):
-            if not tk:
-                continue
-            tp = topic(tk)
-            done = sent_keys(tp)
-            if done is None or key in done:
-                continue
-            print("publish", tp, key, kind, title)
-            publish(tp, title, T[2], key)
+        send_pair(key, ((me_key, T[0]), (op_key, T[1])), T[2])
+
+
+def send_pair(key, pairs, body):
+    for tk, title in pairs:
+        if not tk or (tk, key) in DONE:
+            continue
+        tp = topic(tk)
+        done = sent_keys(tp)
+        if done is None:
+            continue
+        DONE.add((tk, key))
+        if key in done:
+            continue
+        print("publish", tp, key, title)
+        try:
+            publish(tp, title, body, key)
+        except Exception as e:
+            print("publish failed:", e)
+            DONE.discard((tk, key))
+            time.sleep(5)
 
 
 def main():

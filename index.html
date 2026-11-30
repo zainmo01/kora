@@ -1966,14 +1966,9 @@ function favLeagues(){const set=new Set();FAV.forEach(f=>{const t=(D&&D.teams||{
 function scoresKey(){try{return JSON.parse(localStorage.getItem('kora_scores')||'{}')}catch(e){return {}}}
 function saveScores(o){try{localStorage.setItem('kora_scores',JSON.stringify(o))}catch(e){}}
 function toggleAlerts(){
-  ALERTS=!ALERTS;
-  try{localStorage.setItem('kora_alerts',ALERTS?'1':'0')}catch(e){}
-  if(ALERTS){
-    if(('Notification' in window)&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}
-    toast('⏳ بشغّل الإشعارات...');if(window.hfPushOn)hfPushOn().then(m=>toast(m));
-    const snap=scoresKey();favLeagues().forEach(k=>fetchScoreboard(k,true,snap));
-  }else{toast('🔕 تنبيهات الأهداف اتقفلت');if(window.hfPushOff)hfPushOff()}
-  bellUI();
+  if(window.HF_PUSH_ON){toast('🔕 إشعارات الأهداف اتقفلت');if(window.hfPushOff)hfPushOff();return}
+  toast('⏳ بشغّل الإشعارات...');
+  if(window.hfPushOn)hfPushOn().then(m=>{toast(m);bellUI()});
 }
 function fetchScoreboard(k,silent,snap){
   const u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[k]+'/scoreboard';
@@ -2020,7 +2015,7 @@ function initV7(){
   if(scl)scl.addEventListener('click',e=>{const r=e.target.closest('tr[data-t]');if(r&&D&&D.teams[r.getAttribute('data-t')])openTeam(r.getAttribute('data-t'))});
   setInterval(tickCD,30000);
   setInterval(()=>{if(document.hidden)return;if(hasLive())load(false)},60000);
-  setInterval(()=>{if(document.hidden)return;if(ALERTS&&FAV.length)favLeagues().forEach(k=>fetchScoreboard(k,false,scoresKey()))},60000);
+  setInterval(()=>{if(document.hidden)return;if(ALERTS&&!window.HF_PUSH_ON&&FAV.length)favLeagues().forEach(k=>fetchScoreboard(k,false,scoresKey()))},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){load(false);titleBadge();tickCD()}});
   if(ALERTS)setTimeout(()=>{const snap=scoresKey();favLeagues().forEach(k=>fetchScoreboard(k,true,snap))},2500);
   if(('serviceWorker' in navigator)&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
