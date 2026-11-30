@@ -1565,7 +1565,7 @@ function heroCard(ms){
   const sub=(m.status==='in'||done)?'':'';
   el.innerHTML='<div class="hero" data-m="'+m.mid+'"><div class="arcs"></div><svg class="bunting" width="100%" height="15" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="bt" width="22" height="15" patternUnits="userSpaceOnUse"><path d="M1 0L11 14L21 0Z" fill="#ffffff" opacity=".17"/></pattern></defs><rect width="100%" height="15" fill="url(#bt)"/></svg>'+
    '<div class="htag'+(live?' live':'')+'"><i></i>'+label+'</div>'+
-   '<div class="hlg">'+LN[m.lg]+(m.week?' · الجولة <span class="n">'+m.week+'</span>':'')+'</div>'+
+   '<div class="hlg">'+(m.lg==='egy'&&!m.week?'كأس عاصمة مصر':LN[m.lg])+(m.week?' · الجولة <span class="n">'+m.week+'</span>':'')+'</div>'+
    '<div class="hmu"><div class="hteam"><div class="disc">'+crest(m.home)+'</div><div class="hnm">'+esc(m.home_ar)+'</div></div>'+
    '<div class="hsc">'+c+'</div>'+
    '<div class="hteam"><div class="disc">'+crest(m.away)+'</div><div class="hnm">'+esc(m.away_ar)+'</div></div></div>'+
@@ -1758,7 +1758,7 @@ function drawMatch(){
   if(done||live)c='<div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st'+(live?' live':'')+'">'+(live?(clock||'جاري الآن'):'انتهت')+'</div>';
   else c='<div class="t n">'+hm(m.date)+'</div><div class="st">'+full(m.date)+'</div>';
   let h='<div class="scorebox"><div class="side">'+crest(m.home)+esc(m.home_ar)+'</div><div class="c">'+c+'</div><div class="side">'+crest(m.away)+esc(m.away_ar)+'</div></div>';
-  let chips='<span class="chip">'+LN[m.lg]+'</span>';
+  let chips='<span class="chip">'+(m.lg==='egy'&&!m.week?'كأس عاصمة مصر':LN[m.lg])+'</span>';
   if(m.week)chips+='<span class="chip">الجولة <b class="n">'+m.week+'</b></span>';
   if(m.venue)chips+='<span class="chip">'+esc(m.venue)+'</span>';
   const att=s&&s.gameInfo&&s.gameInfo.attendance;
@@ -1946,7 +1946,7 @@ function heroCard(ms){
   const cd=(!done&&m.status!=='in')?cdTextOf(m.date):'';
   el.innerHTML='<div class="hero" data-m="'+m.mid+'"><div class="arcs"></div><svg class="bunting" width="100%" height="15" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="bt" width="22" height="15" patternUnits="userSpaceOnUse"><path d="M1 0L11 14L21 0Z" fill="#ffffff" opacity=".17"/></pattern></defs><rect width="100%" height="15" fill="url(#bt)"/></svg>'+
    '<div class="htag'+(live?' live':'')+'"><i></i>'+label+'</div>'+
-   '<div class="hlg">'+LN[m.lg]+(m.week?' · الجولة <span class="n">'+m.week+'</span>':'')+'</div>'+
+   '<div class="hlg">'+(m.lg==='egy'&&!m.week?'كأس عاصمة مصر':LN[m.lg])+(m.week?' · الجولة <span class="n">'+m.week+'</span>':'')+'</div>'+
    '<div class="hmu"><div class="hteam"><div class="disc">'+crest(m.home)+'</div><div class="hnm">'+esc(m.home_ar)+'</div></div>'+
    '<div class="hsc">'+c+'</div>'+
    '<div class="hteam"><div class="disc">'+crest(m.away)+'</div><div class="hnm">'+esc(m.away_ar)+'</div></div></div>'+
