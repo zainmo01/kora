@@ -2214,7 +2214,7 @@ function drawPlayer(){
   const seas=(c.a&&c.a.season&&(c.a.season.abbreviation||c.a.season.year))||'';
   if(tiles.length){
     h+='<div class="sect">إحصاءات الموسم'+(seas?' <span class="tag2">'+esc(String(seas))+'</span>':'')+'</div><div class="pgrid">'+tiles.join('')+'</div>';
-    h+='<div class="note" style="margin-top:12px">الأرقام دي من ESPN للموسم الحالي (كل البطولات اللي عندهم بيانات عنها). مافيش أي أرقام أو مراكز من عندنا.</div>';
+    
   }else if(c.state==='load'){
     h+='<div class="sect">إحصاءات الموسم</div><div class="note">بنحمّل إحصاءات اللاعب…</div>';
   }else{
