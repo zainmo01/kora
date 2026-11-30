@@ -41,6 +41,7 @@ window.drawMatch=function(){
  var has=e.g&&((e.g.homeCompetitor.lineups&&e.g.homeCompetitor.lineups.members)||[]).length;
  if(!has&&e.g&&m.status!=='post'&&Date.now()-e.t>60000)load(m);
  if(e.g&&e.g.hasLineups===false&&m.status==='post')return;
+ if(e.g&&!has)return;
  var h='<div class="sect mx-t">التشكيل</div>';
  if(!e.g)h+=e.state==='err'?'<div class="empty">مش قادر أجيب التشكيل دلوقتي</div>':'<div class="empty">بنحمّل التشكيل…</div>';
  else h+=lines(m,e.g);
