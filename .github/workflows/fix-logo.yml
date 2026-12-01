@@ -1,0 +1,22 @@
+name: fix-logo
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fix-logo.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch
+        run: |
+          sed -i 's#<style>header .wt{display:none}#<style>header .wt{display:none!important}#' index.html
+          grep -q 'header .mk{width:42px;height:42px}' index.html || true
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "header: hide wordmark" && git pull --rebase origin main && git push origin HEAD:main)
