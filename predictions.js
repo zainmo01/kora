@@ -41,13 +41,6 @@ function renew(){var s=sess();if(!s)return Promise.resolve();if(s.e>Date.now()+3
 function api(path,opt){opt=opt||{};var h={apikey:CFG.key,'Content-Type':'application/json',Authorization:'Bearer '+(tok||CFG.key)};if(opt.prefer)h.Prefer=opt.prefer;
  return fetch(CFG.url+path,{method:opt.m||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t)});return r.status===204?null:r.json()})}
 function signIn(){location.href=CFG.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)}
-function signPhone(name,phone,btn){btn.textContent='...';btn.disabled=true;
- fetch(CFG.url+'/auth/v1/signup',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:'{}'})
- .then(function(r){if(!r.ok)throw 0;return r.json()})
- .then(function(j){tok=j.access_token;setsess(j.access_token,j.refresh_token,j.expires_in);
-  return fetch(CFG.url+'/auth/v1/user',{method:'PUT',headers:{apikey:CFG.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({data:{name:name,phone:phone}})})})
- .then(function(){start()})
- .catch(function(){tok=null;btn.disabled=false;btn.textContent='مش متاح دلوقتي'})}
 function signOut(){tok=null;user=null;try{localStorage.removeItem('kora_sb')}catch(e){}draw()}
 function me(){if(DEMO)return{id:'demo',name:'أنت'};if(!tok)return null;
  try{var j=JSON.parse(decodeURIComponent(escape(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));var md=j.user_metadata||{};
@@ -71,13 +64,15 @@ function save(mid,m,h,a){var t=new Date(m.date).getTime();if(Date.now()>=t)retur
  var u=me();return api('/rest/v1/predictions?on_conflict=uid,mid',{m:'POST',prefer:'resolution=merge-duplicates',body:{uid:u.id,mid:mid,h:h,a:a,kickoff:m.date,home:m.home_ar,away:m.away_ar}}).then(function(){preds[mid]={h:h,a:a};return true}).catch(function(e){try{console.error('save',e)}catch(_){}return false})}
 function tg(mid,btn){var open=!!CLOSED[mid];btn.textContent='...';btn.disabled=true;
  api('/rest/v1/matches?mid=eq.'+encodeURIComponent(mid),{m:'PATCH',prefer:'return=minimal',body:{pred_open:open}}).then(function(){if(open)delete CLOSED[mid];else CLOSED[mid]=1;draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
+var RANKS=[[100,'حكيم الكورة'],[50,'خبير'],[30,'محلل'],[15,'ألتراس'],[5,'مشجع متحمس'],[0,'مشجع جديد']];
+function rankOf(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS[i][1]}return 'مشجع جديد'}
+function myPts(){var DD=(typeof D!=='undefined')?D:null;if(!DD)return 0;var s=0;Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){if(m.status!=='post')return;var p=preds[k+'_'+m.date+'_'+m.home];if(!p)return;var v=pts(p,m);if(v)s+=v})});return s}
 function draw(){var el=$('pd');if(!el)return;var u=me(),adm=isAdmin();
- if(!u){el.innerHTML='<div class="bx" style="text-align:center;padding:24px"><p style="margin-bottom:6px;font-weight:700">توقّع نتائج الماتشات واكسب نقاط</p><p style="color:var(--mut);margin-bottom:14px">النتيجة بالظبط = 3 نقاط، الفايز بس = نقطة</p><input class="pin" id="pn" placeholder="الاسم" maxlength="40"><input class="pin" id="pp" placeholder="رقم الموبايل" inputmode="tel" maxlength="15" style="direction:ltr;text-align:left"><button class="bt" id="ppl" style="width:100%;margin-bottom:8px">دخول بالموبايل</button><button class="bt o" id="pg" style="width:100%">دخول بحساب جوجل</button></div>';
+ if(!u){el.innerHTML='<div class="bx" style="text-align:center;padding:24px"><p style="margin-bottom:6px;font-weight:700">توقّع نتائج الماتشات واكسب نقاط</p><p style="color:var(--mut);margin-bottom:14px">النتيجة بالظبط = 3 نقاط، الفايز بس = نقطة</p><button class="bt" id="pg" style="width:100%">دخول بحساب جوجل</button></div>';
   $('pg').onclick=signIn;
-  $('ppl').onclick=function(){var n=($('pn').value||'').trim(),p=($('pp').value||'').replace(/[^0-9+]/g,'');if(n.length<2||p.replace(/[^0-9]/g,'').length<8)return;signPhone(n,p,this)};
   return}
- var h='<div class="top"><span>'+esc(u.name)+(DEMO?' (تجربة)':'')+(adm?' · مدير':'')+'</span>'+(DEMO?'':'<button class="bt o" id="po">خروج</button>')+'</div><div class="tabs"><button data-t="m" class="'+(tab==='m'?'on':'')+'">توقعاتي</button><button data-t="l" class="'+(tab==='l'?'on':'')+'">الترتيب</button></div>';
- if(tab==='l'){h+=board.length?board.map(function(x,i){return'<div class="lb'+(x.me?' me':'')+'"><b class="n">'+(i+1)+'</b><span>'+esc(x.n)+'</span><span class="pts n">'+x.p+'</span></div>'}).join(''):'<p style="color:var(--mut)">لسه مفيش ترتيب</p>'}
+ var h='<div class="top"><span>'+esc(u.name)+' · <b style="color:var(--gold)">'+rankOf(myPts())+'</b>'+(DEMO?' (تجربة)':'')+(adm?' · مدير':'')+'</span>'+(DEMO?'':'<button class="bt o" id="po">خروج</button>')+'</div><div class="tabs"><button data-t="m" class="'+(tab==='m'?'on':'')+'">توقعاتي</button><button data-t="l" class="'+(tab==='l'?'on':'')+'">الترتيب</button></div>';
+ if(tab==='l'){h+=board.length?board.map(function(x,i){return'<div class="lb'+(x.me?' me':'')+'"><b class="n">'+(i+1)+'</b><span>'+esc(x.n)+'<br><span style="font-size:11px;color:var(--mut)">'+rankOf(x.p)+'</span></span><span class="pts n">'+x.p+'</span></div>'}).join(''):'<p style="color:var(--mut)">لسه مفيش ترتيب</p>'}
  else{var L=ms();if(!L.length)h+='<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>';
   L.forEach(function(x){var m=x.m,p=preds[x.mid],lock=Date.now()>=x.t,done=m.status==='post',closed=!!CLOSED[x.mid],r=p?pts(p,m):null;
    h+='<div class="bx"><div class="row"><span class="tm">'+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+((lock||closed)?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+((lock||closed)?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+'</span></div>'
