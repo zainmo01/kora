@@ -1,0 +1,28 @@
+name: add-enp
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/add-enp.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch
+        run: |
+          printf '%s\n' '/* player names stay in English everywhere */' 'try{Object.keys(AR_P).forEach(function(k){delete AR_P[k]})}catch(e){}' > enp.js
+          python3 - <<'PY'
+          s=open('index.html',encoding='utf-8').read()
+          tag='<script src="enp.js"></script>'
+          if tag not in s:
+              i=s.rfind('</body>')
+              open('index.html','w',encoding='utf-8').write(s[:i]+tag+s[i:])
+          PY
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "english player names" && git pull --rebase origin main && git push origin HEAD:main)
