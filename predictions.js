@@ -89,7 +89,7 @@ function draw(){var el=$('pd');if(!el)return;var u=me(),adm=isAdmin();try{hdrDra
    h+='<div class="bx"><div class="row"><span class="tm">'+esc(m.home_ar)+'</span><span class="sc n" style="font-weight:800">'+m.home_score+' - '+m.away_score+'</span><span class="tm a">'+esc(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>توقعك: <b class="n">'+x.p.h+' - '+x.p.a+'</b></span><span>'+(x.r===3?'<b class="ok n">+3 دقيق</b>':x.r===1?'<b class="ok n">+1 فايز</b>':'<span class="n" style="color:var(--mut)">0</span>')+'</span></div></div>'})}
   else{var L=ms();if(!L.length)h+='<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>';
-  L.forEach(function(x){var m=x.m,p=preds[x.mid],lock=Date.now()>=x.t-3600e3,done=m.status==='post',closed=!!CLOSED[x.mid],r=p?pts(p,m):null;
+  L.forEach(function(x){var m=x.m,p=preds[x.mid],lock=Date.now()>=x.t-3600e3,done=m.status==='post',closed=!!CLOSED[x.mid],r=p?pts(p,m):null;if(done)return;
    h+='<div class="bx"><div class="row"><span class="tm">'+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+((lock||closed)?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+((lock||closed)?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span></span><span>'
    +(done?'<span class="n">'+m.away_score+' - '+m.home_score+(r!=null?' · <b class="ok">+'+r+'</b>':'')+'</span>'
