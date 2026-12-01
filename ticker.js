@@ -3,8 +3,9 @@
 if(window.__ktick)return;window.__ktick=1;
 var host=document.getElementById('v-matches');if(!host)return;
 var css=document.createElement('style');
-css.textContent='#tk{overflow:hidden;background:var(--g);color:#fff;height:26px;margin:0 0 8px;display:flex;align-items:center}'
-+'#tk .r{display:flex;white-space:nowrap;will-change:transform;flex:0 0 auto}'
+css.textContent='#tk{overflow:hidden;background:var(--g);color:#fff;height:26px;margin:0 0 8px;display:flex;align-items:center;direction:ltr}'
++'#tk .r{display:flex;white-space:nowrap;will-change:transform;flex:0 0 auto;direction:ltr}'
++'#tk .r>*{direction:rtl;unicode-bidi:isolate}'
 +'#tk b{padding:0 10px;font-size:12px;font-weight:800;opacity:.72}'
 +'#tk span{padding:0 10px;font-size:12.5px;font-weight:700}'
 +'#tk i{font-style:normal;opacity:.45;font-size:9px}'
