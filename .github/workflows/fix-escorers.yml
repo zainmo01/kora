@@ -1,0 +1,27 @@
+name: fix-escorers
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fix-escorers.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          s=open('escorers.js',encoding='utf-8').read()
+          a="((j.stats||{}).athletesStats||[]).forEach("
+          b="(function(x){return Array.isArray(x)?x:(x&&x.tables)||[]})((j.stats||{}).athletesStats).forEach("
+          if a in s:
+              open('escorers.js','w',encoding='utf-8').write(s.replace(a,b))
+          PY
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "egy scorers: fix format" && git pull --rebase origin main && git push origin HEAD:main)
