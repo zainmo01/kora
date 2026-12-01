@@ -1,2 +1,1 @@
-/* player names stay in English everywhere */
-try{Object.keys(AR_P).forEach(function(k){delete AR_P[k]})}catch(e){}
+/* player names: Arabic via AR_P map (English fallback). English-only mode disabled. */

@@ -20,7 +20,7 @@ function items(){
  var out=[],L=DD.leagues,now=Date.now(),all=[];
  var sc=(L.egy&&L.egy.scorers)||[];
  sc=sc.filter(function(s){return s&&s.g>0}).sort(function(a,b){return b.g-a.g}).slice(0,8);
- if(sc.length){out.push('h|هدافين مصر');sc.forEach(function(s){out.push('i|'+s.n+' '+s.g)})}
+ if(sc.length){out.push('h|هدافين مصر');sc.forEach(function(s){var nm=(typeof pn==='function')?pn(s.n):s.n;out.push('i|'+nm+' '+s.g)})}
  for(var k in L){(L[k].matches||[]).forEach(function(m){all.push({m:m,t:new Date(m.date).getTime()})})}
  var res=all.filter(function(x){return x.m.status==='post'&&x.m.home_score!=null}).sort(function(a,b){return b.t-a.t}).slice(0,8);
  if(res.length){out.push('h|آخر النتائج');res.forEach(function(x){out.push('i|'+x.m.home_ar+' '+x.m.home_score+' - '+x.m.away_score+' '+x.m.away_ar)})}
