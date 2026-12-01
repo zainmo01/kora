@@ -100,7 +100,7 @@ function ssPoll(){
     for(var i=0;i<ms.length;i++){
       var m=ms[i];if(!m.ss||seen[m.ss])continue;
       var o=L365[m.ss],t=new Date(m.date).getTime();
-      var near=now>t-20*60000&&now<t+3.5*3600000;
+      var near=now>t-20*60000&&now<t+36*3600000;
       if((o&&o.st==='in')||m.status==='in'||(!o&&near)||(o&&o.st!=='post'&&near)){seen[m.ss]=1;ids.push(m.ss)}
     }
   }
