@@ -4,7 +4,7 @@ var ES=null,U='https://webws.365scores.com/web/stats/?appTypeId=5&langId=1&timez
 function build(j,ids){
  var by={},cp={};(j.competitors||[]).forEach(function(c){cp[c.id]=c});
  var inv={};for(var k in ids)inv[ids[k]]=k;
- ((j.stats||{}).athletesStats||[]).forEach(function(s){
+ (function(x){return Array.isArray(x)?x:(x&&x.tables)||[]})((j.stats||{}).athletesStats).forEach(function(s){
   var f=s.name==='Goals'?'g':s.name==='Assists'?'a':'';if(!f)return;
   (s.rows||[]).forEach(function(r){var e=r.entity||{};
    var tid=e.competitorId,ar=inv[tid]||'',o=by[e.id]||(by[e.id]={aid:String(e.id),n:e.name,sn:e.name,t:ar||(cp[tid]||{}).name||'',ta:ar,g:0,a:0,m:null});
