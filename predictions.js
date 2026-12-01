@@ -66,11 +66,12 @@ function loadClosed(){if(DEMO)return Promise.resolve();
  return api('/rest/v1/matches?select=mid&pred_open=eq.false').then(function(r){CLOSED={};r.forEach(function(x){CLOSED[x.mid]=1})}).catch(function(){CLOSED={}})}
 function loadBoard(){if(DEMO){board=[{n:'أحمد',p:14},{n:'محمد',p:11},{n:'أنت',p:Object.keys(preds).reduce(function(s,k){var x=ms().filter(function(z){return z.mid===k})[0];var v=x?pts(preds[k],x.m):0;return s+(v||0)},0),me:1},{n:'يوسف',p:6},{n:'كريم',p:3}].sort(function(a,b){return b.p-a.p});return Promise.resolve()}
  return api('/rest/v1/leaderboard?select=uid,name,points&order=points.desc&limit=50').then(function(r){var u=(me()||{}).id;board=r.map(function(x){return{n:x.name,p:x.points,me:x.uid===u}})}).catch(function(){board=[]})}
-function save(mid,m,h,a){var t=new Date(m.date).getTime();if(Date.now()>=t-3600e3)return Promise.resolve(false);
+function save(mid,m,h,a){var t=new Date(m.date).getTime();if(Date.now()>=t-900e3)return Promise.resolve(false);
  if(DEMO){preds[mid]={h:h,a:a};localStorage.setItem('kora_pred',JSON.stringify(preds));return Promise.resolve(true)}
  var u=me();return api('/rest/v1/predictions?on_conflict=uid,mid',{m:'POST',prefer:'resolution=merge-duplicates',body:{uid:u.id,mid:mid,h:h,a:a,kickoff:m.date,home:m.home_ar,away:m.away_ar}}).then(function(){preds[mid]={h:h,a:a};return true}).catch(function(e){try{console.error('save',e)}catch(_){}return false})}
 function tg(mid,btn){var open=!!CLOSED[mid];btn.textContent='...';btn.disabled=true;
  api('/rest/v1/matches?mid=eq.'+encodeURIComponent(mid),{m:'PATCH',prefer:'return=minimal',body:{pred_open:open}}).then(function(){if(open)delete CLOSED[mid];else CLOSED[mid]=1;draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
+function cr(n){try{return (typeof crest==='function')?crest(n):''}catch(e){return ''}}
 var RANKS=[[100,'حكيم الكورة'],[50,'خبير'],[30,'محلل'],[15,'ألتراس'],[5,'مشجع متحمس'],[0,'مشجع جديد']];
 function rankOf(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS[i][1]}return 'مشجع جديد'}
 function myPts(){var DD=(typeof D!=='undefined')?D:null;if(!DD)return 0;var s=0;Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){if(m.status!=='post')return;var p=preds[k+'_'+m.date+'_'+m.home];if(!p)return;var v=pts(p,m);if(v)s+=v})});return s}
@@ -86,11 +87,11 @@ function draw(){var el=$('pd');if(!el)return;var u=me(),adm=isAdmin();try{hdrDra
   FF.sort(function(a,b){return b.t-a.t});
   if(!FF.length)h+='<p style="color:var(--mut)">لسه مفيش توقعات خلصت</p>';
   FF.forEach(function(x){var m=x.m;
-   h+='<div class="bx"><div class="row"><span class="tm">'+esc(m.home_ar)+'</span><span class="sc n" style="font-weight:800">'+m.home_score+' - '+m.away_score+'</span><span class="tm a">'+esc(m.away_ar)+'</span></div>'
+   h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc n" style="font-weight:800">'+m.home_score+' - '+m.away_score+'</span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>توقعك: <b class="n">'+x.p.h+' - '+x.p.a+'</b></span><span>'+(x.r===3?'<b class="ok n">+3 دقيق</b>':x.r===1?'<b class="ok n">+1 فايز</b>':'<span class="n" style="color:var(--mut)">0</span>')+'</span></div></div>'})}
   else{var L=ms();if(!L.length)h+='<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>';
-  L.forEach(function(x){var m=x.m,p=preds[x.mid],lock=Date.now()>=x.t-3600e3,done=m.status==='post',closed=!!CLOSED[x.mid],r=p?pts(p,m):null;if(done)return;
-   h+='<div class="bx"><div class="row"><span class="tm">'+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+((lock||closed)?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+((lock||closed)?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+'</span></div>'
+  L.forEach(function(x){var m=x.m,p=preds[x.mid],lock=Date.now()>=x.t-900e3,done=m.status==='post',closed=!!CLOSED[x.mid],r=p?pts(p,m):null;if(done)return;
+   h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+((lock||closed)?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+((lock||closed)?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span></span><span>'
    +(done?'<span class="n">'+m.away_score+' - '+m.home_score+(r!=null?' · <b class="ok">+'+r+'</b>':'')+'</span>'
      :closed?(adm?'<button class="bt o" data-tg="'+x.mid+'">افتح</button>':'مقفول')
