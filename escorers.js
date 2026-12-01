@@ -10,7 +10,7 @@ function build(j,ids){
    var tid=e.competitorId,ar=inv[tid]||'',o=by[e.id]||(by[e.id]={aid:String(e.id),n:e.name,sn:e.name,t:ar||(cp[tid]||{}).name||'',ta:ar,g:0,a:0,m:null});
    var v=(r.stats||[])[0];o[f]=v?parseFloat(v.value)||0:0})});
  var a=[];for(var i in by)a.push(by[i]);return a}
-function put(){if(ES&&typeof D!=='undefined'&&D&&D.leagues&&D.leagues.egy)D.leagues.egy.scorers=ES}
+function put(){if(ES&&typeof EN2AR!=='undefined')ES.forEach(function(r){if(r.t)EN2AR[r.t]=r.t});if(ES&&typeof D!=='undefined'&&D&&D.leagues&&D.leagues.egy)D.leagues.egy.scorers=ES}
 var _s=window.scorers;
 if(typeof _s==='function')window.scorers=function(){put();return _s.apply(this,arguments)};
 Promise.all([fetch(U).then(function(r){return r.json()}),fetch('teamids.json').then(function(r){return r.json()})])
