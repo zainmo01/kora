@@ -1,0 +1,27 @@
+name: fix-escorers3
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fix-escorers3.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          s=open('escorers.js',encoding='utf-8').read()
+          a="function put(){"
+          b="function put(){if(ES&&typeof EN2AR!=='undefined')ES.forEach(function(r){if(r.t)EN2AR[r.t]=r.t});"
+          if a in s and b not in s:
+              open('escorers.js','w',encoding='utf-8').write(s.replace(a,b,1))
+          PY
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "egy scorers: crests" && git pull --rebase origin main && git push origin HEAD:main)
