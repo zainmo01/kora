@@ -1,0 +1,26 @@
+name: fix-stale
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fix-stale.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          s=open('v18.js',encoding='utf-8').read()
+          a="now<t+3.5*3600000"
+          if a in s:
+              open('v18.js','w',encoding='utf-8').write(s.replace(a,"now<t+36*3600000"))
+          PY
+      - name: commit
+        run: |
+          git config user.name "kora-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || (git commit -m "scores: sync stale matches" && git pull --rebase origin main && git push origin HEAD:main)
