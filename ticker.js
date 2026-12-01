@@ -35,7 +35,7 @@ function render(){
  var html=it.map(function(x){var p=x.indexOf('|'),t=x.slice(0,p),v=x.slice(p+1);return t==='h'?'<b>'+esc(v)+'</b>':'<span>'+esc(v)+'</span><i>•</i>'}).join('');
  rail.innerHTML=html+html;W=0;X=0;
 }
-function vis(){box.style.display=(typeof lg!=='undefined'&&lg==='home')?'flex':'none'}
+function vis(){box.style.display='flex'}
 function measure(){var w=rail.scrollWidth/2;if(w>0)W=w}
 function loop(){
  place();
