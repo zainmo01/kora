@@ -1,18 +1,19 @@
-/* هتاف: شريط متحرك في الرئيسية — هدافين مصر، آخر النتائج، أقرب الماتشات */
+/* هتاف: شريط متحرك في الرئيسية — لف مستمر بلا نهاية، ويرجع لوحده لو الصفحة اتعملها تحديث */
 (function(){
 if(window.__ktick)return;window.__ktick=1;
 var host=document.getElementById('v-matches');if(!host)return;
 var css=document.createElement('style');
 css.textContent='#tk{overflow:hidden;background:var(--g);color:#fff;height:26px;margin:0 0 8px;display:flex;align-items:center}'
-+'#tk .r{display:flex;white-space:nowrap;will-change:transform}'
++'#tk .r{display:flex;white-space:nowrap;will-change:transform;flex:0 0 auto}'
 +'#tk b{padding:0 10px;font-size:12px;font-weight:800;opacity:.72}'
 +'#tk span{padding:0 10px;font-size:12.5px;font-weight:700}'
 +'#tk i{font-style:normal;opacity:.45;font-size:9px}'
 ;
 document.head.appendChild(css);
 var box=document.createElement('div');box.id='tk';box.innerHTML='<div class="r"></div>';
-host.insertBefore(box,host.firstChild);
-var rail=box.firstChild,last='',X=0,W=0;
+var rail=box.firstChild,last='',X=0,W=0,SPEED=1.6;
+function place(){if(!document.body.contains(box)){var h=document.getElementById('v-matches');if(h){h.insertBefore(box,h.firstChild);W=0}}}
+place();
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 function hm(t){try{return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t))}catch(e){return ''}}
 function items(){
@@ -32,11 +33,19 @@ function render(){
  var it=items();if(!it)return;
  var sig=it.join('|');if(sig===last)return;last=sig;
  var html=it.map(function(x){var p=x.indexOf('|'),t=x.slice(0,p),v=x.slice(p+1);return t==='h'?'<b>'+esc(v)+'</b>':'<span>'+esc(v)+'</span><i>•</i>'}).join('');
- rail.innerHTML=html+html;W=rail.scrollWidth/2;X=0;
+ rail.innerHTML=html+html;W=0;X=0;
 }
-function keep(){if(!document.body.contains(box)){var h=document.getElementById('v-matches');if(h)h.insertBefore(box,h.firstChild)}}
 function vis(){box.style.display=(typeof lg!=='undefined'&&lg==='home')?'flex':'none'}
-var n=0,iv=setInterval(function(){keep();render();vis();if(++n>240)clearInterval(iv)},500);
+function measure(){var w=rail.scrollWidth/2;if(w>0)W=w}
+function loop(){
+ place();
+ if(W<=0){measure()}
+ if(W>0){X-=SPEED;if(X<=-W)X+=W;rail.style.transform='translateX('+X+'px)'}
+ requestAnimationFrame(loop);
+}
 render();vis();
-(function tick(){if(W>0){X-=1.6;if(X<=-W)X+=W;rail.style.transform='translateX('+X+'px)'}requestAnimationFrame(tick)})();
+try{new MutationObserver(function(){place()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+window.addEventListener('resize',function(){W=0});
+setInterval(function(){place();render();vis();if(W<=0)measure()},1000);
+requestAnimationFrame(loop);
 })();
