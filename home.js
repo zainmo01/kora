@@ -97,10 +97,15 @@ var nav=document.getElementById('nav');
 if(nav)nav.addEventListener('click',function(e){if(rd)return;var b=e.target.closest('button');if(b&&b.dataset.s){st.s=b.dataset.s;st.scr=null;save()}},true);
 var pl=document.getElementById('pills');
 if(pl)pl.addEventListener('click',function(e){if(rd)return;var p=e.target.closest('.pill');if(p&&p.dataset.l){st.lg=p.dataset.l;save()}},true);
-var oM=window.openMatch,oT=window.openTeam,cS=window.closeScreens;
+var oM=window.openMatch,oT=window.openTeam,cS=window.closeScreens,oG=window.goBack;
 if(oM)window.openMatch=function(m){if(!rd){st.scr=['m',m];save()}return oM.apply(this,arguments)};
 if(oT)window.openTeam=function(n){if(!rd){st.scr=['t',n];save()}return oT.apply(this,arguments)};
 if(cS)window.closeScreens=function(){if(!rd&&!(arguments[0]==='keep')){st.scr=null;save()}return cS.apply(this,arguments)};
+if(oG)window.goBack=function(){var r=oG.apply(this,arguments);if(!rd&&!SCSTACK.length){st.scr=null;save()}return r};
+/* the back-button paths call the pre-wrap goBack/closeScreens, so also forget the saved screen whenever a back leaves no screen open */
+function chkGone(){if(!rd&&!document.querySelector('.screen.on')&&st.scr){st.scr=null;save()}}
+window.addEventListener('popstate',function(){setTimeout(chkGone,60)});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-back]'))setTimeout(chkGone,60)},true);
 var n=0,iv=setInterval(function(){n++;
  if(typeof D==='undefined'||!D||!D.leagues){if(n>80)clearInterval(iv);return}
  clearInterval(iv);rd=1;
@@ -112,3 +117,4 @@ var n=0,iv=setInterval(function(){n++;
  }catch(e){console.error('restore',e)}
  rd=0},150);
 })();
+
