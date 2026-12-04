@@ -204,7 +204,7 @@ function apkBlock(x){var mid=x.mid,L=apk.data[mid],res=apkRes(mid,x);
  if(!L)return '';
  if(!L.length){var started=Date.now()>=x.t,c=apk.cnt[mid];
   return '<div class="ct"><span>'+(started?'مفيش حد توقع الماتش ده':'توقعات اللاعبين بتظهر بعد بداية الماتش')+'</span></div>'
-   +(started?'':'<div class="ct" style="margin-top:4px"><span>عدد اللي توقعوا: <b class="n">'+(c&&c.n!=null?c.n:'-')+'</b></span></div>')}
+   +(started?'':'<div class="ct" style="margin-top:4px"><span>عدد اللي توقعوا: <b class="n">'+(c&&c.n>0?c.n:'—')+'</b></span></div>')}
  var ex=0,ok=0,ze=0,rows=L.map(function(p){var v=res?((p.h===res.hs&&p.a===res.as)?3:(Math.sign(p.h-p.a)===Math.sign(res.hs-res.as)?1:0)):null;
   if(v===3)ex++;else if(v===1)ok++;else if(v===0)ze++;
   return{p:p,v:v}});
