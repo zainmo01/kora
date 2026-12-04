@@ -71,7 +71,7 @@ function ms(d){var out=[];var DD=(typeof D!=='undefined')?D:null;if(!DD)return o
   if(m.status==='pre'||m.status==='post'||m.status==='in'){if(t>now-864e5/2&&t<now+864e5*(d||4))out.push({mid:k+'_'+m.date+'_'+m.home,lg:k,m:m,t:t})}})});
  out.sort(function(a,b){return a.t-b.t});return out}
 function pts(p,m){if(m.status!=='post')return null;var ph=p.h,pa=p.a,h=m.home_score,a=m.away_score;if(ph===h&&pa===a)return 3;return Math.sign(ph-pa)===Math.sign(h-a)?1:0}
-function dtxt(t){return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'short',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(t))}
+function dtxt(t){var o={};new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'short',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}).formatToParts(new Date(t)).forEach(function(p){o[p.type]=p.value});return o.weekday+'\u060c '+o.day+'/'+o.month+'\u060c '+o.hour+':'+o.minute+' '+o.dayPeriod}
 function loadPreds(){if(DEMO){try{preds=JSON.parse(localStorage.getItem('kora_pred')||'{}')}catch(e){preds={}}return Promise.resolve()}
  if(!tok){preds={};return Promise.resolve()}
  return api('/rest/v1/predictions?select=mid,h,a').then(function(r){preds={};r.forEach(function(x){preds[x.mid]={h:x.h,a:x.a}})}).catch(function(){})}
@@ -174,7 +174,7 @@ function togDef(mid,lg){var f=fxn(),hi=f.hide.indexOf(mid),pi=f.pin.indexOf(mid)
  if(isDef({mid:mid,lg:lg})){if(pi>=0)f.pin.splice(pi,1);else f.hide.push(mid)}
  else{if(hi>=0)f.hide.splice(hi,1);if(f.l.indexOf(lg)<0&&f.pin.indexOf(mid)<0)f.pin.push(mid)}
  FX=f;saveFx()}
-function dfBtn(x){return '<button class="bt o" style="width:100%;margin-top:8px" data-df="'+x.mid+'" data-lg="'+x.lg+'">'+(isDef(x)?'شيل من الأساسي':'ضيف للأساسي')+'</button>'}
+function dfBtn(x){return '<button class="bt o" style="margin-top:8px;font-size:11px;padding:4px 10px" data-df="'+x.mid+'" data-lg="'+x.lg+'">'+(isDef(x)?'شيل من الأساسي':'ضيف للأساسي')+'</button>'}
 function nrm(t){return String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
 function listHtml(){var q=nrm(sq),h='';
  if(q){var R=ms(30).filter(function(x){return x.m.status!=='post'&&nrm(x.m.home_ar+' '+x.m.away_ar).indexOf(q)>=0}).slice(0,40);
@@ -240,3 +240,4 @@ setInterval(function(){try{var a=document.activeElement;if(a&&a.tagName==='INPUT
 
 /* شاشات واسعة: الفريقين والنتيجة مجموعة واحدة متراصة في نص الكارت بدل ما يتشدوا على الأطراف */
 (function(){var s=document.createElement('style');s.textContent='@media (min-width:700px){.pd .row{max-width:560px;margin:0 auto}}';document.head.appendChild(s)})();
+
