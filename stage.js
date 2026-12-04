@@ -37,4 +37,8 @@ window.KO=function(k){
     win=win?'<div class="rowst"><b>تأهل</b><span>'+esc(win)+'</span></div>':'<div class="rowst"><b>تعادل في المجموع</b><span>ركلات ترجيح</span></div>'}
    return rows+tot+win}).join('<div style="height:8px"></div>')+'</div>'});
  return h}catch(e){return ''}};
+
+/* venue country -> short Arabic. Feed gives English country names; unknown ones pass through as-is. */
+window.VCAR=function(c){var M={'Albania':'ألبانيا','Algeria':'الجزائر','Armenia':'أرمينيا','Austria':'النمسا','Belgium':'بلجيكا','Bulgaria':'بلغاريا','Croatia':'كرواتيا','Cyprus':'قبرص','Denmark':'الدنمارك','England':'إنجلترا','Finland':'فنلندا','France':'فرنسا','Georgia':'جورجيا','Germany':'ألمانيا','Gibraltar':'جبل طارق','Greece':'اليونان','Italy':'إيطاليا','Kazakhstan':'كازاخستان','Latvia':'لاتفيا','Netherlands':'هولندا','Norway':'النرويج','Poland':'بولندا','Portugal':'البرتغال','Romania':'رومانيا','Saudi Arabia':'السعودية','Scotland':'اسكتلندا','Slovenia':'سلوفينيا','South Africa':'جنوب أفريقيا','Spain':'إسبانيا','Sweden':'السويد','Switzerland':'سويسرا','Türkiye':'تركيا','Egypt':'مصر','Morocco':'المغرب','Tunisia':'تونس','Wales':'ويلز','Ukraine':'أوكرانيا','Czechia':'التشيك','Serbia':'صربيا','Hungary':'المجر','Slovakia':'سلوفاكيا','Ireland':'أيرلندا','Azerbaijan':'أذربيجان','Belarus':'بيلاروسيا','Iceland':'أيسلندا','Luxembourg':'لوكسمبورغ','Malta':'مالطا','Montenegro':'الجبل الأسود','Kosovo':'كوسوفو','Bosnia and Herzegovina':'البوسنة','North Macedonia':'مقدونيا الشمالية','Moldova':'مولدوفا','Lithuania':'ليتوانيا','Estonia':'إستونيا','Qatar':'قطر','United Arab Emirates':'الإمارات','USA':'أمريكا','Japan':'اليابان','Brazil':'البرازيل','Argentina':'الأرجنتين'};return M[c]||c||''};
 })();
+

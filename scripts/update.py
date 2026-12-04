@@ -321,6 +321,7 @@ def espn_matches(code, days_past=None, days_future=None):
             e["side"] = "home" if e.pop("team") == home_id else "away"
         venue = ((comp.get("venue") or {}).get("fullName")) or ""
         vowner = venue_owner(venue, tkey(hn), tkey(an))
+        vaddr = (comp.get("venue") or {}).get("address") or {}
         out.append({
             "date": ev.get("date"),
             "eid": ev.get("id"),
@@ -334,6 +335,8 @@ def espn_matches(code, days_past=None, days_future=None):
             "stage": (ev.get("season") or {}).get("slug") if isinstance(ev.get("season"), dict) else None,
             "venue": venue,
             "venue_owner": vowner,
+            "vcity": vaddr.get("city") or "",
+            "vcountry": vaddr.get("country") or "",
             "events": evs,
         })
     return out, teams

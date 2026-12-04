@@ -1757,11 +1757,12 @@ function drawMatch(){
   let c;
   if(done||live)c='<div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st'+(live?' live':'')+'">'+(live?(clock||'جاري الآن'):'انتهت')+'</div>';
   else c='<div class="t n">'+hm(m.date)+'</div><div class="st">'+full(m.date)+'</div>';
-  let h='<div class="scorebox"><div class="side">'+crest(m.home)+esc(m.home_ar)+'</div><div class="c">'+c+'</div><div class="side">'+crest(m.away)+esc(m.away_ar)+'</div></div>';
+  let tvln='';if(!done){const tvs=(m.tv||[]).filter(Boolean);tvln='<div style="margin:0 0 8px;padding:9px 12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700">'+(tvs.length?'القناة: '+esc(tvs.join(' · ')):'القناة الناقلة: لسه مش معلنة')+'</div>'}
+  let h=tvln+'<div class="scorebox"><div class="side">'+crest(m.home)+esc(m.home_ar)+'</div><div class="c">'+c+'</div><div class="side">'+crest(m.away)+esc(m.away_ar)+'</div></div>';
   let chips='<span class="chip">'+(m.lg==='egy'&&!m.week?'كأس عاصمة مصر':LN[m.lg])+'</span>';
   if(m.week)chips+='<span class="chip">الجولة <b class="n">'+m.week+'</b></span>';
   {const st=window.KSTAGE&&KSTAGE(m);if(st)chips+='<span class="chip">'+st+'</span>'}
-  if(m.venue)chips+='<span class="chip">'+esc(m.venue)+'</span>';
+  if(m.venue)chips+='<span class="chip">'+esc(m.venue)+(m.vcountry?' · '+esc(window.VCAR?VCAR(m.vcountry):m.vcountry):'')+'</span>';
   const att=s&&s.gameInfo&&s.gameInfo.attendance;
   if(att)chips+='<span class="chip">حضور <b class="n">'+Number(att).toLocaleString('en-US')+'</b></span>';
   const off=((comp.officials||[])[0]||{}).displayName;
@@ -2471,5 +2472,5 @@ matches();
 .nw .tn2{font-size:12.5px;margin-bottom:2px}
 </style>
 <script src="push.js"></script>
-<script src="pred-config.js"></script><script src="predictions.js?v=8"></script><script src="motion.js"></script><script src="home.js?v=2"></script><script src="fast.js"></script><script src="mx.js"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=3"></script><script src="profiles.js"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=1"></script><script src="hero2.js?v=2"></script></body>
+<script src="pred-config.js"></script><script src="predictions.js?v=8"></script><script src="motion.js"></script><script src="home.js?v=2"></script><script src="fast.js"></script><script src="mx.js"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=3"></script><script src="profiles.js"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=2"></script><script src="hero2.js?v=2"></script></body>
 </html>
