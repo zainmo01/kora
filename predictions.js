@@ -47,6 +47,7 @@ var $=function(s){return document.getElementById(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var tab='m',user=null,preds={},board=[],busy=false,CLOSED={},REOP={};
 var STATS=null,ALLB=null,RM={},CROWD={},PICKS={},LBC={},per='all',lgf='',prof=null,ADM=undefined,openPk={},FX=null,FXERR=false,sq='';
+var apk={q:'',open:'',data:{},busy:{},cnt:{}};
 var tok=null;
 function sess(){try{return JSON.parse(localStorage.getItem('kora_sb')||'null')}catch(e){return null}}
 function setsess(t,r,ex){try{localStorage.setItem('kora_sb',JSON.stringify({t:t,r:r||'',e:Date.now()+(+ex||3600)*1000}))}catch(e){}}
@@ -181,10 +182,48 @@ function extra(mid,m,t){if(DEMO)return '';var now=Date.now();
  return h}
 function pickToggle(mid){openPk[mid]=!openPk[mid];if(openPk[mid]&&PICKS[mid]===undefined)rpc('match_picks',{p_mid:mid}).then(function(r){PICKS[mid]=r;draw()}).catch(function(){PICKS[mid]=null;draw()});draw()}
 function loadAdmin(){return rpc('admin_stats').then(function(r){ADM=r}).catch(function(){ADM=null})}
+/* الأدمن: توقعات كل اللاعبين في ماتش واحد */
+function apkList(){var q=nrm(apk.q),arr=[],now=Date.now();
+ if(typeof D!=='undefined'&&D)Object.keys(D.leagues).forEach(function(k){(D.leagues[k].matches||[]).forEach(function(m){
+  var t=new Date(m.date).getTime();if(Math.abs(now-t)>7*864e5)return;
+  if(q&&nrm(m.home_ar+' '+m.away_ar+' '+(LF[k]||'')).indexOf(q)<0)return;
+  arr.push({mid:k+'_'+m.date+'_'+m.home,lg:k,m:m,t:t})})});
+ arr.sort(function(a,b){return Math.abs(now-a.t)-Math.abs(now-b.t)});
+ return arr.slice(0,25)}
+function apkRes(mid,x){var r=RM[mid];if(r&&r.status==='post'&&r.hs!=null&&r.as_!=null)return{hs:r.hs,as:r.as_};
+ var e=espnRes(mid);if(e)return{hs:e.hs,as:e.as};
+ var m=x&&x.m;if(m&&m.status==='post'&&m.home_score!=null&&m.away_score!=null)return{hs:m.home_score,as:m.away_score};
+ return null}
+function apkLoad(mid){apk.open=mid;if(apk.data[mid]!==undefined){draw();return}
+ apk.busy[mid]=1;draw();
+ rpc('match_picks',{p_mid:mid}).then(function(r){apk.data[mid]=r||[];delete apk.busy[mid];draw()}).catch(function(){apk.data[mid]=null;delete apk.busy[mid];draw()});
+ rpc('crowd',{p_mid:mid}).then(function(r){apk.cnt[mid]=r||null;draw()}).catch(function(){apk.cnt[mid]=null})}
+function apkBlock(x){var mid=x.mid,L=apk.data[mid],res=apkRes(mid,x);
+ if(apk.busy[mid])return '<div class="ct"><span>...</span></div>';
+ if(L===null)return '<div class="ct"><span>محتاج تحديث القاعدة</span></div>';
+ if(!L)return '';
+ if(!L.length){var started=Date.now()>=x.t,c=apk.cnt[mid];
+  return '<div class="ct"><span>'+(started?'مفيش حد توقع الماتش ده':'توقعات اللاعبين بتظهر بعد بداية الماتش')+'</span></div>'
+   +(started?'':'<div class="ct" style="margin-top:4px"><span>عدد اللي توقعوا: <b class="n">'+(c&&c.n!=null?c.n:'-')+'</b></span></div>')}
+ var ex=0,ok=0,ze=0,rows=L.map(function(p){var v=res?((p.h===res.hs&&p.a===res.as)?3:(Math.sign(p.h-p.a)===Math.sign(res.hs-res.as)?1:0)):null;
+  if(v===3)ex++;else if(v===1)ok++;else if(v===0)ze++;
+  return{p:p,v:v}});
+ rows.sort(function(a,b){if(a.v!=null&&b.v!=null&&a.v!==b.v)return b.v-a.v;return String(a.p.name).localeCompare(String(b.p.name),'ar')});
+ var h='<div class="ct" style="margin-top:6px"><span><b class="n">'+L.length+'</b> توقعوا'
+  +(res?' · <b class="n" style="color:var(--g)">'+ex+'</b> نتيجة دقيقة · <b class="n">'+ok+'</b> فايز صح · <b class="n">'+ze+'</b> غلط':'')+'</span></div>';
+ h+=rows.map(function(o){var p=o.p;
+  return '<div class="pk"><span>'+esc(p.name)+'</span><span><span class="sc n">'+p.h+' - '+p.a+'</span>'+(o.v==null?'':o.v>0?' <b class="ok n">+'+o.v+'</b>':' <span class="n" style="color:var(--mut)">0</span>')+'</span></div>'}).join('');
+ return h}
+function apkListHtml(){var A=apkList();
+ if(!A.length)return '<p style="color:var(--mut)">مفيش ماتش بالاسم ده</p>';
+ return A.map(function(x){var m=x.m,st=m.status==='post'?'انتهت':m.status==='in'?'شغال':'';
+  return '<div class="bx" style="padding:6px 10px;margin-bottom:6px"><div class="ad2" data-apk="'+x.mid+'" style="cursor:pointer"><span>'+esc(m.home_ar)+' × '+esc(m.away_ar)+'</span><span class="n" style="color:var(--mut)">'+(st?st+' · ':'')+hm(x.t)+'</span></div>'
+   +(apk.open===x.mid?apkBlock(x):'')+'</div>'}).join('')}
 function admView(){var a=ADM,fv=fxView();if(a===undefined)return fv+'<p style="color:var(--mut)">...</p>';if(!a)return fv+'<p style="color:var(--mut)">محتاج تحديث القاعدة</p>';
  var h=fv+'<div class="bx"><div class="dg">'+cell(a.users,'مستخدمين')+cell(a.pred_today,'توقعات النهارده')+cell(a.pred_week,'توقعات 7 أيام')+cell(a.open_matches,'ماتشات مفتوحة')+cell(a.closed_matches,'ماتشات مقفولة')+'</div></div>';
  h+='<h3>أكتر 10 متوقعين</h3>'+((a.top||[]).length?a.top.map(function(x,i){return '<div class="lb"><b class="n">'+(i+1)+'</b><span>'+esc(x.name)+'</span><span class="pts n">'+x.points+' · '+x.n+' توقع</span></div>'}).join(''):'<p style="color:var(--mut)">مفيش</p>');
  h+='<h3>أكتر ماتشات اتوقع فيها</h3>'+((a.top_matches||[]).length?a.top_matches.map(function(x){return '<div class="ad2"><span>'+esc(x.home)+' × '+esc(x.away)+'</span><b class="n">'+x.n+'</b></div>'}).join(''):'<p style="color:var(--mut)">مفيش</p>');
+ h+='<h3>توقعات اللاعبين في ماتش</h3><input class="pin" id="apq" placeholder="دوّر على ماتش أو فريق" value="'+esc(apk.q)+'"><div id="apm">'+apkListHtml()+'</div>';
  h+='<h3>سجلوا ومتوقعوش (<span class="n">'+(a.no_pred||[]).length+'</span>)</h3>'+((a.no_pred||[]).length?a.no_pred.map(function(x){return '<div class="ad2"><span>'+esc(x.name)+'</span><span class="n" style="color:var(--mut)">'+esc(String(x.since||'').slice(0,10))+'</span></div>'}).join(''):'<p style="color:var(--mut)">مفيش</p>');
  return h}
 function profView(){var u=me(),r=null,i;if(ALLB)for(i=0;i<ALLB.length;i++)if(ALLB[i].uid===prof.uid){r=ALLB[i];r.pos=i+1;break}
@@ -244,6 +283,7 @@ function wc(root){
  root.querySelectorAll('[data-ro]').forEach(function(x){x.onclick=function(){ro(x.dataset.ro,+x.dataset.t,x)}});
  root.querySelectorAll('[data-df]').forEach(function(x){x.onclick=function(){togDef(x.dataset.df,x.dataset.lg)}});
  root.querySelectorAll('[data-pk]').forEach(function(x){x.onclick=function(){pickToggle(x.dataset.pk)}});
+ root.querySelectorAll('[data-apk]').forEach(function(x){x.onclick=function(){apkLoad(x.dataset.apk)}});
  root.querySelectorAll('[data-sv]').forEach(function(x){x.onclick=function(){var mid=x.dataset.sv,ins=root.querySelectorAll('input[data-m="'+mid+'"]'),A=ins[0].value,H=ins[1].value;
   if(A===''||H===''||isNaN(A)||isNaN(H))return;var it=ms(30).filter(function(z){return z.mid===mid})[0];if(!it)return;x.textContent='...';
   save(mid,it.m,+H,+A).then(function(ok){x.textContent=ok?'تم ✓':'حاول تاني';if(!ok)x.disabled=false})}})}
@@ -274,7 +314,7 @@ function draw(){if(window.PRED_Q){sq=window.PRED_Q;window.PRED_Q='';tab='m'}
    h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc n" style="font-weight:800">'+m.home_score+' - '+m.away_score+'</span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>توقعك: <b class="n">'+x.p.h+' - '+x.p.a+'</b></span><span>'+(x.r===3?'<b class="ok n">+3 دقيق</b>':x.r===1?'<b class="ok n">+1 فايز</b>':'<span class="n" style="color:var(--mut)">0</span>')+'</span></div>'+extra(x.mid,m,x.t)+'</div>'})}
   else{h+=dash()+'<input class="pin" id="pq" placeholder="دوّر على ماتش أو فريق" value="'+esc(sq)+'"><div id="pdl">'+listHtml()+'</div>'}
- var foc=document.activeElement&&document.activeElement.id==='pq';
+ var foc=document.activeElement&&document.activeElement.id==='pq',focA=document.activeElement&&document.activeElement.id==='apq';
  el.innerHTML=h;var po=$('po');if(po)po.onclick=signOut;
  el.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;if(tab==='ad')ADM=undefined;draw();(tab==='l'?loadBoard():tab==='ad'?loadAdmin():Promise.resolve()).then(draw)}});
  el.querySelectorAll('[data-per]').forEach(function(x){x.onclick=function(){per=x.dataset.per;draw();loadBoard().then(draw)}});
@@ -284,7 +324,9 @@ function draw(){if(window.PRED_Q){sq=window.PRED_Q;window.PRED_Q='';tab='m'}
  wc(el);
  el.querySelectorAll('[data-fl]').forEach(function(x){x.onclick=function(){togL(x.dataset.fl)}});
  var pq=$('pq');if(pq)pq.oninput=function(){sq=pq.value;var l=$('pdl');l.innerHTML=listHtml();wc(l)};
- if(foc&&pq){pq.focus();try{pq.setSelectionRange(pq.value.length,pq.value.length)}catch(e){}}}
+ var apq=$('apq');if(apq)apq.oninput=function(){apk.q=apq.value;var l=$('apm');if(l){l.innerHTML=apkListHtml();wc(l)}};
+ if(foc&&pq){pq.focus();try{pq.setSelectionRange(pq.value.length,pq.value.length)}catch(e){}}
+ if(focA&&apq){apq.focus();try{apq.setSelectionRange(apq.value.length,apq.value.length)}catch(e){}}}
 function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadFx).then(function(){draw();return loadStats()}).then(draw)})}
 /* زرار «توقع وخد رتبة» في صفحة الماتش، بنفس شكل زرار «أين أشاهد» */
 var ctaSt=document.createElement('style');
