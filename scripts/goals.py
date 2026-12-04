@@ -15,6 +15,7 @@ NTFY = "https://ntfy.sh"
 POLL = 30                      # seconds between checks
 RUN_SECONDS = int(os.environ.get("RUN_SECONDS", str(340 * 60)))
 MAX_AGE_MIN = 8                # only goals scored in the last 8 match minutes
+MAX_VAR_AGE_MIN = 20           # VAR cancellations stay newsworthy longer
 COMPS = {7, 11, 17, 25, 35, 649, 572, 573, 7685, 624, 627, 552, 7808}
 
 
@@ -105,13 +106,16 @@ def check_game(gid, names):
             kind = "red"
         if not kind or ev.get("notInPlay"):
             continue
-        if now_min - (ev.get("gameTime") or 0) > MAX_AGE_MIN:
+        max_age = MAX_VAR_AGE_MIN if kind == "var" else MAX_AGE_MIN
+        if now_min - (ev.get("gameTime") or 0) > max_age:
             continue
         # competitorId is the team the event is credited to (own goals too)
         home = ev.get("competitorId") == h.get("id")
         me_key, me_ar = (hk, har) if home else (ak, aar)
         op_key, op_ar = (ak, aar) if home else (hk, har)
-        key = "g%s_%s" % (gid, ev.get("order"))
+        # A VAR cancellation reuses the original goal's order, so it needs its
+        # own key: with the shared key the dedup would swallow the cancellation.
+        key = "g%s_%s%s" % (gid, ev.get("order"), "_var" if kind == "var" else "")
         who = members.get(ev.get("playerId"), "")
         minute = (ev.get("gameTimeDisplay") or "").strip()
         score = "%s %d - %d %s" % (har, hs, as_, aar)
@@ -172,3 +176,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
