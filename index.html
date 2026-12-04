@@ -1816,9 +1816,9 @@ function sumPanel(m,s){
       return '<div class="ev'+(side==='away'?' away':'')+'"><div class="mn n">'+esc((g.clock&&g.clock.displayValue)||'')+'</div><div class="ic">'+(red?'🟥':'🟨')+'</div><div class="who"><b>'+bdi(pn(who))+'</b><small>'+esc(arTeam(g.team&&g.team.displayName))+'</small></div></div>';
     }).join('')+'</div>';
   }
-  const hst=teamStanding(m.home),ast=teamStanding(m.away);
+  const mst=(n)=>(m.lg==='egy'&&!m.week)?null:((D.leagues[m.lg]?.standings||[]).find(r=>r.team===n)||null),hst=mst(m.home),ast=mst(m.away);
   if(hst||ast){
-    h+='<div class="sect">الترتيب</div><div class="card">'+[['home',m.home,hst],['away',m.away,ast]].map(x=>{
+    h+='<div class="sect">الترتيب'+(((hst||ast||{}).group)?' · مجموعة '+(hst||ast).group:'')+'</div><div class="card">'+[['home',m.home,hst],['away',m.away,ast]].map(x=>{
       const st=x[2];
       return '<div class="rowst"><b>'+esc(x[1]===m.home?m.home_ar:m.away_ar)+'</b><span>'+(st?('المركز <span class="n">'+st.rank+'</span> · <span class="n">'+st.pts+'</span> نقطة · '):'')+(st?fm(st.form):'—')+'</span></div>';
     }).join('')+'</div>';
