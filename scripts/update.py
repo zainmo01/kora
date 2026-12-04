@@ -331,6 +331,7 @@ def espn_matches(code, days_past=None, days_future=None):
             "away_score": num(away.get("score"), None) if ev.get("status", {}).get("type", {}).get("state") != "pre" else None,
             "detail": ev.get("status", {}).get("type", {}).get("shortDetail", ""),
             "week": ev.get("week", {}).get("number") if isinstance(ev.get("week"), dict) else None,
+            "stage": (ev.get("season") or {}).get("slug") if isinstance(ev.get("season"), dict) else None,
             "venue": venue,
             "venue_owner": vowner,
             "events": evs,
