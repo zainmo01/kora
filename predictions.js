@@ -45,7 +45,7 @@ var sec=document.createElement('section');sec.className='view';sec.id='v-pred';s
 main.insertBefore(sec,document.getElementById('upd'));
 var $=function(s){return document.getElementById(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var tab='m',user=null,preds={},board=[],busy=false,CLOSED={};
+var tab='m',user=null,preds={},board=[],busy=false,CLOSED={},REOP={};
 var STATS=null,ALLB=null,RM={},CROWD={},PICKS={},LBC={},per='all',lgf='',prof=null,ADM=undefined,openPk={},FX=null,FXERR=false,sq='';
 var tok=null;
 function sess(){try{return JSON.parse(localStorage.getItem('kora_sb')||'null')}catch(e){return null}}
@@ -76,7 +76,11 @@ function loadPreds(){if(DEMO){try{preds=JSON.parse(localStorage.getItem('kora_pr
  if(!tok){preds={};return Promise.resolve()}
  return api('/rest/v1/predictions?select=mid,h,a').then(function(r){preds={};r.forEach(function(x){preds[x.mid]={h:x.h,a:x.a}})}).catch(function(){})}
 function loadClosed(){if(DEMO)return Promise.resolve();
- return api('/rest/v1/matches?select=mid&pred_open=eq.false').then(function(r){CLOSED={};r.forEach(function(x){CLOSED[x.mid]=1})}).catch(function(){CLOSED={}})}
+ function ok(r,rp){CLOSED={};REOP={};r.forEach(function(x){if(x.pred_open===false)CLOSED[x.mid]=1;if(rp&&x.reopen_until)REOP[x.mid]=new Date(x.reopen_until).getTime()})}
+ return api('/rest/v1/matches?select=mid,pred_open,reopen_until&or=(pred_open.eq.false,reopen_until.not.is.null)').then(function(r){ok(r,1)}).catch(function(){return api('/rest/v1/matches?select=mid,pred_open&pred_open=eq.false').then(function(r){ok(r,0)}).catch(function(){CLOSED={};REOP={}})})}
+function reop(mid,t){return !!REOP[mid]&&REOP[mid]>Date.now()&&Date.now()<t}
+function locked(mid,t){if(reop(mid,t))return false;return Date.now()>=t-900e3||!!CLOSED[mid]}
+function hm(ms){return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'}).format(new Date(ms))}
 function rpc(fn,body){return api('/rest/v1/rpc/'+fn,{m:'POST',body:body||{}})}
 function ck(t){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date(t))}
 function cmid(key){var p=new Date(key+'T00:00:00Z').getTime(),o=[3,2],i;for(i=0;i<2;i++){var t=p-o[i]*3600000;if(ck(t)===key&&ck(t-1)!==key)return new Date(t).toISOString()}return new Date(p-2*3600000).toISOString()}
@@ -112,6 +116,7 @@ function dash(){if(DEMO)return '';var s=STATS;if(!s)return '<div class="bx db" s
  +'<div class="mt"><span>'+(nx?'باقي <b class="n">'+(nx[0]-s.pts)+'</b> نقطة على '+nx[1]:'وصلت لأعلى رتبة')+'</span></div></div>'}
 function crowd(mid){if(DEMO||CROWD[mid]!==undefined)return;CROWD[mid]=0;rpc('crowd',{p_mid:mid}).then(function(r){CROWD[mid]=(r&&r.n>0)?r:null;draw()}).catch(function(){CROWD[mid]=null})}
 function extra(mid,m,t){if(DEMO)return '';var now=Date.now();
+ if(reop(mid,t))return '<div class="ct"><span>توقعات الناس مخفية لحد ما يقفل</span></div>';
  if(now<t-900e3)return '<div class="ct"><span>توقعات الناس بتظهر بعد القفل</span></div>';
  crowd(mid);var c=CROWD[mid],h='';
  if(c&&c.n>0){var P=function(v){return '<bdi dir="ltr">'+Math.round(v*100/c.n)+'%</bdi>'};
@@ -136,23 +141,24 @@ function profView(){var u=me(),r=null,i;if(ALLB)for(i=0;i<ALLB.length;i++)if(ALL
  if(prof.form&&prof.form.length)h+='<div class="mt" style="margin-top:10px"><span>آخر '+prof.form.length+' نتائج</span></div>'+chips(prof.form.map(function(x){return x.pts}));
  return h+'</div>'}
 function openProf(uid){prof={uid:uid,form:undefined};tab='p';draw();(ALLB?Promise.resolve():loadAllB()).then(draw);rpc('user_form',{p_uid:uid}).then(function(r){prof.form=r;draw()}).catch(function(){prof.form=null;draw()})}
-function save(mid,m,h,a){var t=new Date(m.date).getTime();if(Date.now()>=t-900e3)return Promise.resolve(false);
+function save(mid,m,h,a){var t=new Date(m.date).getTime();if(locked(mid,t))return Promise.resolve(false);
  if(DEMO){preds[mid]={h:h,a:a};localStorage.setItem('kora_pred',JSON.stringify(preds));return Promise.resolve(true)}
  var u=me();return api('/rest/v1/predictions?on_conflict=uid,mid',{m:'POST',prefer:'resolution=merge-duplicates',body:{uid:u.id,mid:mid,h:h,a:a,kickoff:m.date,home:m.home_ar,away:m.away_ar}}).then(function(){preds[mid]={h:h,a:a};return true}).catch(function(e){try{console.error('save',e)}catch(_){}return false})}
-function tg(mid,btn){var open=!!CLOSED[mid];btn.textContent='...';btn.disabled=true;
- api('/rest/v1/matches?mid=eq.'+encodeURIComponent(mid),{m:'PATCH',prefer:'return=minimal',body:{pred_open:open}}).then(function(){if(open)delete CLOSED[mid];else CLOSED[mid]=1;draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
+function ro(mid,t,btn){if(!(Date.now()>=t-600e3&&Date.now()<t))return;btn.textContent='...';btn.disabled=true;
+ rpc('admin_reopen',{p_mid:mid}).then(function(){REOP[mid]=t;delete CLOSED[mid];delete CROWD[mid];draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
 function cr(n){try{return (typeof crest==='function')?crest(n):''}catch(e){return ''}}
 var RANKS=[[100,'حكيم الكورة'],[50,'خبير'],[30,'محلل'],[15,'ألتراس'],[5,'مشجع متحمس'],[0,'مشجع جديد']];
 function rankOf(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS[i][1]}return 'مشجع جديد'}
 function myPts(){if(STATS)return STATS.pts;var DD=(typeof D!=='undefined')?D:null;if(!DD)return 0;var s=0;Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){if(m.status!=='post')return;var p=preds[k+'_'+m.date+'_'+m.home];if(!p)return;var v=pts(p,m);if(v)s+=v})});return s}
-function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=Date.now()>=x.t-900e3,done=m.status==='post',closed=!!CLOSED[x.mid],r=p?pts(p,m):null;if(done)return '';
-   h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+((lock||closed)?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+((lock||closed)?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
+function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=locked(x.mid,x.t),done=m.status==='post',r=p?pts(p,m):null;if(done)return '';
+   h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span></span><span>'
    +(done?'<span class="n">'+m.away_score+' - '+m.home_score+(r!=null?' · <b class="ok">+'+r+'</b>':'')+'</span>'
-     :closed?(adm?'<button class="bt o" data-tg="'+x.mid+'">افتح</button>':'مقفول')
-     :lock?'<span>اتقفل</span>'
-     :'<button class="bt" data-sv="'+x.mid+'">حفظ</button>'+(adm?' <button class="bt o" data-tg="'+x.mid+'">اقفل</button>':''))
-   +'</span></div>'+extra(x.mid,m,x.t)+(isAdmin()?dfBtn(x):'')+'</div>';return h}
+     :lock?(adm&&Date.now()>=x.t-600e3&&Date.now()<x.t?'<button class="bt o" data-ro="'+x.mid+'" data-t="'+x.t+'">افتح</button>':'')
+     :'<button class="bt" data-sv="'+x.mid+'">حفظ</button>')
+   +'</span></div>'
+   +(done?'':'<div class="ct" style="margin-top:6px"><span><b>'+(reop(x.mid,x.t)?'اتفتح للتعديل لحد <bdi dir="ltr">'+hm(x.t)+'</bdi>':lock?(CLOSED[x.mid]?'مقفول':'مقفول من <bdi dir="ltr">'+hm(x.t-900e3)+'</bdi>'):'مفتوح · يقفل <bdi dir="ltr">'+hm(x.t-900e3)+'</bdi>')+'</b></span></div>')
+   +extra(x.mid,m,x.t)+(isAdmin()?dfBtn(x):'')+'</div>';return h}
 var ORDER=['eng','egy','esp','ucl','uel','uecl','caf','ccaf','ita','ger','fra','ksa'],DEFL=['eng','egy','esp','ucl','uel','uecl','caf','ccaf'];
 var LF={eng:'الدوري الإنجليزي',egy:'الدوري المصري',esp:'الدوري الإسباني',ita:'الدوري الإيطالي',ger:'الدوري الألماني',fra:'الدوري الفرنسي',ksa:'الدوري السعودي',ucl:'دوري أبطال أوروبا',uel:'الدوري الأوروبي',uecl:'دوري المؤتمر',caf:'أبطال أفريقيا',ccaf:'الكونفدرالية'};
 function fxn(){var f=FX||{},l=(f.l&&f.l.length?f.l:DEFL).slice();['egy','eng'].forEach(function(k){if(l.indexOf(k)<0)l.push(k)});return{l:l,pin:f.pin||[],hide:f.hide||[]}}
@@ -175,7 +181,7 @@ function listHtml(){var q=nrm(sq),h='';
  ks.forEach(function(k){var c=g[k].map(card).join('');if(c)h+='<h3>'+(LF[k]||k)+'</h3>'+c});
  return h||'<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>'}
 function wc(root){
- root.querySelectorAll('[data-tg]').forEach(function(x){x.onclick=function(){tg(x.dataset.tg,x)}});
+ root.querySelectorAll('[data-ro]').forEach(function(x){x.onclick=function(){ro(x.dataset.ro,+x.dataset.t,x)}});
  root.querySelectorAll('[data-df]').forEach(function(x){x.onclick=function(){togDef(x.dataset.df,x.dataset.lg)}});
  root.querySelectorAll('[data-pk]').forEach(function(x){x.onclick=function(){pickToggle(x.dataset.pk)}});
  root.querySelectorAll('[data-sv]').forEach(function(x){x.onclick=function(){var mid=x.dataset.sv,ins=root.querySelectorAll('input[data-m="'+mid+'"]'),A=ins[0].value,H=ins[1].value;
@@ -223,5 +229,6 @@ nav.addEventListener('click',function(e){var x=e.target.closest('button');if(x)h
 b.addEventListener('click',function(){start()});
 loadSess();
 var n=0,iv=setInterval(function(){if((typeof D!=='undefined'&&D)||++n>40){clearInterval(iv);start()}},500);
+setInterval(function(){try{var a=document.activeElement;if(a&&a.tagName==='INPUT')return;var p=document.getElementById('pd');if(p&&p.offsetParent)draw()}catch(e){}},30000);
 })();
 
