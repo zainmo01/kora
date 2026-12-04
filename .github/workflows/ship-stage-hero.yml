@@ -1,0 +1,128 @@
+name: ship-stage-hero
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > stage.js <<'XEOF'
+          /* stage of the competition + cup knockout ties. Uses only what the feed carries (m.stage from ESPN season slug, standings groups, m.week). */
+          (function(){
+          var SL={'group-stage':'دور المجموعات','league-phase':'مرحلة الدوري','knockout-round-playoffs':'ملحق الإقصائيات','round-of-32':'دور الـ32','round-of-16':'دور الـ16','quarterfinals':'دور الـ8 (ربع النهائي)','semifinals':'نصف النهائي','third-place':'المركز الثالث','final':'النهائي'};
+          var KOS=['knockout-round-playoffs','round-of-32','round-of-16','quarterfinals','semifinals','third-place','final'];
+          function grp(m){try{var st=(D.leagues[m.lg]||{}).standings||[],a=null,b=null;st.forEach(function(r){if(r.team===m.home)a=r.group;if(r.team===m.away)b=r.group});return(a&&a===b)?a:null}catch(e){return null}}
+          window.KSTAGE=function(m){
+           if(!m||m.lg==='egy')return '';
+           var s=m.stage,t=SL[s]||'';
+           if(!t&&!s){var g=grp(m);if(g&&(m.lg==='caf'||m.lg==='ccaf'||m.lg==='ucl'||m.lg==='uel'||m.lg==='uecl'))t='دور المجموعات'}
+           if(!t)return '';
+           if(s==='group-stage'||(!s&&t==='دور المجموعات')){var g2=grp(m);if(g2)t+=' · مجموعة '+g2}
+           return t};
+          function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+          function ties(k){
+           var ms=((D.leagues[k]||{}).matches||[]).filter(function(m){return KOS.indexOf(m.stage)>=0});
+           if(!ms.length)return null;
+           var by={};KOS.forEach(function(s){by[s]=[]});
+           ms.forEach(function(m){var key=[m.home,m.away].sort().join('|'),L=by[m.stage];var t=L.filter(function(x){return x.key===key})[0];if(!t){t={key:key,a:m.home,b:m.away,aa:m.home_ar,ba:m.away_ar,legs:[]};L.push(t)}t.legs.push(m)});
+           return by}
+          window.KO=function(k){
+           try{
+           var by=ties(k);if(!by)return '';
+           var h='';
+           KOS.slice().reverse().forEach(function(s){var L=by[s];if(!L.length)return;
+            h+='<div class="gph"><i></i>'+SL[s]+'</div>';
+            h+='<div class="card">'+L.map(function(t){
+             t.legs.sort(function(x,y){return new Date(x.date)-new Date(y.date)});
+             var ga=0,gb=0,done=t.legs.every(function(m){return m.status==='post'&&m.home_score!=null});
+             var rows=t.legs.map(function(m){
+              var fin=(m.status==='post'||m.status==='in')&&m.home_score!=null;
+              if(m.home===t.a){ga+=m.home_score||0;gb+=m.away_score||0}else{gb+=m.home_score||0;ga+=m.away_score||0}
+              return '<div class="rowst"><b>'+esc(m.home_ar)+' × '+esc(m.away_ar)+'</b><span>'+(fin?'<span class="n">'+m.away_score+' - '+m.home_score+'</span>'+(m.status==='in'?' · جاري':''):'<span class="n">'+new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(m.date))+'</span>')+'</span></div>'}).join('');
+             var tot='';
+             if(t.legs.length>1&&t.legs.some(function(m){return m.home_score!=null}))tot='<div class="rowst"><b>المجموع</b><span><span class="n">'+gb+' - '+ga+'</span></span></div>';
+             var win='';
+             if(done){if(ga>gb)win=t.aa;else if(gb>ga)win=t.ba;
+              win=win?'<div class="rowst"><b>تأهل</b><span>'+esc(win)+'</span></div>':'<div class="rowst"><b>تعادل في المجموع</b><span>ركلات ترجيح</span></div>'}
+             return rows+tot+win}).join('<div style="height:8px"></div>')+'</div>'});
+           return h}catch(e){return ''}};
+          })();
+          XEOF
+          cat > hero2.js <<'XEOF'
+          /* home hero: slides through live matches, latest results and next matches, one every 3s. Pauses on touch/hover. */
+          (function(){
+          var orig=window.heroCard;if(typeof orig!=='function'||window.__hero2)return;window.__hero2=1;
+          var RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+          var css=document.createElement('style');
+          css.textContent='#hero .hc{overflow:hidden;position:relative;margin-bottom:12px}#hero .hk{display:flex;direction:ltr;will-change:transform}#hero .hs{flex:0 0 100%;min-width:0;direction:rtl}#hero .hs .hero{margin-bottom:0}#hero .hd{position:absolute;left:0;right:0;bottom:19px;display:flex;justify-content:center;gap:4px;direction:ltr;pointer-events:none}#hero .hd i{display:block;width:12px;height:3px;background:#fff;opacity:.35}#hero .hd i.on{opacity:1}';
+          document.head.appendChild(css);
+          var idx=0,n=0,paused=false,timer=null,busy=false,sig='';
+          function pick(ms){
+           var now=Date.now(),live=ms.filter(function(x){return x.status==='in'});
+           var post=ms.filter(function(x){return x.status==='post'&&x.home_score!=null}).sort(function(a,b){return new Date(b.date)-new Date(a.date)}).slice(0,4);
+           var pre=ms.filter(function(x){return x.status==='pre'&&new Date(x.date)>=now-9e5}).sort(function(a,b){return new Date(a.date)-new Date(b.date)}).slice(0,4);
+           return live.concat(pre.slice(0,1),post,pre.slice(1)).slice(0,10)}
+          function slideHtml(m){var el=document.getElementById('hero');orig([m]);var h=el.innerHTML;
+           if(window.KSTAGE){var st=KSTAGE(m);if(st)h=h.replace(/(<div class="hlg">.*?)(<\/div>)/,'$1 · '+st+'$2')}
+           return h}
+          window.heroCard=function(ms){
+           var el=document.getElementById('hero');if(!el)return orig(ms);
+           var L=pick(ms);
+           if(L.length<2){sig='';n=0;return orig(ms)}
+           var html=L.map(slideHtml),s=html.join('~');
+           if(s===sig&&el.querySelector('.hk'))return;
+           var keep=(sig&&el.querySelector('.hk'))?Math.min(idx,L.length-1):0;sig=s;n=L.length;idx=keep;
+           el.innerHTML='<div class="hc"><div class="hk">'+html.map(function(h){return '<div class="hs">'+h+'</div>'}).join('')+'<div class="hs">'+html[0]+'</div></div><div class="hd">'+L.map(function(_,i){return '<i'+(i===idx?' class="on"':'')+'></i>'}).join('')+'</div></div>';
+           el.querySelector('.hk').style.transform='translateX(-'+idx*100+'%)';
+           start()};
+          function dots(){var d=document.querySelectorAll('#hero .hd i');for(var i=0;i<d.length;i++)d[i].className=(i===(idx%n))?'on':''}
+          function go(to,anim){var k=document.querySelector('#hero .hk');if(!k)return;
+           var from=-idx*100;idx=to;dots2(to);
+           if(!anim||RM){k.style.transform='translateX(-'+to*100+'%)';return}
+           busy=true;var a=k.animate([{transform:'translateX('+from+'%)'},{transform:'translateX(-'+to*100+'%)'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'});
+           k.style.transform='translateX(-'+to*100+'%)';
+           a.onfinish=a.oncancel=function(){busy=false;if(idx>=n){idx=0;k.style.transform='translateX(0)';dots()}}}
+          function dots2(i){var d=document.querySelectorAll('#hero .hd i');for(var j=0;j<d.length;j++)d[j].className=(j===(i%n))?'on':''}
+          function step(){if(paused||busy||document.hidden||!n)return;var k=document.querySelector('#hero .hk');if(!k)return;
+           var h=document.getElementById('hero');if(!h.offsetParent)return;go(idx+1,true)}
+          function start(){if(timer||RM)return;timer=setInterval(step,3000)}
+          document.addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('#hero')){paused=true;tx=e.touches[0].clientX}},{passive:true});
+          var tx=0;
+          document.addEventListener('touchend',function(e){if(!paused)return;var t=e.changedTouches[0];var dx=t.clientX-tx;
+           if(Math.abs(dx)>45&&n){var to=dx<0?(idx+1)%n:(idx-1+n)%n;go(to,true);idx=to}
+           setTimeout(function(){paused=false},2500)},{passive:true});
+          document.addEventListener('mouseover',function(e){if(e.target.closest&&e.target.closest('#hero'))paused=true},true);
+          document.addEventListener('mouseout',function(e){if(e.target.closest&&e.target.closest('#hero'))paused=false},true);
+          try{if(typeof matches==='function'&&document.getElementById('hero')&&typeof D!=='undefined'&&D)matches()}catch(e){}
+          })();
+          XEOF
+          cat > p3.py <<'XEOF'
+          s=open('index.html',encoding='utf8').read()
+          def rep(a,b):
+              global s
+              assert s.count(a)==1,(a[:60],s.count(a))
+              s=s.replace(a,b)
+          rep("if(m.week)chips+='<span class=\"chip\">الجولة <b class=\"n\">'+m.week+'</b></span>';","if(m.week)chips+='<span class=\"chip\">الجولة <b class=\"n\">'+m.week+'</b></span>';\n  {const st=window.KSTAGE&&KSTAGE(m);if(st)chips+='<span class=\"chip\">'+st+'</span>'}")
+          rep("keys().forEach(k=>{const rows=D.leagues[k]?.standings||[];if(!rows.length)return;\n    o+='<section class=\"tblsect\">","keys().forEach(k=>{const rows=D.leagues[k]?.standings||[];if(!rows.length&&!(window.KO&&KO(k)))return;\n    o+='<section class=\"tblsect\">")
+          rep("o+=lgLegend(k)+'</section>'});\n  if(lg==='caf'","o+=lgLegend(k)+(window.KO?KO(k):'')+'</section>'});\n  if(lg==='caf'")
+          rep('<script src="scrollfx.js?v=3"></script></body>','<script src="scrollfx.js?v=3"></script><script src="stage.js?v=1"></script><script src="hero2.js?v=1"></script></body>')
+          open('index.html','w',encoding='utf8').write(s)
+          u=open('scripts/update.py',encoding='utf8').read()
+          a='"week": ev.get("week", {}).get("number") if isinstance(ev.get("week"), dict) else None,'
+          assert u.count(a)==1
+          u=u.replace(a,a+'\n            "stage": (ev.get("season") or {}).get("slug") if isinstance(ev.get("season"), dict) else None,')
+          open('scripts/update.py','w',encoding='utf8').write(u)
+          XEOF
+          python3 p3.py
+          rm p3.py
+          sed -i 's/hatef-v42/hatef-v43/' sw.js
+          grep -c 'hero2.js' index.html
+          grep -c '"stage"' scripts/update.py
+      - run: |
+          git config user.name hatef-bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git commit -m 'stage, knockout ties, hero carousel' || true
+          git push
