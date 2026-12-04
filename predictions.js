@@ -194,7 +194,9 @@ function wc(root){
   if(A===''||H===''||isNaN(A)||isNaN(H))return;var it=ms(30).filter(function(z){return z.mid===mid})[0];if(!it)return;x.textContent='...';
   save(mid,it.m,+H,+A).then(function(ok){x.textContent=ok?'تم ✓':'حاول تاني';if(!ok)x.disabled=false})}})}
 function fxView(){var f=fxn();return '<h3>الدوريات الأساسية في توقعاتي</h3><div class="sub" style="flex-wrap:wrap">'+ORDER.map(function(k){return '<button data-fl="'+k+'" style="min-width:48%" class="'+(f.l.indexOf(k)>=0?'on':'')+'"'+((k==='eng'||k==='egy')?' disabled':'')+'>'+LF[k]+'</button>'}).join('')+'</div><div class="ct"><span>الإنجليزي والمصري ثابتين وأول حاجة. الماتشات المثبتة: <b class="n">'+f.pin.length+'</b> · المخفية: <b class="n">'+f.hide.length+'</b></span></div>'+(FXERR?'<div class="ct" style="color:var(--g)"><span>تحتاج تحديث القاعدة</span></div>':'')}
-function draw(){var el=$('pd');if(!el)return;var u=me(),adm=isAdmin();try{hdrDraw(u)}catch(e){}
+function draw(){if(window.PRED_Q){sq=window.PRED_Q;window.PRED_Q='';tab='m'}
+ var el=$('pd');if(!el)return;var u=me(),adm=isAdmin();try{hdrDraw(u)}catch(e){}
+ try{rebuildCta()}catch(e){}
  if(tab==='ad'&&!adm)tab='m';
  if(!u){el.innerHTML='<div class="bx" style="text-align:center;padding:24px"><p style="margin-bottom:6px;font-weight:700">توقّع نتائج الماتشات واكسب نقاط</p><p style="color:var(--mut);margin-bottom:14px">النتيجة بالظبط = 3 نقاط، الفايز بس = نقطة</p><button class="bt" id="pg" style="width:100%">دخول بحساب جوجل</button></div>';
   $('pg').onclick=signIn;
@@ -230,6 +232,25 @@ function draw(){var el=$('pd');if(!el)return;var u=me(),adm=isAdmin();try{hdrDra
  var pq=$('pq');if(pq)pq.oninput=function(){sq=pq.value;var l=$('pdl');l.innerHTML=listHtml();wc(l)};
  if(foc&&pq){pq.focus();try{pq.setSelectionRange(pq.value.length,pq.value.length)}catch(e){}}}
 function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadFx).then(function(){draw();return loadStats()}).then(draw)})}
+/* زرار «توقع وخد رتبة» في صفحة الماتش، بنفس شكل زرار «أين أشاهد» */
+var ctaSt=document.createElement('style');
+ctaSt.textContent='.pdcta{margin:12px 0 0}.pdcta>button{width:100%;padding:11px;border:1px solid var(--g);background:var(--g);color:#fff;font-weight:800;font-size:14px;border-radius:0;cursor:pointer}';
+document.head.appendChild(ctaSt);
+function rebuildCta(){
+ var m;try{m=CURM}catch(e){return}
+ if(!m||m.status==='post')return;
+ var body=document.getElementById('sm-body');if(!body)return;
+ var old=body.querySelector('.pdcta');if(old)old.remove();
+ var u=me(),p=preds[m.mid];
+ if(!p&&locked(m.mid,new Date(m.date).getTime()))return;
+ var w=document.createElement('div');w.className='pdcta';
+ if(u&&p){var pos=(STATS&&STATS.pos)?' · <bdi dir="ltr">#'+STATS.pos+' / '+STATS.tot+'</bdi>':'';
+  w.innerHTML='<button type="button">توقعك <bdi dir="ltr">'+p.h+' - '+p.a+'</bdi> · رتبتك: '+rankOf(myPts())+pos+'</button>'}
+ else w.innerHTML='<button type="button">توقع وخد رتبة</button>';
+ w.querySelector('button').onclick=function(){window.PRED_Q=m.home_ar;b.click()};
+ var ww=body.querySelector('.ww'),ch=body.querySelector('.chips');
+ if(ww)ww.insertAdjacentElement('afterend',w);else if(ch)ch.insertAdjacentElement('afterend',w);else body.insertBefore(w,body.firstChild)}
+if(typeof drawMatch==='function'){var _dmCta=window.drawMatch;window.drawMatch=function(){_dmCta.apply(this,arguments);try{rebuildCta()}catch(e){}}}
 var pl=document.getElementById('pills');function hp(on){if(pl)pl.style.display=on?'none':''}
 nav.addEventListener('click',function(e){var x=e.target.closest('button');if(x)hp(x===b)});
 b.addEventListener('click',function(){start()});
