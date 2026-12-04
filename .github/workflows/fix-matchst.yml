@@ -1,0 +1,32 @@
+name: fix-matchst
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > p.py <<'PYEOF'
+          s=open('index.html',encoding='utf8').read()
+          a="const hst=teamStanding(m.home),ast=teamStanding(m.away);"
+          assert s.count(a)==1
+          b="const mst=(n)=>(m.lg==='egy'&&!m.week)?null:((D.leagues[m.lg]?.standings||[]).find(r=>r.team===n)||null),hst=mst(m.home),ast=mst(m.away);"
+          s=s.replace(a,b)
+          a2="h+='<div class=\"sect\">الترتيب</div><div class=\"card\">'+[['home',m.home,hst],['away',m.away,ast]]"
+          assert s.count(a2)==1
+          b2="h+='<div class=\"sect\">الترتيب'+(((hst||ast||{}).group)?' · مجموعة '+(hst||ast).group:'')+'</div><div class=\"card\">'+[['home',m.home,hst],['away',m.away,ast]]"
+          s=s.replace(a2,b2)
+          open('index.html','w',encoding='utf8').write(s)
+          PYEOF
+          python3 p.py
+          rm p.py
+          sed -i 's/hatef-v41/hatef-v42/' sw.js
+          grep -c 'mst=(n)' index.html
+      - run: |
+          git config user.name hatef-bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git commit -m 'match standings use own competition' || true
+          git push
