@@ -3,7 +3,7 @@
 if(!('IntersectionObserver' in window))return;
 try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
 var st=document.createElement('style');
-st.textContent='.rv{opacity:0;transform:translateY(14px)}.rv.rvi{opacity:1;transform:none;transition:opacity .4s ease-out,transform .4s ease-out;transition-delay:var(--d,0ms)}';
+st.textContent='.rv{opacity:0;transform:translateY(14px)}.rv.rvi{opacity:1;transform:none;transition:opacity .4s ease-out,transform .4s ease-out!important;transition-delay:var(--d,0ms)!important}';
 document.head.appendChild(st);
 var SEL='.hero,.hm-fav,.hl,.dayfull,#list>*,.grid>*,.tblsect,.nw,.pd>.bx,.pd>h3,.sect';
 var q=[],pend=false;
