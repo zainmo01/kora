@@ -332,7 +332,7 @@ jobs:
 
 
 
-XEOF1
+          XEOF1
           cat > rt.js <<'XEOF2'
           /* هتاف: تحديث حي. صفحة الماتش والقوايم والترتيب بيتحدثوا لوحدهم من غير ريفريش */
           (function(){
@@ -357,7 +357,7 @@ XEOF1
             sync()},45000);
           })();
 
-XEOF2
+          XEOF2
           sed -i 's|predictions.js?v=12|predictions.js?v=13|' index.html
           sed -i 's|<script src="logohome.js?v=1"></script>|<script src="logohome.js?v=1"></script><script src="rt.js?v=1"></script>|' index.html
           sed -i 's/hatef-v52/hatef-v53/' sw.js
