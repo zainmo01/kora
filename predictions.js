@@ -238,3 +238,5 @@ var n=0,iv=setInterval(function(){if((typeof D!=='undefined'&&D)||++n>40){clearI
 setInterval(function(){try{var a=document.activeElement;if(a&&a.tagName==='INPUT')return;var p=document.getElementById('pd');if(p&&p.offsetParent)draw()}catch(e){}},30000);
 })();
 
+/* شاشات واسعة: الفريقين والنتيجة مجموعة واحدة متراصة في نص الكارت بدل ما يتشدوا على الأطراف */
+(function(){var s=document.createElement('style');s.textContent='@media (min-width:700px){.pd .row{max-width:560px;margin:0 auto}}';document.head.appendChild(s)})();
