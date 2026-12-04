@@ -117,10 +117,41 @@ function loadBoard(){var k=per+'|'+lgf;
  var body={};if(per!=='all')body.p_since=since(per);if(lgf)body.p_lg=lgf;
  return rpc('lb',body).then(function(r){LBC[k]=r}).catch(function(){LBC[k]=null})}
 function loadStats(){if(DEMO||!tok){STATS=null;return Promise.resolve()}
- return Promise.all([api('/rest/v1/matches?select=mid,kickoff,hs,as_,status&status=eq.post&order=kickoff.desc&limit=1000').catch(function(){return null}),loadAllB()]).then(function(r){RM={};(r[0]||[]).forEach(function(x){RM[x.mid]=x});calc()})}
+ return Promise.all([api('/rest/v1/matches?select=mid,kickoff,hs,as_,status&status=eq.post&order=kickoff.desc&limit=1000').catch(function(){return null}),loadAllB()]).then(function(r){RM={};(r[0]||[]).forEach(function(x){RM[x.mid]=x});calc();return espnSync()})}
 function spt(p,hs,as){if(hs==null||as==null)return null;if(p.h===hs&&p.a===as)return 3;return Math.sign(p.h-p.a)===Math.sign(hs-as)?1:0}
+/* نتيجة الماتش من ESPN لو الداتابيز لسه ما سجلتش النتيجة (سجل الماتشات بيتأخر مع جدولة جيتهاب) */
+var ESP={};
+function dmid(lg,m){return lg+'_'+m.date+'_'+m.home}
+function findM(mid){try{var lg=mid.split('_')[0],ms=((D.leagues||{})[lg]||{}).matches||[];for(var i=0;i<ms.length;i++){if(dmid(lg,ms[i])===mid)return ms[i]}}catch(e){}return null}
+function espnRes(mid){var m=findM(mid);if(!m||!m.eid)return null;
+ var o=ESP[m.eid];if(!o){try{o=(typeof LIVE!=='undefined'&&LIVE[m.eid])||null}catch(e){o=null}}
+ if(!o||o.st!=='post'||o.hs==null||o.as==null)return null;
+ return {hs:o.hs,as:o.as,date:m.date}}
+function espnSync(){try{
+ if(typeof ESPN_SLUG==='undefined')return Promise.resolve();
+ var now=Date.now(),need={},n=0;
+ Object.keys(preds).forEach(function(k){var r=RM[k];if(r&&r.status==='post')return;
+  var m=findM(k);if(!m||!m.eid)return;var t=new Date(m.date).getTime();if(t>now||now-t>5*864e5)return;
+  var lg=k.split('_')[0],slug=ESPN_SLUG[lg];if(!slug)return;
+  var dy=m.date.slice(0,10).replace(/-/g,'');
+  (need[lg]=need[lg]||{slug:slug,days:{}}).days[dy]=1;n++});
+ if(!n)return Promise.resolve();
+ var jobs=[];for(var lg2 in need)for(var dy2 in need[lg2].days)jobs.push([need[lg2].slug,dy2]);
+ return Promise.all(jobs.map(function(j){
+  return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+j[0]+'/scoreboard?dates='+j[1]+'&limit=100')
+   .then(function(r){return r.ok?r.json():null}).catch(function(){return null})}))
+ .then(function(all){all.forEach(function(d){if(!d)return;(d.events||[]).forEach(function(ev){
+   var comp=(ev.competitions||[])[0]||{},cs=comp.competitors||[];
+   var h=cs.filter(function(c){return c.homeAway==='home'})[0],a=cs.filter(function(c){return c.homeAway==='away'})[0];
+   if(!h||!a)return;var ty=(ev.status&&ev.status.type)||{},st=ty.state||'pre';
+   ESP[ev.id]={st:(st==='in'||st==='post')?st:'pre',hs:st==='pre'?null:(parseInt(h.score,10)||0),as:st==='pre'?null:(parseInt(a.score,10)||0)}})});
+  calc()})
+ }catch(e){return Promise.resolve()}}
 function calc(){var u=me();if(!u||!tok){STATS=null;return}
- var arr=[];Object.keys(preds).forEach(function(k){var r=RM[k];if(!r)return;var v=spt(preds[k],r.hs,r.as_);if(v==null)return;arr.push({mid:k,t:new Date(r.kickoff).getTime(),pt:v})});
+ var arr=[];Object.keys(preds).forEach(function(k){var r=RM[k],v=null,t=null;
+  if(r){v=spt(preds[k],r.hs,r.as_);t=new Date(r.kickoff).getTime()}
+  if(v==null){var e=espnRes(k);if(e){v=spt(preds[k],e.hs,e.as);t=new Date(e.date).getTime()}}
+  if(v==null)return;arr.push({mid:k,t:t,pt:v})});
  arr.sort(function(a,b){return b.t-a.t});
  var ex=0,ok=0,pt=0,i;arr.forEach(function(x){pt+=x.pt;if(x.pt===3)ex++;if(x.pt>0)ok++});
  var sk=0;for(i=0;i<arr.length&&arr[i].pt>0;i++)sk++;
@@ -280,9 +311,13 @@ b.addEventListener('click',function(){start()});
 loadSess();
 var n=0,iv=setInterval(function(){if((typeof D!=='undefined'&&D)||++n>40){clearInterval(iv);start()}},500);
 setInterval(function(){try{var a=document.activeElement;if(a&&a.tagName==='INPUT')return;var p=document.getElementById('pd');if(p&&p.offsetParent)draw()}catch(e){}},30000);
+/* تحديث حي: النقاط والترتيب بيتحدثوا لوحدهم كل دقيقة من غير ريفريش */
+setInterval(function(){try{if(document.hidden)return;var a=document.activeElement;if(a&&a.tagName==='INPUT')return;var p=document.getElementById('pd');if(!p||!p.offsetParent)return;
+ loadPreds().then(loadClosed).then(loadStats).then(loadBoard).then(draw)}catch(e){}},60000);
 })();
 
 /* شاشات واسعة: الفريقين والنتيجة مجموعة واحدة متراصة في نص الكارت بدل ما يتشدوا على الأطراف */
 (function(){var s=document.createElement('style');s.textContent='@media (min-width:700px){.pd .row{max-width:560px;margin:0 auto}}';document.head.appendChild(s)})();
+
 
 
