@@ -6,18 +6,27 @@ var css=document.createElement('style');
 css.textContent='#hero .hc{overflow:hidden;position:relative;margin-bottom:12px}#hero .hk{display:flex;direction:ltr;will-change:transform}#hero .hs{flex:0 0 100%;min-width:0;direction:rtl}#hero .hs .hero{margin-bottom:0}#hero .hd{position:absolute;left:0;right:0;bottom:19px;display:flex;justify-content:center;gap:4px;direction:ltr;pointer-events:none}#hero .hd i{display:block;width:12px;height:3px;background:#fff;opacity:.35}#hero .hd i.on{opacity:1}';
 document.head.appendChild(css);
 var idx=0,n=0,paused=false,timer=null,busy=false,sig='';
+function key(m){return m.mid||(m.lg+'_'+m.date+'_'+m.home)}
 function pick(ms){
  var now=Date.now(),live=ms.filter(function(x){return x.status==='in'});
  var post=ms.filter(function(x){return x.status==='post'&&x.home_score!=null}).sort(function(a,b){return new Date(b.date)-new Date(a.date)}).slice(0,4);
  var pre=ms.filter(function(x){return x.status==='pre'&&new Date(x.date)>=now-9e5}).sort(function(a,b){return new Date(a.date)-new Date(b.date)}).slice(0,4);
  return live.concat(pre.slice(0,1),post,pre.slice(1)).slice(0,10)}
+function slidesFor(list){
+ if(list&&list.length>=2)return pick(list);
+ /* single-match call (home.js favourite hero): keep it first, fill the rest from the full set */
+ var base=[];try{if(typeof all==='function')base=all()}catch(e){}
+ if(!base.length)return list||[];
+ var first=(list||[]).slice(0,1);
+ var rest=pick(base).filter(function(m){return !first.some(function(y){return key(y)===key(m)})});
+ return first.concat(rest).slice(0,10)}
 function slideHtml(m){var el=document.getElementById('hero');orig([m]);var h=el.innerHTML;
  if(window.KSTAGE){var st=KSTAGE(m);if(st)h=h.replace(/(<div class="hlg">.*?)(<\/div>)/,'$1 · '+st+'$2')}
  return h}
-window.heroCard=function(ms){
- var el=document.getElementById('hero');if(!el)return orig(ms);
- var L=pick(ms);
- if(L.length<2){sig='';n=0;return orig(ms)}
+window.heroCard=function(list){
+ var el=document.getElementById('hero');if(!el)return orig(list);
+ var L=slidesFor(list);
+ if(!L||L.length<2){sig='';n=0;return orig(list||[])}
  var html=L.map(slideHtml),s=html.join('~');
  if(s===sig&&el.querySelector('.hk'))return;
  var keep=(sig&&el.querySelector('.hk'))?Math.min(idx,L.length-1):0;sig=s;n=L.length;idx=keep;
