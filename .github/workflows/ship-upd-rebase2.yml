@@ -1,0 +1,24 @@
+name: ship-upd-rebase2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PYX'
+          p='.github/workflows/update.yml'
+          s=open(p).read()
+          old='git push'
+          new='git pull --rebase origin main || git rebase --abort ; git push'
+          assert s.count(old)==1
+          open(p,'w').write(s.replace(old,new,1))
+          PYX
+          grep -n 'rebase' .github/workflows/update.yml
+          git config user.email "bot@hatef.local"
+          git config user.name "hatef bot"
+          git add -A
+          git commit -m "update workflow: rebase before push to survive concurrent ships"
+          git push
