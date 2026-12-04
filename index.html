@@ -642,7 +642,7 @@ const LSHORT={eng:'الإنجليزي',esp:'الإسباني',egy:'المصري'
 const LK=Object.keys(LN);
 let D=null,lg='all',day=null;
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem('kora_fav')||'[]')}catch(e){}
-const isFav=n=>FAV.includes(n);
+const isFav=n=>FAV.includes(n)||(window.FANX&&FANX.teams().indexOf(n)>=0);
 function toggleFav(n){FAV=isFav(n)?FAV.filter(x=>x!==n):[...FAV,n];try{localStorage.setItem('kora_fav',JSON.stringify(FAV))}catch(e){};if(window.hfPushSync)setTimeout(hfPushSync,300)}
 const key=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(d));
 const wd=d=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:TZ,weekday:'short'}).format(new Date(d));
@@ -1684,6 +1684,7 @@ function news(){
   else keys().forEach(k=>((D.news||{})[k]||[]).forEach(n=>it.push({...n,lg:k})));
   const seen=new Set();it=it.filter(n=>{const k=n.title.slice(0,30);if(seen.has(k))return false;seen.add(k);return true});
   it.sort((a,b)=>new Date(b.published||0)-new Date(a.published||0));
+  it.sort((a,b)=>{const fa=isFav(a.team||newsTeam(a.title)||'~')?0:1,fb=isFav(b.team||newsTeam(b.title)||'~')?0:1;return fa-fb});
   document.getElementById('news').innerHTML=it.slice(0,30).map(newsCard).join('')||'<div class="empty">مفيش أخبار دلوقتي</div>'}
 function render(){mapTeams();pills();matches();teamsGrid(document.getElementById('q').value);table();scorers();news();
   const g=D.generated_at;document.getElementById('upd').textContent=g?'آخر تحديث: '+hm(g)+' '+full(g):'';
@@ -2472,5 +2473,5 @@ matches();
 .nw .tn2{font-size:12.5px;margin-bottom:2px}
 </style>
 <script src="push.js"></script>
-<script src="pred-config.js"></script><script src="predictions.js?v=8"></script><script src="motion.js"></script><script src="home.js?v=2"></script><script src="fast.js"></script><script src="mx.js"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=3"></script><script src="profiles.js"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=2"></script><script src="hero2.js?v=2"></script></body>
+<script src="pred-config.js"></script><script src="predictions.js?v=8"></script><script src="motion.js"></script><script src="home.js?v=2"></script><script src="fast.js"></script><script src="mx.js"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=3"></script><script src="fan.js?v=1"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=2"></script><script src="hero2.js?v=2"></script></body>
 </html>
