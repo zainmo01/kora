@@ -7,13 +7,35 @@ var tok=null,FAN={teams:[],players:[]},saveT=null,pickOpen=false;
 /* ---------- auth (نفس جلسة التوقعات) ---------- */
 function sess(){try{return JSON.parse(localStorage.getItem('kora_sb')||'null')}catch(e){return null}}
 function setsess(t,r,ex){try{localStorage.setItem('kora_sb',JSON.stringify({t:t,r:r||'',e:Date.now()+(+ex||3600)*1000}))}catch(e){}}
-function renew(){var s=sess();if(!s)return Promise.resolve(false);
- if(s.e>Date.now()+30000){tok=s.t;return Promise.resolve(true)}
- if(!s.r)return Promise.resolve(false);
- return fetch(CFG.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.r})})
- .then(function(r){if(!r.ok)throw 0;return r.json()})
- .then(function(j){tok=j.access_token;setsess(j.access_token,j.refresh_token||s.r,j.expires_in);return true})
- .catch(function(){try{localStorage.removeItem('kora_sb')}catch(e){}return false})}
+/* جلسة مشتركة منسّقة: سكربت/تبويب واحد بس بيجدّد التوكن في المرة الواحدة (قفل في التخزين المحلي)،
+   والتاني يستنى وياخد التوكن الجديد. أي فشل مؤقت في الشبكة مابيمسحش الجلسة —
+   بس رفض السيرفر الصريح (4xx) لنفس التوكن المحفوظ هو اللي بينهيها. */
+window.hfSharedRenew=window.hfSharedRenew||function(){
+ var C=window.PRED_CFG||{};if(!C.url||!C.key)return Promise.resolve(null);
+ function S(){try{return JSON.parse(localStorage.getItem('kora_sb')||'null')}catch(e){return null}}
+ function W(t,r,ex){try{localStorage.setItem('kora_sb',JSON.stringify({t:t,r:r||'',e:Date.now()+(+ex||3600)*1000}))}catch(e){}}
+ function LW(n){var lk=0;try{lk=+localStorage.getItem('kora_sb_lock')||0}catch(e){}
+  if(lk&&Date.now()-lk<20000&&n<40)return new Promise(function(r){setTimeout(function(){r(LW(n+1))},400)});
+  try{localStorage.setItem('kora_sb_lock',String(Date.now()))}catch(e){}
+  return Promise.resolve()}
+ var s=S();if(!s)return Promise.resolve(null);
+ if(s.e>Date.now()+30000)return Promise.resolve(s.t);
+ if(!s.r)return Promise.resolve(null);
+ return LW(0).then(function(){
+  var s2=S();if(!s2)return null;
+  if(s2.e>Date.now()+30000)return s2.t;
+  if(!s2.r)return null;
+  var tried=s2.r;
+  try{localStorage.setItem('kora_sb_lock',String(Date.now()))}catch(e){}
+  return fetch(C.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:tried})})
+   .then(function(r){if(!r.ok)return r.text().then(function(t){var err=new Error(t);err.status=r.status;throw err});return r.json()})
+   .then(function(j){try{localStorage.removeItem('kora_sb_lock')}catch(e){}
+    W(j.access_token,j.refresh_token||tried,j.expires_in);return j.access_token})
+   .catch(function(e){try{localStorage.removeItem('kora_sb_lock')}catch(x){}
+    var cur=S();
+    if(cur&&cur.r===tried&&e&&e.status&&e.status<500)try{localStorage.removeItem('kora_sb')}catch(x){}
+    return null})})}
+function renew(){if(!window.hfSharedRenew)return Promise.resolve(false);return window.hfSharedRenew().then(function(t){tok=t;return !!tok})}
 function me(){if(!tok)return null;
  try{var j=JSON.parse(decodeURIComponent(escape(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));var md=j.user_metadata||{};
   return{id:j.sub,name:md.name||md.full_name||'',fav:md.fav_team||''}}catch(e){return null}}
@@ -126,3 +148,4 @@ var n=0,iv=setInterval(function(){
  }},500);
 window.addEventListener('focus',function(){renew().then(function(ok){if(ok)pull().then(function(){bar();if(typeof render==='function')render()})})});
 })();
+
