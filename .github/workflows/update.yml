@@ -34,4 +34,4 @@ jobs:
           git config user.email "kora-bot@users.noreply.github.com"
           git add data.json crests photos.json
           git diff --cached --quiet || git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          git pull --rebase origin main || git rebase --abort ; git push
