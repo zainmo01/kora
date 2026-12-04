@@ -1,0 +1,29 @@
+name: ship-splash-fix
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/patch.py <<'PEOF'
+          import re
+          NEWJS = """(function(){try{var d=document,e=d.createElement('div');e.id='rs';e.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="#fdf7ee" stroke="#b11226" stroke-width="3"/><path d="M8 33c4.5-3 27.5-3 32 0" fill="none" stroke="#b11226" stroke-width="2" opacity=".9"/><path d="M11 27.5c4-2.4 22-2.4 26 0" fill="none" stroke="#b11226" stroke-width="2" opacity=".55"/><path d="M14 22.2c3.4-1.9 16.6-1.9 20 0" fill="none" stroke="#b11226" stroke-width="2" opacity=".3"/><path d="M24 6.6l1.9 4.1 4.5.5-3.4 3 1 4.4-4-2.4-4 2.4 1-4.4-3.4-3 4.5-.5z" fill="#c1913a"/></svg>';d.documentElement.appendChild(e);var t0=Date.now(),seen=0,done=0;function hide(){if(done)return;done=1;e.className='o';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},260)}function ready(){try{return typeof D!=='undefined'&&!!D&&!!d.querySelector('#list>*')}catch(x){return false}}var iv=setInterval(function(){var now=Date.now();if(ready()){if(!seen)seen=now}else{seen=0}if((seen&&now-seen>=280&&now-t0>=600)||now-t0>=4000){clearInterval(iv);hide()}},40)}catch(x){}})();"""
+          h = open("index.html").read()
+          h2 = re.sub(r'(<script id="rs-js">).*?(</script>)', lambda m: m.group(1)+NEWJS+m.group(2), h, count=1)
+          assert h2 != h, "rs-js not found"
+          open("index.html","w").write(h2)
+          print("patched", len(NEWJS))
+
+          PEOF
+          python3 /tmp/patch.py
+          grep -c 'now-t0>=4000' index.html
+          sed -i 's/hatef-v50/hatef-v51/' sw.js
+          grep -c 'hatef-v51' sw.js
+          git config user.email "bot@hatef.local"
+          git config user.name "hatef bot"
+          git add -A
+          git commit -m "splash: hold until content paints (min 600ms, safety 4s) instead of 1s cap"
+          git push
