@@ -1,0 +1,32 @@
+name: ship-logohome
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > logohome.js <<'XEOF1'
+          /* هتاف: اللوجو في الهيدر يرجّع للرئيسية من أي صفحة */
+          (function(){
+          var mk=document.querySelector('header .mk');if(!mk)return;
+          mk.style.cursor='pointer';
+          mk.setAttribute('role','button');mk.setAttribute('aria-label','الرئيسية');
+          mk.addEventListener('click',function(){
+           try{closeScreens()}catch(e){}
+           var b=document.querySelector('#nav [data-s="matches"]');if(b)b.click();
+           window.scrollTo(0,0)});
+          })();
+
+          XEOF1
+          sed -i 's|<script src="hero2.js?v=2"></script>|<script src="hero2.js?v=2"></script><script src="logohome.js?v=1"></script>|' index.html
+          sed -i 's/hatef-v49/hatef-v50/' sw.js
+          grep -c 'logohome.js?v=1' index.html
+          grep -c 'hatef-v50' sw.js
+          git config user.email "bot@hatef.local"
+          git config user.name "hatef bot"
+          git add -A
+          git commit -m "header logo links back home"
+          git push
