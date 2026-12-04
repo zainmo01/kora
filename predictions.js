@@ -210,9 +210,9 @@ function apkBlock(x){var mid=x.mid,L=apk.data[mid],res=apkRes(mid,x);
   return{p:p,v:v}});
  rows.sort(function(a,b){if(a.v!=null&&b.v!=null&&a.v!==b.v)return b.v-a.v;return String(a.p.name).localeCompare(String(b.p.name),'ar')});
  var h='<div class="ct" style="margin-top:6px"><span><b class="n">'+L.length+'</b> توقعوا'
-  +(res?' · <b class="n" style="color:var(--g)">'+ex+'</b> نتيجة دقيقة · <b class="n">'+ok+'</b> فايز صح · <b class="n">'+ze+'</b> غلط':'')+'</span></div>';
+  +(res?' · النتيجة <b class="n">'+res.hs+' - '+res.as+'</b> · <b class="n" style="color:var(--g)">'+ex+'</b> دقيقة · <b class="n">'+ok+'</b> فايز · <b class="n">'+ze+'</b> غلط':'')+'</span></div>';
  h+=rows.map(function(o){var p=o.p;
-  return '<div class="pk"><span>'+esc(p.name)+'</span><span><span class="sc n">'+p.h+' - '+p.a+'</span>'+(o.v==null?'':o.v>0?' <b class="ok n">+'+o.v+'</b>':' <span class="n" style="color:var(--mut)">0</span>')+'</span></div>'}).join('');
+  return '<div class="pk"><span>'+esc(p.name)+'</span><span style="display:flex;align-items:center;gap:6px"><span class="sc n">'+p.h+' - '+p.a+'</span>'+(o.v==null?'':o.v>0?' <b class="ok n">+'+o.v+'</b>':' <span class="n" style="color:var(--mut)">0</span>')+'</span></div>'}).join('');
  return h}
 function apkListHtml(){var A=apkList();
  if(!A.length)return '<p style="color:var(--mut)">مفيش ماتش بالاسم ده</p>';
