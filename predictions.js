@@ -144,7 +144,11 @@ function openProf(uid){prof={uid:uid,form:undefined};tab='p';draw();(ALLB?Promis
 function save(mid,m,h,a){var t=new Date(m.date).getTime();if(locked(mid,t))return Promise.resolve(false);
  if(DEMO){preds[mid]={h:h,a:a};localStorage.setItem('kora_pred',JSON.stringify(preds));return Promise.resolve(true)}
  var u=me();return api('/rest/v1/predictions?on_conflict=uid,mid',{m:'POST',prefer:'resolution=merge-duplicates',body:{uid:u.id,mid:mid,h:h,a:a,kickoff:m.date,home:m.home_ar,away:m.away_ar}}).then(function(){preds[mid]={h:h,a:a};return true}).catch(function(e){try{console.error('save',e)}catch(_){}return false})}
-function ro(mid,t,btn){if(!(Date.now()>=t-600e3&&Date.now()<t))return;btn.textContent='...';btn.disabled=true;
+function tg(mid,btn){var open=!!CLOSED[mid];btn.textContent='...';btn.disabled=true;
+ api('/rest/v1/matches?mid=eq.'+encodeURIComponent(mid),{m:'PATCH',prefer:'return=minimal',body:{pred_open:open}}).then(function(){if(open)delete CLOSED[mid];else CLOSED[mid]=1;draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
+function rc(mid,btn){btn.textContent='...';btn.disabled=true;
+ rpc('admin_close',{p_mid:mid}).then(function(){delete REOP[mid];delete CROWD[mid];draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
+function ro(mid,t,btn){if(!(Date.now()>=t-900e3&&Date.now()<t))return;btn.textContent='...';btn.disabled=true;
  rpc('admin_reopen',{p_mid:mid}).then(function(){REOP[mid]=t;delete CLOSED[mid];delete CROWD[mid];draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
 function cr(n){try{return (typeof crest==='function')?crest(n):''}catch(e){return ''}}
 var RANKS=[[100,'حكيم الكورة'],[50,'خبير'],[30,'محلل'],[15,'ألتراس'],[5,'مشجع متحمس'],[0,'مشجع جديد']];
@@ -154,8 +158,8 @@ function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=locked(x.m
    h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span></span><span>'
    +(done?'<span class="n">'+m.away_score+' - '+m.home_score+(r!=null?' · <b class="ok">+'+r+'</b>':'')+'</span>'
-     :lock?(adm&&Date.now()>=x.t-600e3&&Date.now()<x.t?'<button class="bt o" data-ro="'+x.mid+'" data-t="'+x.t+'">افتح</button>':'')
-     :'<button class="bt" data-sv="'+x.mid+'">حفظ</button>')
+     :lock?(adm&&Date.now()<x.t?(Date.now()>=x.t-900e3?'<button class="bt o" data-ro="'+x.mid+'" data-t="'+x.t+'">افتح</button>':'<button class="bt o" data-tg="'+x.mid+'">افتح</button>'):'')
+     :'<button class="bt" data-sv="'+x.mid+'">حفظ</button>'+(adm?(reop(x.mid,x.t)?' <button class="bt o" data-rc="'+x.mid+'">اقفل</button>':' <button class="bt o" data-tg="'+x.mid+'">اقفل</button>'):''))
    +'</span></div>'
    +(done?'':'<div class="ct" style="margin-top:6px"><span><b>'+(reop(x.mid,x.t)?'اتفتح للتعديل لحد <bdi dir="ltr">'+hm(x.t)+'</bdi>':lock?(CLOSED[x.mid]?'مقفول':'مقفول من <bdi dir="ltr">'+hm(x.t-900e3)+'</bdi>'):'مفتوح · يقفل <bdi dir="ltr">'+hm(x.t-900e3)+'</bdi>')+'</b></span></div>')
    +extra(x.mid,m,x.t)+(isAdmin()?dfBtn(x):'')+'</div>';return h}
@@ -181,6 +185,8 @@ function listHtml(){var q=nrm(sq),h='';
  ks.forEach(function(k){var c=g[k].map(card).join('');if(c)h+='<h3>'+(LF[k]||k)+'</h3>'+c});
  return h||'<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>'}
 function wc(root){
+ root.querySelectorAll('[data-tg]').forEach(function(x){x.onclick=function(){tg(x.dataset.tg,x)}});
+ root.querySelectorAll('[data-rc]').forEach(function(x){x.onclick=function(){rc(x.dataset.rc,x)}});
  root.querySelectorAll('[data-ro]').forEach(function(x){x.onclick=function(){ro(x.dataset.ro,+x.dataset.t,x)}});
  root.querySelectorAll('[data-df]').forEach(function(x){x.onclick=function(){togDef(x.dataset.df,x.dataset.lg)}});
  root.querySelectorAll('[data-pk]').forEach(function(x){x.onclick=function(){pickToggle(x.dataset.pk)}});
