@@ -1,0 +1,63 @@
+name: p35
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          def die(m): raise SystemExit(m)
+          def rw(f,a,b,n=1):
+              s=open(f,encoding='utf-8').read()
+              if s.count(a)!=n: die('needle %s %d'%(f,s.count(a)))
+              open(f,'w',encoding='utf-8').write(s.replace(a,b))
+          old_a=""" if(now>=t){h+='<button class="bt o" style="width:100%;margin-top:8px" data-pk="'+mid+'">شوف مين توقع إيه</button>';
+            if(openPk[mid]){var L=PICKS[mid];h+=L===undefined?'<div class="ct"><span>...</span></div>':L===null?'<div class="ct"><span>محتاج تحديث القاعدة</span></div>':L.length?L.map(function(x){return '<div class="pk"><span>'+esc(x.name)+'</span>'+pkc(m,x.h,x.a)+'</div>'}).join(''):'<div class="ct"><span>مفيش توقعات</span></div>'}}"""
+          new_a=""" if(now>=t){var ko=0;try{ko=new Date(m&&m.date).getTime()}catch(e){}
+            if(ko&&now<ko){h+='<div class="ct" style="margin-top:8px"><span>شوف مين توقع إيه · الأسماء بتظهر مع بداية الماتش</span></div>'}
+            else{h+='<button class="bt o" style="width:100%;margin-top:8px" data-pk="'+mid+'">شوف مين توقع إيه</button>';
+            if(openPk[mid]){var L=PICKS[mid];h+='<div class="pkl">';
+             h+=L===undefined?'<div class="ct"><span>...</span></div>':L===null?'<div class="ct"><span>محتاج تحديث القاعدة</span></div>':L.length?L.map(function(x){return '<div class="pk"><span>'+esc(x.name)+'</span>'+pkc(m,x.h,x.a)+'</div>'}).join(''):((c&&c.n>0)?'<div class="ct"><span>الأسماء لسه مش ظاهرة</span></div>':'<div class="ct"><span>مفيش توقعات</span></div>');
+             h+='</div>'}}}"""
+          rw('predictions.js',old_a,new_a)
+          old_b='<span class="sc"><input class="n sc2"'
+          rw('predictions.js',old_b,'<span class="sc"><span class="mt" style="font-size:10px;color:var(--mut);margin:0 2px">توقعك</span><input class="n sc2"')
+          old_c="function pickToggle(mid){openPk[mid]=!openPk[mid];if(openPk[mid]&&PICKS[mid]===undefined)rpc('match_picks',{p_mid:mid}).then(function(r){PICKS[mid]=r;draw()}).catch(function(){PICKS[mid]=null;draw()});draw()}"
+          new_c="""function krestore(mid,t0){try{var e=document.querySelector('[data-pk="'+mid+'"]'),c=e?e.closest('.bx'):null;if(c){var d=c.getBoundingClientRect().top-t0;if(Math.abs(d)>1)window.scrollBy(0,d)}}catch(e){}}
+          function pickToggle(mid){var el=document.querySelector('[data-pk="'+mid+'"]'),c0=el?el.closest('.bx'):null,t0=c0?c0.getBoundingClientRect().top:0;
+           openPk[mid]=!openPk[mid];
+           if(openPk[mid]&&PICKS[mid]===undefined)rpc('match_picks',{p_mid:mid}).then(function(r){PICKS[mid]=r;draw();krestore(mid,t0)}).catch(function(){PICKS[mid]=null;draw();krestore(mid,t0)});
+           draw();krestore(mid,t0)}"""
+          rw('predictions.js',old_c,new_c)
+          s=open('predictions.js',encoding='utf-8').read()
+          if '.pd .pkl{' not in s:
+              s=s.replace(".pd .pk{display:flex;",".pd .pkl{min-height:64px}.pd .pk{display:flex;",1)
+              open('predictions.js','w',encoding='utf-8').write(s)
+          h=open('index.html',encoding='utf-8').read()
+          mm=re.findall(r'predictions\.js\?v=(\d+)',h)
+          if len(mm)!=1: die('pred ref %s'%mm)
+          h=re.sub(r'predictions\.js\?v=(\d+)',lambda mo:'predictions.js?v=%d'%(int(mo.group(1))+1),h)
+          open('index.html','w',encoding='utf-8').write(h)
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: die('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check predictions.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add index.html predictions.js sw.js
+          git commit -m "picks list fix" || echo "no changes"
+          git push
