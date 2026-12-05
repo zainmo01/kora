@@ -169,15 +169,18 @@ function dash(){if(DEMO)return '';var s=STATS;if(!s)return '<div class="bx db" s
  +cell(s.pos?('#'+s.pos+' / '+s.tot):'-','المركز')+cell(pc(s.ex,s.n),'نتيجة دقيقة')+cell(pc(s.ok,s.n),'فايز صح')+cell(Object.keys(preds).length,'توقعات')+cell(s.streak,'سلسلة')+cell((s.today>0?'+':'')+s.today,'النهارده')+'</div>'
  +(s.last.length?'<div class="mt" style="margin-top:10px"><span>آخر '+s.last.length+' نتائج</span></div>'+chips(s.last.map(function(x){return x.pt})):'')
  +'<div class="mt"><span>'+(nx?'باقي <b class="n">'+(nx[0]-s.pts)+'</b> نقطة على '+nx[1]:'وصلت لأعلى رتبة')+'</span></div></div>'}
-function crowd(mid){if(DEMO||CROWD[mid]!==undefined)return;CROWD[mid]=0;rpc('crowd',{p_mid:mid}).then(function(r){CROWD[mid]=(r&&r.n>0)?r:null;draw()}).catch(function(){CROWD[mid]=null})}
+function crowd(mid){if(DEMO||CROWD[mid]!==undefined)return;CROWD[mid]=0;rpc('crowd',{p_mid:mid}).then(function(r){CROWD[mid]=r?r:null;draw();try{rebuildCrowd()}catch(e){}}).catch(function(){CROWD[mid]=null;try{rebuildCrowd()}catch(e){}})}
 function extra(mid,m,t){if(DEMO)return '';var now=Date.now();
- if(reop(mid,t))return '<div class="ct"><span>توقعات الناس مخفية لحد ما يقفل</span></div>';
- if(now<t-900e3)return '<div class="ct"><span>توقعات الناس بتظهر بعد القفل</span></div>';
- crowd(mid);var c=CROWD[mid],h='';
- if(c&&c.n>0){var P=function(v){return '<bdi dir="ltr">'+Math.round(v*100/c.n)+'%</bdi>'};
+ if(reop(mid,t))return '<div class="ct crdn"><span>توقعات الناس مخفية لحد ما يقفل</span></div>';
+ if(now<t-900e3)return '<div class="ct crdn"><span>توقعات الناس مخفية دلوقتي · بتظهر بعد قفل التوقع <bdi dir="ltr">'+hm(t-900e3)+'</bdi></span></div>';
+ crowd(mid);var c=CROWD[mid],h='<div class="ct crdh"><span>توقعات الناس'+(c&&c.n>0?' · <b class="n">'+c.n+'</b>':'')+'</span></div>';
+ if(c===0||c===undefined)h+='<div class="ct"><span>...</span></div>';
+ else if(c===null)h+='<div class="ct"><span>توقعات الناس مش متاحة دلوقتي</span></div>';
+ else if(c.n>0){var P=function(v){return '<bdi dir="ltr">'+Math.round(v*100/c.n)+'%</bdi>'};
   h+='<div class="cb"><i style="flex:'+c.h+';background:var(--g)"></i><i style="flex:'+c.d+';background:var(--mut)"></i><i style="flex:'+c.a+';background:var(--gold)"></i></div>'
   +'<div class="ct n"><span>'+esc(m.home_ar)+' '+P(c.h)+'</span><span>تعادل '+P(c.d)+'</span><span>'+esc(m.away_ar)+' '+P(c.a)+'</span></div>'}
- if(now>=t){h+='<button class="bt o" style="width:100%;margin-top:8px" data-pk="'+mid+'">توقعات الناس</button>';
+ else h+='<div class="ct"><span>لسه مفيش حد توقع الماتش ده</span></div>';
+ if(now>=t){h+='<button class="bt o" style="width:100%;margin-top:8px" data-pk="'+mid+'">شوف مين توقع إيه</button>';
   if(openPk[mid]){var L=PICKS[mid];h+=L===undefined?'<div class="ct"><span>...</span></div>':L===null?'<div class="ct"><span>محتاج تحديث القاعدة</span></div>':L.length?L.map(function(x){return '<div class="pk"><span>'+esc(x.name)+'</span><span class="sc n">'+x.h+' - '+x.a+'</span></div>'}).join(''):'<div class="ct"><span>مفيش توقعات</span></div>'}}
  return h}
 function pickToggle(mid){openPk[mid]=!openPk[mid];if(openPk[mid]&&PICKS[mid]===undefined)rpc('match_picks',{p_mid:mid}).then(function(r){PICKS[mid]=r;draw()}).catch(function(){PICKS[mid]=null;draw()});draw()}
@@ -273,7 +276,7 @@ function listHtml(){var q=nrm(sq),h='';
  if(q){var R=ms(30).filter(function(x){return x.m.status!=='post'&&nrm(x.m.home_ar+' '+x.m.away_ar).indexOf(q)>=0}).slice(0,40);
   if(!R.length)return '<p style="color:var(--mut)">مفيش ماتش بالاسم ده</p>';
   return R.map(function(x){return '<div class="ct" style="margin:8px 0 2px"><span>'+(LF[x.lg]||x.lg)+'</span></div>'+card(x)}).join('')}
- var g={},nw=Date.now();ms().forEach(function(x){if(isDef(x)&&(nw<x.t-900e3||preds[x.mid]))(g[x.lg]=g[x.lg]||[]).push(x)});
+ var g={},nw=Date.now();ms().forEach(function(x){if(isDef(x)&&(x.m.status!=='post'||preds[x.mid]))(g[x.lg]=g[x.lg]||[]).push(x)});
  var ks=ORDER.filter(function(k){return g[k]});Object.keys(g).forEach(function(k){if(ks.indexOf(k)<0)ks.push(k)});
  ks.forEach(function(k){var c=g[k].map(card).join('');if(c)h+='<h3>'+(LF[k]||k)+'</h3>'+c});
  return h||'<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>'}
@@ -350,7 +353,24 @@ function rebuildCta(){
  w.querySelector('button').onclick=function(){window.PRED_Q=m.home_ar;b.click()};
  var ww=body.querySelector('.ww'),ch=body.querySelector('.chips');
  if(ww)ww.insertAdjacentElement('afterend',w);else if(ch)ch.insertAdjacentElement('afterend',w);else body.insertBefore(w,body.firstChild)}
-if(typeof drawMatch==='function'){var _dmCta=window.drawMatch;window.drawMatch=function(){_dmCta.apply(this,arguments);try{rebuildCta()}catch(e){}}}
+function rebuildCrowd(){
+ var m;try{m=CURM}catch(e){return}
+ if(!m||!m.mid)return;
+ var body=document.getElementById('sm-body');if(!body)return;
+ var old=body.querySelector('.pdcrowd');if(old)old.remove();
+ if(DEMO)return;
+ var t=new Date(m.date).getTime(),now=Date.now();
+ var w=document.createElement('div');w.className='pdcrowd';
+ if(now<t-900e3){w.innerHTML='<div class="crdn">توقعات الناس مخفية · بتظهر بعد قفل التوقع <bdi dir="ltr">'+hm(t-900e3)+'</bdi></div>'}
+ else{crowd(m.mid);var c=CROWD[m.mid];
+  if(c&&c.n>0){var P=function(v){return Math.round(v*100/c.n)+'%'};
+   w.innerHTML='<div class="crdh">توقعات الناس · <b class="n">'+c.n+'</b></div><div class="cb"><i style="flex:'+c.h+';background:var(--g)"></i><i style="flex:'+c.d+';background:var(--mut)"></i><i style="flex:'+c.a+';background:var(--gold)"></i></div><div class="ct n"><span>'+esc(m.home_ar)+' '+P(c.h)+'</span><span>تعادل '+P(c.d)+'</span><span>'+esc(m.away_ar)+' '+P(c.a)+'</span></div>'}
+  else if(c&&c.n===0){w.innerHTML='<div class="crdh">توقعات الناس · لسه مفيش حد توقع</div>'}
+  else if(c===0){w.innerHTML='<div class="crdh">توقعات الناس …</div>'}}
+ if(!w.innerHTML)return;
+ var an=body.querySelector('.pdcta')||body.querySelector('.ww')||body.querySelector('.chips');
+ if(an)an.insertAdjacentElement('afterend',w);else body.insertBefore(w,body.firstChild)}
+if(typeof drawMatch==='function'){var _dmCta=window.drawMatch;window.drawMatch=function(){_dmCta.apply(this,arguments);try{rebuildCta()}catch(e){}try{rebuildCrowd()}catch(e){}}}
 var pl=document.getElementById('pills');function hp(on){if(pl)pl.style.display=on?'none':''}
 nav.addEventListener('click',function(e){var x=e.target.closest('button');if(x)hp(x===b)});
 b.addEventListener('click',function(){start()});
