@@ -392,3 +392,8 @@ tr.tmrow:active{background:#f4f1e9}
  #hero .hc{height:auto!important;max-height:none!important;margin-bottom:16px!important}
  #dates{margin-top:14px!important;position:relative;z-index:2}
 }
+/* ---------- pass 13: drop the slide dots that leaked under the hero card ---------- */
+@media(max-width:899px){
+ #hero .hd{display:none!important}
+ #hero .hc{margin-bottom:10px!important}
+}
