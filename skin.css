@@ -366,3 +366,20 @@ tr.tmrow:active{background:#f4f1e9}
 #tgrid .g i.fav{width:16px!important;height:16px!important;min-width:0;background:transparent!important;
  border:0!important;padding:0;top:9px;inset-inline-start:11px;display:block;text-align:center;
  font-size:13px;line-height:16px;color:var(--y)}
+/* ---------- pass 11: bottom bar — navy pill, lime active tab ---------- */
+@media(max-width:899px){
+ nav{background:#1e2530!important;border:0!important;border-radius:999px!important;
+  margin:0 10px calc(10px + env(safe-area-inset-bottom))!important;
+  padding:6px!important;gap:2px!important;
+  box-shadow:0 14px 34px rgba(30,37,48,.30)!important}
+ nav button{flex:1 1 0;min-width:0;padding:9px 2px 8px!important;gap:3px!important;
+  border-radius:999px!important;background:transparent!important;border:0!important;
+  color:#a9b5c4!important;font-size:10.5px!important;font-weight:700!important;letter-spacing:0!important}
+ nav button svg{width:19px!important;height:19px!important;padding:0!important;
+  background:transparent!important;border-radius:0!important;box-sizing:border-box!important;
+  stroke:currentColor!important}
+ nav button.on{background:var(--lime)!important;color:#1e2530!important;font-weight:800!important}
+ nav button.on svg{background:transparent!important;stroke:#1e2530!important;
+  padding:0!important;width:19px!important;height:19px!important}
+ nav button.on svg *{stroke:#1e2530!important}
+}
