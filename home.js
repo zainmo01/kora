@@ -31,6 +31,7 @@ window.matches=function(){
  try{shape()}catch(e){console.error("hm",e);window.__hmerr=String(e.stack)}};
 function ms(){lg='all';try{return all()}finally{lg='home'}}
 function today(){return typeof tk!=='undefined'?tk:key(Date.now())}
+function isPast(){var d=(typeof day!=='undefined'&&day)||today();return d<today()}
 function teamStanding(n){var t=(D.teams||{})[n];var ls=(t&&t.lgs)||LK;for(var i=0;i<ls.length;i++){var l=D.leagues[ls[i]];if(l&&l.standings){var r=l.standings.filter(function(x){return x.team===n})[0];if(r)return r}}return null}
 function pickHero(my,all_){
  var inMy=function(m){return my.indexOf(m.lg)>=0||isFav(m.home)||isFav(m.away)};
@@ -70,12 +71,16 @@ function shape(){
  var ft=all_.filter(function(m){return key(m.date)===dd&&m.status!=='in'&&my.indexOf(m.lg)<0&&(isFav(m.home)||isFav(m.away))});
  if(ft.length){var s2=document.createElement('section');s2.className='lgsect';s2.innerHTML='<div class="lg"><i></i>فرقي</div><div class="card">'+ft.map(matchRow).join('')+'</div>';frag.appendChild(s2)}
  my.forEach(function(k){if(by[k]){frag.appendChild(by[k]);delete by[k]}});
+ var past=isPast();
  var rest=Object.keys(by);
- if(rest.length){var n=0;rest.forEach(function(k){n+=by[k].querySelectorAll('.m').length});
+ if(rest.length){
+  if(past){rest.forEach(function(k){frag.appendChild(by[k])})}
+  else{var n=0;rest.forEach(function(k){n+=by[k].querySelectorAll('.m').length});
   var btn=document.createElement('button');btn.className='hm-oth';btn.dataset.hm='oth';btn.textContent=showOth?'اخفي البطولات التانية':'بطولات تانية ('+n+' ماتش)';
-  frag.appendChild(btn);if(showOth)rest.forEach(function(k){frag.appendChild(by[k])})}
+  frag.appendChild(btn);if(showOth)rest.forEach(function(k){frag.appendChild(by[k])})}}
  var emp=list.querySelector('.empty');
  list.innerHTML='';list.appendChild(frag);
+ if(past){list.querySelectorAll('.m.hid').forEach(function(r){r.classList.remove('hid')});list.querySelectorAll('.more').forEach(function(b){b.style.display='none'})}
  if(!list.querySelector('.lgsect'))list.insertAdjacentHTML('beforeend','<div class="empty">مفيش ماتشات في بطولاتك في اليوم ده'+(rest.length?'':'')+'</div>')}
 var lst=document.getElementById('v-matches');
 if(lst)lst.addEventListener('click',function(e){var b=e.target.closest('[data-hm]');if(!b)return;e.stopPropagation();
@@ -117,4 +122,3 @@ var n=0,iv=setInterval(function(){n++;
  }catch(e){console.error('restore',e)}
  rd=0},150);
 })();
-
