@@ -273,7 +273,7 @@ function listHtml(){var q=nrm(sq),h='';
  if(q){var R=ms(30).filter(function(x){return x.m.status!=='post'&&nrm(x.m.home_ar+' '+x.m.away_ar).indexOf(q)>=0}).slice(0,40);
   if(!R.length)return '<p style="color:var(--mut)">مفيش ماتش بالاسم ده</p>';
   return R.map(function(x){return '<div class="ct" style="margin:8px 0 2px"><span>'+(LF[x.lg]||x.lg)+'</span></div>'+card(x)}).join('')}
- var g={};ms().forEach(function(x){if(isDef(x))(g[x.lg]=g[x.lg]||[]).push(x)});
+ var g={},nw=Date.now();ms().forEach(function(x){if(isDef(x)&&nw<x.t-900e3)(g[x.lg]=g[x.lg]||[]).push(x)});
  var ks=ORDER.filter(function(k){return g[k]});Object.keys(g).forEach(function(k){if(ks.indexOf(k)<0)ks.push(k)});
  ks.forEach(function(k){var c=g[k].map(card).join('');if(c)h+='<h3>'+(LF[k]||k)+'</h3>'+c});
  return h||'<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>'}
