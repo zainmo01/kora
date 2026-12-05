@@ -506,3 +506,22 @@ tr.tmrow:active{background:#f4f1e9}
 .hero .hsc .msc{color:#fff!important;font-size:inherit!important;font-weight:800!important;gap:10px!important}
 .hero .hsc .msc b{color:#fff!important;font-size:inherit!important;font-weight:800!important;min-width:0!important}
 .hero .hsc .msc i{color:rgba(255,255,255,.7)!important;font-size:.6em!important;font-weight:800!important}
+
+/* pass24: «توقعك» card on the match screen, score chip outside .pd, screen headers line up with content */
+.pkx{display:inline-flex;align-items:center;gap:6px;direction:rtl;white-space:nowrap}
+.pkx .pp{display:inline-flex;align-items:center;gap:4px}
+.pkx .cr{width:16px!important;height:16px!important;border-radius:4px!important;font-size:9px!important}
+.pkx b{font-weight:800;font-size:13px}
+.pkx i{font-style:normal;color:var(--mut);font-weight:800;font-size:12px}
+.pdcta button.pdmine{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;height:auto!important;min-height:0!important;padding:14px 16px!important;background:#fff!important;color:var(--ink)!important;border:1px solid rgba(30,37,48,.08)!important;border-inline-start:4px solid var(--lime)!important;border-radius:var(--rad2,20px)!important;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
+.pdmine .pml{font-size:12.5px;color:var(--mut);font-weight:800}
+.pdmine .pmp{display:flex;align-items:center;justify-content:center;gap:10px;direction:rtl;flex-wrap:nowrap}
+.pdmine .pmt{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.pdmine .pmt .cr{width:24px!important;height:24px!important;flex:none}
+.pdmine .pmt em{font-style:normal;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30vw}
+.pdmine .pmp b{font-size:24px;font-weight:800;min-width:16px;text-align:center;line-height:1}
+.pdmine .pmp i{font-style:normal;color:var(--mut);font-weight:800}
+.pdmine .pmr{font-size:12.5px;color:var(--mut);font-weight:700}
+#sc-team .shead{padding-inline:max(16px,calc(50% - 540px))}
+#sc-search .shead,#sc-player .shead{padding-inline:max(16px,calc(50% - 410px))}
+@media(min-width:900px){#squadbox{max-width:none!important}#sc-team .sqgrid,#sc-player .sqgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}}

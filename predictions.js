@@ -350,7 +350,7 @@ function rebuildCta(){
  if(!p&&locked(m.mid,new Date(m.date).getTime()))return;
  var w=document.createElement('div');w.className='pdcta';
  if(u&&p){var pos=(STATS&&STATS.pos)?' · <bdi dir="ltr">#'+STATS.pos+' / '+STATS.tot+'</bdi>':'';
-  w.innerHTML='<button type="button">توقعك '+pkc(CURM,p.h,p.a)+' · رتبتك: '+rankOf(myPts())+pos+'</button>'}
+  w.innerHTML='<button type="button" class="pdmine"><span class="pml">توقعك</span><span class="pmp"><span class="pmt">'+cr(CURM.home_ar)+'<em>'+esc(CURM.home_ar)+'</em></span><b class="n">'+p.h+'</b><i>:</i><b class="n">'+p.a+'</b><span class="pmt">'+cr(CURM.away_ar)+'<em>'+esc(CURM.away_ar)+'</em></span></span><span class="pmr">رتبتك: '+rankOf(myPts())+pos+'</span></button>'}
  else w.innerHTML='<button type="button">توقع وخد رتبة</button>';
  w.querySelector('button').onclick=function(){window.PRED_Q=m.home_ar;b.click()};
  var ww=body.querySelector('.ww'),ch=body.querySelector('.chips');
