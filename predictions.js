@@ -25,7 +25,7 @@ st.textContent='#v-pred{padding-top:10px}.pd{font-size:13px}.pd .bx{background:v
 +'.pd .ch i.p3{background:var(--g);color:#fff;border-color:var(--g)}.pd .ch i.p1{color:var(--g);border-color:var(--g)}'
 +'.pd .cb{display:flex;height:6px;margin-top:8px;direction:rtl;background:var(--line)}.pd .cb i{display:block;height:100%}'
 +'.pd .ct{font-size:11px;color:var(--mut);margin-top:4px;display:flex;justify-content:space-between}'
-+'.pd .pk{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid var(--line);font-size:12px}.pd .pk .sc{font-weight:700}'
++'.pd .pkl{min-height:64px}.pd .pk{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid var(--line);font-size:12px}.pd .pk .sc{font-weight:700}'
 +'.pd .lb[data-u]{cursor:pointer}.pd .sub{display:flex;gap:0;margin-bottom:8px}.pd .sub button{flex:1;padding:6px;border:1px solid var(--line);font-size:12px;background:var(--card)}.pd .sub button.on{border-color:var(--g);color:var(--g);font-weight:700}'
 +'.pd select.pin{appearance:auto;font-weight:600}.pd .ad2{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line);font-size:12px}';
 document.head.appendChild(st);
@@ -180,10 +180,18 @@ function extra(mid,m,t){if(DEMO)return '';var now=Date.now();
   h+='<div class="cb"><i style="flex:'+c.h+';background:var(--g)"></i><i style="flex:'+c.d+';background:var(--mut)"></i><i style="flex:'+c.a+';background:var(--gold)"></i></div>'
   +'<div class="ct n"><span>'+esc(m.home_ar)+' '+P(c.h)+'</span><span>تعادل '+P(c.d)+'</span><span>'+esc(m.away_ar)+' '+P(c.a)+'</span></div>'}
  else h+='<div class="ct"><span>لسه مفيش حد توقع الماتش ده</span></div>';
- if(now>=t){h+='<button class="bt o" style="width:100%;margin-top:8px" data-pk="'+mid+'">شوف مين توقع إيه</button>';
-  if(openPk[mid]){var L=PICKS[mid];h+=L===undefined?'<div class="ct"><span>...</span></div>':L===null?'<div class="ct"><span>محتاج تحديث القاعدة</span></div>':L.length?L.map(function(x){return '<div class="pk"><span>'+esc(x.name)+'</span>'+pkc(m,x.h,x.a)+'</div>'}).join(''):'<div class="ct"><span>مفيش توقعات</span></div>'}}
+ if(now>=t){var ko=0;try{ko=new Date(m&&m.date).getTime()}catch(e){}
+  if(ko&&now<ko){h+='<div class="ct" style="margin-top:8px"><span>شوف مين توقع إيه · الأسماء بتظهر مع بداية الماتش</span></div>'}
+  else{h+='<button class="bt o" style="width:100%;margin-top:8px" data-pk="'+mid+'">شوف مين توقع إيه</button>';
+  if(openPk[mid]){var L=PICKS[mid];h+='<div class="pkl">';
+   h+=L===undefined?'<div class="ct"><span>...</span></div>':L===null?'<div class="ct"><span>محتاج تحديث القاعدة</span></div>':L.length?L.map(function(x){return '<div class="pk"><span>'+esc(x.name)+'</span>'+pkc(m,x.h,x.a)+'</div>'}).join(''):((c&&c.n>0)?'<div class="ct"><span>الأسماء لسه مش ظاهرة</span></div>':'<div class="ct"><span>مفيش توقعات</span></div>');
+   h+='</div>'}}}
  return h}
-function pickToggle(mid){openPk[mid]=!openPk[mid];if(openPk[mid]&&PICKS[mid]===undefined)rpc('match_picks',{p_mid:mid}).then(function(r){PICKS[mid]=r;draw()}).catch(function(){PICKS[mid]=null;draw()});draw()}
+function krestore(mid,t0){try{var e=document.querySelector('[data-pk="'+mid+'"]'),c=e?e.closest('.bx'):null;if(c){var d=c.getBoundingClientRect().top-t0;if(Math.abs(d)>1)window.scrollBy(0,d)}}catch(e){}}
+function pickToggle(mid){var el=document.querySelector('[data-pk="'+mid+'"]'),c0=el?el.closest('.bx'):null,t0=c0?c0.getBoundingClientRect().top:0;
+ openPk[mid]=!openPk[mid];
+ if(openPk[mid]&&PICKS[mid]===undefined)rpc('match_picks',{p_mid:mid}).then(function(r){PICKS[mid]=r;draw();krestore(mid,t0)}).catch(function(){PICKS[mid]=null;draw();krestore(mid,t0)});
+ draw();krestore(mid,t0)}
 function loadAdmin(){return rpc('admin_stats').then(function(r){ADM=r}).catch(function(){ADM=null})}
 /* الأدمن: توقعات كل اللاعبين في ماتش واحد */
 function apkList(){var q=nrm(apk.q),arr=[],now=Date.now();
@@ -253,7 +261,7 @@ var RANKS=[[100,'حكيم الكورة'],[50,'خبير'],[30,'محلل'],[15,'أ
 function rankOf(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS[i][1]}return 'مشجع جديد'}
 function myPts(){if(STATS)return STATS.pts;var DD=(typeof D!=='undefined')?D:null;if(!DD)return 0;var s=0;Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){if(m.status!=='post')return;var p=preds[k+'_'+m.date+'_'+m.home];if(!p)return;var v=pts(p,m);if(v)s+=v})});return s}
 function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=locked(x.mid,x.t),done=m.status==='post',r=p?pts(p,m):null;if(done)return '';
-   h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
+   h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><span class="mt" style="font-size:10px;color:var(--mut);margin:0 2px">توقعك</span><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span></span><span>'
    +(done?'<span>'+msc(m)+(r!=null?' · <b class="ok">+'+r+'</b>':'')+'</span>'
      :lock?(adm&&Date.now()<x.t?(Date.now()>=x.t-900e3?'<button class="bt o" data-ro="'+x.mid+'" data-t="'+x.t+'">افتح</button>':'<button class="bt o" data-tg="'+x.mid+'">افتح</button>'):'')

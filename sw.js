@@ -1,6 +1,6 @@
 /* هتاف service worker: network-first, so the page is never stale; cache only for offline.
    v19: also receives goal alerts (web push) and shows them as notifications. */
-const V = 'hatef-v93'; /* squad-bumped */; /* clean-bumped */; /* favnews-bumped */; /* watch-bumped */; /* favst-bumped */; /* mx-bumped */; /* fast-bumped */; /* espnnote-bumped */; /* rmscroll-bumped */; /* home-bumped */; /* scrollfx-bumped */; /* perf-bumped */; /* motion-bumped */; /* pred-bumped */;
+const V = 'hatef-v94'; /* squad-bumped */; /* clean-bumped */; /* favnews-bumped */; /* watch-bumped */; /* favst-bumped */; /* mx-bumped */; /* fast-bumped */; /* espnnote-bumped */; /* rmscroll-bumped */; /* home-bumped */; /* scrollfx-bumped */; /* perf-bumped */; /* motion-bumped */; /* pred-bumped */;
 const META = 'hf-meta';
 const NTFY = 'https://ntfy.sh';
 self.addEventListener('install', () => self.skipWaiting());
