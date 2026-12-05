@@ -1,0 +1,55 @@
+name: ship-teams-swipe2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch swipe click guard
+        run: |
+          python3 - <<'PY'
+          p='swipe.js'
+          s=open(p,encoding='utf-8').read()
+          old="var h=function(ev){ev.stopPropagation();ev.preventDefault();document.removeEventListener('click',h,true)};"
+          new="var h=function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('#nav'))return;ev.stopPropagation();ev.preventDefault();document.removeEventListener('click',h,true)};"
+          if s.count(old)!=1:
+              raise SystemExit('swallow line not found: %d' % s.count(old))
+          open(p,'w',encoding='utf-8').write(s.replace(old,new))
+          print('swipe guard patched')
+          PY
+      - name: append skin pass 10
+        run: |
+          cat >> skin.css <<'XEOF2'
+          /* ---------- pass 10: favourite star badge in the teams grid ---------- */
+          #tgrid .g i.fav{width:16px!important;height:16px!important;min-width:0;background:transparent!important;
+           border:0!important;padding:0;top:9px;inset-inline-start:11px;display:block;text-align:center;
+           font-size:13px;line-height:16px;color:var(--y)}
+          XEOF2
+      - name: bump versions
+        run: |
+          python3 - <<'PY'
+          import re
+          s=open('index.html',encoding='utf-8').read()
+          a=s.count('swipe.js?v=1'); s=s.replace('swipe.js?v=1','swipe.js?v=2')
+          b=s.count('skin.css?v=5'); s=s.replace('skin.css?v=5','skin.css?v=6')
+          if a!=1 or b<1:
+              raise SystemExit('refs: swipe %d skin %d' % (a,b))
+          open('index.html','w',encoding='utf-8').write(s)
+          print('index refs', a, b)
+          t=open('sw.js',encoding='utf-8').read()
+          t2,c=re.subn(r'hatef-v\d+','hatef-v65',t)
+          if c==0:
+              raise SystemExit('no hatef-vN')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('sw bumped',c)
+          PY
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add swipe.js skin.css index.html sw.js
+          git commit -m "teams: star badge + swipe click guard" || echo "no changes"
+          git push
