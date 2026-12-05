@@ -70,3 +70,22 @@
  }
  setInterval(tick,700);
 })();
+/* pass26: live strip on every tab, fixed-height slot so nothing jumps */
+(function(){
+ var box=document.createElement('div');box.id='lvs';box.className='wrap lvs';
+ var main=document.querySelector('.wrap main');var wrap=main&&main.parentNode;
+ if(!wrap||!wrap.parentNode)return;
+ wrap.parentNode.insertBefore(box,wrap);
+ var last='';
+ function live(){var out=[];try{(LK||[]).forEach(function(k){((D.leagues[k]||{}).matches||[]).forEach(function(m){if(m.status==='in')out.push({k:k,m:m})})})}catch(e){}return out}
+ function draw(){
+  if(typeof D==='undefined'||!D||!D.leagues)return;
+  var a=live(),sig=a.map(function(x){return x.k+x.m.date+x.m.home+x.m.home_score+x.m.away_score+(x.m.detail||'')}).join('|');
+  if(sig===last)return;last=sig;
+  if(!a.length){box.innerHTML='<div class="lvn"><i></i>مفيش ماتشات لايف دلوقتي</div>';return}
+  box.innerHTML='<div class="lvr">'+a.map(function(x){var m=x.m,mid=x.k+'_'+m.date+'_'+m.home;
+   return '<button class="lvc" data-lv="'+esc(mid)+'"><span class="lvt">'+crest(m.home)+'<b>'+esc(m.home_ar)+'</b></span><span class="lvs2"><span class="lvsc"><em>'+m.home_score+'</em><i>:</i><em>'+m.away_score+'</em></span><u>'+esc(liveLabel(m))+'</u></span><span class="lvt">'+crest(m.away)+'<b>'+esc(m.away_ar)+'</b></span></button>'}).join('')+'</div>';
+ }
+ box.addEventListener('click',function(e){var b=e.target.closest('[data-lv]');if(b&&window.openMatch)openMatch(b.getAttribute('data-lv'))});
+ draw();setInterval(draw,1500);
+})();
