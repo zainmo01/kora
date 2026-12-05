@@ -49,3 +49,24 @@
  setInterval(tick,FAST);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(tick,300)});
 })();
+
+/* pass25: goal moment. Lights a card for one beat when a live score really goes up. */
+(function(){
+ var prev=null,pend=[];
+ function snap(){var o={};try{for(var k in D.leagues){var ms=(D.leagues[k]||{}).matches||[];for(var i=0;i<ms.length;i++){var m=ms[i];if(m.status==='in')o[k+'_'+m.date+'_'+m.home]=(m.home_score||0)+(m.away_score||0)}}}catch(e){}return o}
+ function mark(el){if(!el||el.querySelector(':scope>.gtag'))return false;el.classList.add('goalfx');var t=document.createElement('span');t.className='gtag';t.textContent='جول';el.appendChild(t);
+  setTimeout(function(){try{t.remove();el.classList.remove('goalfx')}catch(e){}},2600);return true}
+ function show(mid){
+  var done=false;
+  document.querySelectorAll('.m[data-m="'+mid+'"],.hero[data-m="'+mid+'"]').forEach(function(e){if(e.offsetParent!==null&&mark(e))done=true});
+  try{if(typeof CURM!=='undefined'&&CURM&&CURM.mid===mid){var s=document.querySelector('#sc-match .sc.n');if(s&&mark(s.closest('.hero')||s))done=true}}catch(e){}
+  return done}
+ function tick(){
+  if(typeof D==='undefined'||!D||!D.leagues)return;
+  var cur=snap();
+  if(prev){for(var k in cur){if(prev[k]!==undefined&&cur[k]>prev[k])pend.push({mid:k,t:Date.now()})}}
+  prev=cur;
+  pend=pend.filter(function(p){if(show(p.mid))return false;return Date.now()-p.t<4000});
+ }
+ setInterval(tick,700);
+})();

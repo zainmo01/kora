@@ -525,3 +525,10 @@ tr.tmrow:active{background:#f4f1e9}
 #sc-team .shead{padding-inline:max(16px,calc(50% - 540px))}
 #sc-search .shead,#sc-player .shead{padding-inline:max(16px,calc(50% - 410px))}
 @media(min-width:900px){#squadbox{max-width:none!important}#sc-team .sqgrid,#sc-player .sqgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}}
+
+/* pass25: goal moment */
+.goalfx{position:relative;animation:gfx 2.4s ease-out 1}
+@keyframes gfx{0%{box-shadow:0 0 0 0 rgba(215,255,70,0)}14%{box-shadow:0 0 0 3px var(--lime),0 10px 28px rgba(190,230,30,.45)}100%{box-shadow:0 0 0 0 rgba(215,255,70,0)}}
+.gtag{position:absolute;top:10px;inset-inline-start:12px;z-index:5;background:var(--lime);color:#1e2530;font-weight:800;font-size:12.5px;line-height:1;padding:5px 11px;border-radius:999px;pointer-events:none;animation:gtg 2.6s ease-out 1 forwards}
+@keyframes gtg{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.1)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.goalfx{animation:none}}
