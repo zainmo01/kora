@@ -1,0 +1,54 @@
+name: hdr-align
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: align the desktop header to the content column
+        run: |
+          python3 - <<'PY'
+          import re
+          css = """
+          /* ---------- pass 16: desktop header aligned to the content column ---------- */
+          @media(min-width:900px){
+           body header{padding:10px 22px 0}
+           header .wrap{max-width:1080px;width:100%;margin-inline:auto}
+           header .top{max-width:1036px;margin-inline:auto;padding:0 20px;gap:12px}
+           #nav{order:0;margin-inline:auto;padding:0;gap:2px;min-width:0}
+          }
+          @media(min-width:900px) and (max-width:1160px){
+           #nav button{padding:0 9px!important;font-size:13px!important;gap:6px!important}
+           #nav svg{width:17px!important;height:17px!important}
+          }
+          """
+          s=open('skin.css',encoding='utf-8').read()
+          if 'pass 16: desktop header aligned' in s:
+              print('css already there')
+          else:
+              open('skin.css','a',encoding='utf-8').write(css)
+              print('css appended')
+          i=open('index.html',encoding='utf-8').read()
+          n=i.count('skin.css?v=11')
+          if n<1:
+              raise SystemExit('skin ref not found')
+          i=i.replace('skin.css?v=11','skin.css?v=12')
+          open('index.html','w',encoding='utf-8').write(i)
+          print('refs',n)
+          t=open('sw.js',encoding='utf-8').read()
+          t2,c=re.subn(r'hatef-v\d+','hatef-v76',t)
+          if c==0:
+              raise SystemExit('no hatef-vN')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('sw',c)
+          PY
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add skin.css index.html sw.js
+          git commit -m "header: pill aligns to the content column on desktop" || echo "no changes"
+          git push
