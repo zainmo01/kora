@@ -1,0 +1,76 @@
+name: hero-score-fastlive
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: write fastlive part
+        run: |
+          cat > fastlive.part <<'JSEOF'
+
+          /* pass23: fast score refresh, only while a match is in play */
+          (function(){
+           var busy=false,FAST=15000;
+           function inLeagues(){var s={};try{for(var k in D.leagues){if(!ESPN_SLUG[k])continue;var ms=(D.leagues[k]||{}).matches||[];for(var i=0;i<ms.length;i++){if(ms[i].status==='in'){s[k]=1;break}}}}catch(e){}return Object.keys(s)}
+           function tick(){
+            if(document.hidden||busy||typeof D==='undefined'||!D||typeof LIVE==='undefined'||typeof applyLive!=='function')return;
+            var ks=inLeagues();if(!ks.length)return;
+            busy=true;
+            var now=new Date(),days=[ymd(now)];if(now.getUTCHours()<5)days.push(ymd(new Date(now.getTime()-864e5)));
+            var jobs=[];ks.forEach(function(k){days.forEach(function(dy){jobs.push([k,dy])})});
+            Promise.all(jobs.map(function(j){
+             return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[j[0]]+'/scoreboard?dates='+j[1]+'&limit=100')
+              .then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+            })).then(function(all){
+             var got=false;
+             all.forEach(function(d){if(!d)return;(d.events||[]).forEach(function(ev){
+              var comp=(ev.competitions||[])[0]||{},cs=comp.competitors||[];
+              var h=cs.filter(function(c){return c.homeAway==='home'})[0],a=cs.filter(function(c){return c.homeAway==='away'})[0];
+              if(!h||!a)return;var ty=(ev.status&&ev.status.type)||{},st=ty.state||'pre';
+              LIVE[ev.id]={st:st==='in'||st==='post'?st:'pre',hs:st==='pre'?null:(parseInt(h.score,10)||0),as:st==='pre'?null:(parseInt(a.score,10)||0),dt:ty.shortDetail||''};got=true})});
+             if(got&&applyLive()){
+              try{if(typeof CURM!=='undefined'&&CURM&&document.querySelector('.screen.on'))drawMatch();else if(!document.querySelector('.screen.on'))render();titleBadge()}catch(e){}
+             }
+            }).then(function(){busy=false},function(){busy=false});
+           }
+           setInterval(tick,FAST);
+           document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(tick,300)});
+          })();
+          JSEOF
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          import re
+          c=open('skin.css',encoding='utf-8').read()
+          if 'pass23' in c: raise SystemExit('css already applied')
+          open('skin.css','a',encoding='utf-8').write("""
+          /* pass23: hero score stays white and big */
+          .hero .hsc .msc{color:#fff!important;font-size:inherit!important;font-weight:800!important;gap:10px!important}
+          .hero .hsc .msc b{color:#fff!important;font-size:inherit!important;font-weight:800!important;min-width:0!important}
+          .hero .hsc .msc i{color:rgba(255,255,255,.7)!important;font-size:.6em!important;font-weight:800!important}
+          """)
+          i=open('index.html',encoding='utf-8').read()
+          if i.count('skin.css?v=18')!=2 or i.count('rt.js?v=1')!=1: raise SystemExit('refs')
+          i=i.replace('skin.css?v=18','skin.css?v=19').replace('rt.js?v=1','rt.js?v=2')
+          open('index.html','w',encoding='utf-8').write(i)
+          t=open('sw.js',encoding='utf-8').read()
+          t2,c2=re.subn(r'hatef-v\d+','hatef-v83',t)
+          if c2!=1: raise SystemExit('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          r=open('rt.js',encoding='utf-8').read()
+          if 'pass23' in r: raise SystemExit('rt already')
+          r=r.rstrip('\n')+"\n"+open('fastlive.part',encoding='utf-8').read()
+          open('rt.js','w',encoding='utf-8').write(r)
+          print('ok')
+          PY
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add index.html skin.css sw.js rt.js
+          git commit -m "hero score contrast, fast live refresh" || echo "no changes"
+          git push
