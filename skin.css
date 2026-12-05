@@ -544,3 +544,6 @@ tr.tmrow:active{background:#f4f1e9}
 .lvs2 u{text-decoration:none;font-size:10.5px;color:var(--r);font-weight:800}
 
 .lvsc{display:flex;align-items:center;gap:3px;direction:rtl}.lvsc i{font-style:normal;opacity:.5}.lvs2 u{white-space:nowrap}
+
+/* pass28 */
+.lvt em{font-style:normal;font-weight:800;font-size:16px;min-width:12px;text-align:center}.lvs2{min-width:30px}

@@ -84,7 +84,7 @@
   if(sig===last)return;last=sig;
   if(!a.length){box.innerHTML='<div class="lvn"><i></i>مفيش ماتشات لايف دلوقتي</div>';return}
   box.innerHTML='<div class="lvr">'+a.map(function(x){var m=x.m,mid=x.k+'_'+m.date+'_'+m.home;
-   return '<button class="lvc" data-lv="'+esc(mid)+'"><span class="lvt">'+crest(m.home)+'<b>'+esc(m.home_ar)+'</b></span><span class="lvs2"><span class="lvsc"><em>'+m.home_score+'</em><i>:</i><em>'+m.away_score+'</em></span><u>'+esc(liveLabel(m))+'</u></span><span class="lvt">'+crest(m.away)+'<b>'+esc(m.away_ar)+'</b></span></button>'}).join('')+'</div>';
+   return '<button class="lvc" data-lv="'+esc(mid)+'"><span class="lvt">'+crest(m.home)+'<b>'+esc(m.home_ar)+'</b><em dir="ltr">'+m.home_score+'</em></span><span class="lvs2"><u>'+esc(liveLabel(m))+'</u></span><span class="lvt">'+crest(m.away)+'<b>'+esc(m.away_ar)+'</b><em dir="ltr">'+m.away_score+'</em></span></button>'}).join('')+'</div>';
  }
  box.addEventListener('click',function(e){var b=e.target.closest('[data-lv]');if(b&&window.openMatch)openMatch(b.getAttribute('data-lv'))});
  draw();setInterval(draw,1500);
