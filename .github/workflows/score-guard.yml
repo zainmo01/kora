@@ -1,0 +1,52 @@
+name: score-guard
+on:
+  push:
+    paths: ['index.html','skin.css','*.js','data.json']
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install
+        run: npm i --no-save puppeteer-core
+      - name: write guard
+        run: |
+          cat > guard.mjs <<'JSEOF'
+          import puppeteer from 'puppeteer-core';
+          const BASE=process.argv[2]||'http://localhost:8080/';
+          const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+          const p=await b.newPage();await p.setViewport({width:1000,height:900});
+          await p.goto(BASE+'?guard='+Date.now(),{waitUntil:'networkidle2',timeout:60000});
+          await p.waitForFunction('typeof D!=="undefined"&&D&&D.leagues',{timeout:30000});
+          const res=await p.evaluate(()=>{
+           const ms=[];for(const k in D.leagues)for(const m of (D.leagues[k].matches||[]))if(m.status==='in'||m.status==='post'){if(!m.mid)m.mid=k+'_'+m.date+'_'+m.home;ms.push(m)}
+           const out={total:ms.length,rowOk:0,heroOk:0,bad:[]};
+           const X=(root,name)=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.textContent.includes(name)){const r=document.createRange();r.selectNodeContents(n);const q=r.getBoundingClientRect();if(q.width)return q.x+q.width/2}}return null};
+           const chk=(root,m,tag)=>{const s=root.querySelector('.msc');if(!s){out.bad.push(tag+' no score '+m.home_ar);return}
+            const bs=s.querySelectorAll('b'),hx=X(root,m.home_ar),ax=X(root,m.away_ar);
+            if(hx==null||ax==null||Math.abs(hx-ax)<2){out.bad.push(tag+' cannot locate teams '+m.home_ar+' v '+m.away_ar);return}
+            const a=bs[0].getBoundingClientRect(),c=bs[1].getBoundingClientRect();
+            const right=a.x>c.x?bs[0]:bs[1],left=a.x>c.x?bs[1]:bs[0];
+            const hd=hx>ax?right:left,ad=hx>ax?left:right;
+            if(hd.textContent!=String(m.home_score)||ad.textContent!=String(m.away_score))out.bad.push(tag+' MIRRORED/WRONG '+m.home_ar+' '+m.home_score+'-'+m.away_score+' '+m.away_ar+' shows '+hd.textContent+'/'+ad.textContent);
+            else out[tag+'Ok']++};
+           const box=document.createElement('div');box.style.cssText='position:fixed;left:0;top:0;width:700px;z-index:99999;background:#fff';document.body.appendChild(box);
+           for(const m of ms){box.innerHTML='<div class="card">'+matchRow(m)+'</div>';chk(box,m,'row')}
+           const hs=document.querySelectorAll('.hero');
+           for(const m of ms){const t=document.createElement('div');document.body.appendChild(t);const old=document.querySelector('#hero');
+            try{const save=old.innerHTML;heroCard([m]);box.innerHTML=old.innerHTML;old.innerHTML=save;const h=box.querySelector('.hero');if(h)chk(box,m,'hero')}catch(e){out.bad.push('hero error '+e.message);break}t.remove()}
+           return out});
+          console.log(JSON.stringify({total:res.total,rowOk:res.rowOk,heroOk:res.heroOk,bad:res.bad.slice(0,20),nbad:res.bad.length}));
+          await b.close();
+          process.exit(res.bad.length||res.rowOk!==res.total?1:0);
+          JSEOF
+      - name: serve and check every finished or live score against its home and away team
+        run: |
+          python3 -m http.server 8080 >/dev/null 2>&1 &
+          sleep 2
+          CHROME=$(which google-chrome) node guard.mjs http://localhost:8080/
