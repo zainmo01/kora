@@ -29,6 +29,6 @@
   var iv=setInterval(function(){
     var now=Date.now();
     if(ready()){if(!seen)seen=now}else{seen=0}
-    if((seen&&now-seen>=260&&now-t0>=600)||now-t0>=4000){clearInterval(iv);hide()}
+    if((seen&&now-seen>=260&&now-t0>=1000)||now-t0>=4000){clearInterval(iv);hide()}
   },40);
 })();
