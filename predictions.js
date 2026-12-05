@@ -273,7 +273,7 @@ function listHtml(){var q=nrm(sq),h='';
  if(q){var R=ms(30).filter(function(x){return x.m.status!=='post'&&nrm(x.m.home_ar+' '+x.m.away_ar).indexOf(q)>=0}).slice(0,40);
   if(!R.length)return '<p style="color:var(--mut)">مفيش ماتش بالاسم ده</p>';
   return R.map(function(x){return '<div class="ct" style="margin:8px 0 2px"><span>'+(LF[x.lg]||x.lg)+'</span></div>'+card(x)}).join('')}
- var g={},nw=Date.now();ms().forEach(function(x){if(isDef(x)&&nw<x.t-900e3)(g[x.lg]=g[x.lg]||[]).push(x)});
+ var g={},nw=Date.now();ms().forEach(function(x){if(isDef(x)&&(nw<x.t-900e3||preds[x.mid]))(g[x.lg]=g[x.lg]||[]).push(x)});
  var ks=ORDER.filter(function(k){return g[k]});Object.keys(g).forEach(function(k){if(ks.indexOf(k)<0)ks.push(k)});
  ks.forEach(function(k){var c=g[k].map(card).join('');if(c)h+='<h3>'+(LF[k]||k)+'</h3>'+c});
  return h||'<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>'}
@@ -287,7 +287,11 @@ function wc(root){
  root.querySelectorAll('[data-sv]').forEach(function(x){x.onclick=function(){var mid=x.dataset.sv,ins=root.querySelectorAll('input[data-m="'+mid+'"]'),A=ins[0].value,H=ins[1].value;
   if(A===''||H===''||isNaN(A)||isNaN(H))return;var it=ms(30).filter(function(z){return z.mid===mid})[0];if(!it)return;x.textContent='...';
   save(mid,it.m,+H,+A).then(function(ok){x.textContent=ok?'تم ✓':'حاول تاني';if(!ok)x.disabled=false})}})}
-function fxView(){var f=fxn();return '<h3>الدوريات الأساسية في توقعاتي</h3><div class="sub" style="flex-wrap:wrap">'+ORDER.map(function(k){return '<button data-fl="'+k+'" style="min-width:48%" class="'+(f.l.indexOf(k)>=0?'on':'')+'"'+((k==='eng'||k==='egy')?' disabled':'')+'>'+LF[k]+'</button>'}).join('')+'</div><div class="ct"><span>الإنجليزي والمصري ثابتين وأول حاجة. الماتشات المثبتة: <b class="n">'+f.pin.length+'</b> · المخفية: <b class="n">'+f.hide.length+'</b></span></div>'+(FXERR?'<div class="ct" style="color:var(--g)"><span>تحتاج تحديث القاعدة</span></div>':'')}
+function fxView(){var f=fxn();
+ var rows=ORDER.map(function(k){var on=f.l.indexOf(k)>=0,fx=(k==='eng'||k==='egy');
+  return '<button class="fxr'+(on?' on':'')+'" data-fl="'+k+'"'+(fx?' disabled':'')+'><span>'+LF[k]+'</span>'+(fx?'<i class="tag">ثابت</i>':'<i class="ck">'+(on?'✓':'+')+'</i>')+'</button>'}).join('');
+ return '<h3>الدوريات الأساسية في توقعاتي</h3><div class="fxl">'+rows+'</div><div class="ct"><span>الإنجليزي والمصري ثابتين وأول حاجة · الماتشات المثبتة: <b class="n">'+f.pin.length+'</b> · المخفية: <b class="n">'+f.hide.length+'</b></span></div>'+(FXERR?'<div class="ct" style="color:var(--g)"><span>تحتاج تحديث القاعدة</span></div>':'')}
+function fixScroll(){try{var p=document.getElementById('pd');if(!p)return;var hd=document.querySelector('header');var off=(hd?hd.offsetHeight:0)+14;var y=p.getBoundingClientRect().top+window.pageYOffset-off;if(window.pageYOffset>y)window.scrollTo(0,y)}catch(e){}}
 function draw(){if(window.PRED_Q){sq=window.PRED_Q;window.PRED_Q='';tab='m'}
  var el=$('pd');if(!el)return;var u=me(),adm=isAdmin();try{hdrDraw(u)}catch(e){}
  try{rebuildCta()}catch(e){}
@@ -316,7 +320,7 @@ function draw(){if(window.PRED_Q){sq=window.PRED_Q;window.PRED_Q='';tab='m'}
   else{h+=dash()+'<input class="pin" id="pq" placeholder="دوّر على ماتش أو فريق" value="'+esc(sq)+'"><div id="pdl">'+listHtml()+'</div>'}
  var foc=document.activeElement&&document.activeElement.id==='pq',focA=document.activeElement&&document.activeElement.id==='apq';
  el.innerHTML=h;var po=$('po');if(po)po.onclick=signOut;
- el.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;if(tab==='ad')ADM=undefined;draw();(tab==='l'?loadBoard():tab==='ad'?loadAdmin():Promise.resolve()).then(draw)}});
+ el.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;if(tab==='ad')ADM=undefined;draw();(tab==='l'?loadBoard():tab==='ad'?loadAdmin():Promise.resolve()).then(draw);fixScroll()}});
  el.querySelectorAll('[data-per]').forEach(function(x){x.onclick=function(){per=x.dataset.per;draw();loadBoard().then(draw)}});
  var ls=$('lgs');if(ls)ls.onchange=function(){lgf=ls.value;draw();loadBoard().then(draw)};
  el.querySelectorAll('[data-u]').forEach(function(x){x.onclick=function(){openProf(x.dataset.u)}});

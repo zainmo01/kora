@@ -424,3 +424,35 @@ tr.tmrow:active{background:#f4f1e9}
  #nav button{padding:0 9px!important;font-size:13px!important;gap:6px!important}
  #nav svg{width:17px!important;height:17px!important}
 }
+/* ---------- pass 17: predictions tab polish + header tab indicator ---------- */
+@media(min-width:900px){
+ #nav button{position:relative;border:0!important}
+ #nav button.on::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;background:var(--lime)}
+}
+@media(min-width:900px) and (max-width:1160px){
+ #nav button.on::after{left:9px;right:9px}
+}
+.pd .fxl{display:grid;gap:8px;margin:2px 0 10px}
+@media(min-width:900px){.pd .fxl{grid-template-columns:1fr 1fr;gap:8px 10px}}
+.pd .fxr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 18px;
+ border:1px solid var(--line);border-radius:var(--pill);background:#fff;color:var(--ink);font:800 13.5px/1 inherit;cursor:pointer}
+.pd .fxr .ck{font-size:14px;font-weight:800;color:var(--mut)}
+.pd .fxr.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pd .fxr.on .ck{color:var(--lime)}
+.pd .fxr[disabled]{background:#fff;border-color:var(--line);color:var(--mut);cursor:default}
+.pd .fxr .tag{font-size:10.5px;font-weight:800;color:var(--mut);background:var(--chip);border-radius:999px;padding:4px 9px}
+.pd .fxr.on .tag{background:rgba(255,255,255,.16);color:#fff}
+.pd .dg{gap:8px}
+.pd .dg>div{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:74px;background:#fff;border:1px solid var(--line);border-radius:var(--rad3);padding:10px 6px}
+.pd .dg b{font-size:19px;line-height:1.1;font-weight:800}
+.pd .dg span{font-size:11.5px;font-weight:700;color:var(--mut)}
+.pd h3{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--mut);margin:18px 0 8px}
+.pd h3::before{content:"";flex:0 0 auto;width:4px;height:14px;border-radius:2px;background:var(--lime)}
+.pd .lb{background:#fff;border:1px solid var(--line);border-radius:var(--rad3);padding:11px 12px;margin-bottom:6px;align-items:center}
+.pd .lb.me{background:var(--ink);border-color:var(--ink);color:#fff}
+.pd .lb .pts{font-size:13.5px}
+.pd .tabs{padding:5px;gap:4px}
+.pd .tabs button{padding:10px 10px;font-weight:800}
+.pd .ad2{padding:10px 2px}
+.pd .db .dh{margin-bottom:12px}
+.pd .db .dh b{font-size:19px}
