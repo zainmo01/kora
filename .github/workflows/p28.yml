@@ -1,0 +1,42 @@
+name: p28
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          a=r"""return '<button class="lvc" data-lv="'+esc(mid)+'"><span class="lvt">'+crest(m.home)+'<b>'+esc(m.home_ar)+'</b></span><span class="lvs2"><span class="lvsc"><em>'+m.home_score+'</em><i>:</i><em>'+m.away_score+'</em></span><u>'+esc(liveLabel(m))+'</u></span><span class="lvt">'+crest(m.away)+'<b>'+esc(m.away_ar)+'</b></span></button>'"""
+          b=r"""return '<button class="lvc" data-lv="'+esc(mid)+'"><span class="lvt">'+crest(m.home)+'<b>'+esc(m.home_ar)+'</b><em dir="ltr">'+m.home_score+'</em></span><span class="lvs2"><u>'+esc(liveLabel(m))+'</u></span><span class="lvt">'+crest(m.away)+'<b>'+esc(m.away_ar)+'</b><em dir="ltr">'+m.away_score+'</em></span></button>'"""
+          s=open('rt.js',encoding='utf-8').read()
+          if s.count(a)!=1: raise SystemExit('needle')
+          open('rt.js','w',encoding='utf-8').write(s.replace(a,b))
+          open('skin.css','a',encoding='utf-8').write("\n/* pass28 */\n.lvt em{font-style:normal;font-weight:800;font-size:16px;min-width:12px;text-align:center}.lvs2{min-width:30px}\n")
+          i=open('index.html',encoding='utf-8').read()
+          m1=re.findall(r'skin\.css\?v=(\d+)',i);m2=re.findall(r'rt\.js\?v=(\d+)',i)
+          if len(m1)!=2 or len(set(m1))!=1 or len(m2)!=1: raise SystemExit('refs')
+          i=i.replace('skin.css?v='+m1[0],'skin.css?v=%d'%(int(m1[0])+1)).replace('rt.js?v='+m2[0],'rt.js?v=%d'%(int(m2[0])+1))
+          open('index.html','w',encoding='utf-8').write(i)
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: raise SystemExit('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check rt.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add index.html rt.js skin.css sw.js
+          git commit -m "live strip scores per team" || echo "no changes"
+          git push
