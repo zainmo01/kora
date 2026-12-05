@@ -247,7 +247,7 @@ function rc(mid,btn){btn.textContent='...';btn.disabled=true;
 function ro(mid,t,btn){if(!(Date.now()>=t-900e3&&Date.now()<t))return;btn.textContent='...';btn.disabled=true;
  rpc('admin_reopen',{p_mid:mid}).then(function(){REOP[mid]=t;delete CLOSED[mid];delete CROWD[mid];draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
 function cr(n){try{return (typeof crest==='function')?crest(n):''}catch(e){return ''}}
-function msc(m){return '<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>'}
+function msc(m){return '<span class="msc"><b dir="ltr">'+m.home_score+'</b><i>:</i><b dir="ltr">'+m.away_score+'</b></span>'}
 function pkc(m,h,a){if(!m)return '<span class="sc n">'+h+' - '+a+'</span>';return '<span class="pkx"><span class="pp">'+cr(m.home_ar)+'<b class="n">'+h+'</b></span><i class="n">:</i><span class="pp"><b class="n">'+a+'</b>'+cr(m.away_ar)+'</span></span>'}
 var RANKS=[[100,'حكيم الكورة'],[50,'خبير'],[30,'محلل'],[15,'ألتراس'],[5,'مشجع متحمس'],[0,'مشجع جديد']];
 function rankOf(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS[i][1]}return 'مشجع جديد'}

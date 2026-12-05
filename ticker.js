@@ -9,6 +9,7 @@ css.textContent='#tk{overflow:hidden;background:var(--g);color:#fff;height:26px;
 +'#tk b{padding:0 10px;font-size:12px;font-weight:800;opacity:.72}'
 +'#tk span{padding:0 10px;font-size:12.5px;font-weight:700}'
 +'#tk i{font-style:normal;opacity:.45;font-size:9px}'
++'#tk .tr{display:inline-flex;direction:rtl;gap:6px;align-items:center;padding:0 10px;font-size:12.5px;font-weight:700}#tk .tr em{font-style:normal;font-weight:800}#tk .tr u{text-decoration:none;opacity:.6}'
 ;
 document.head.appendChild(css);
 var box=document.createElement('div');box.id='tk';box.innerHTML='<div class="r"></div>';
@@ -25,7 +26,7 @@ function items(){
  if(sc.length){out.push('h|هدافين مصر');sc.forEach(function(s){var nm=(typeof pn==='function')?pn(s.n):s.n;out.push('i|'+nm+' '+s.g)})}
  for(var k in L){(L[k].matches||[]).forEach(function(m){all.push({m:m,t:new Date(m.date).getTime()})})}
  var res=all.filter(function(x){return x.m.status==='post'&&x.m.home_score!=null}).sort(function(a,b){return b.t-a.t}).slice(0,8);
- if(res.length){out.push('h|آخر النتائج');res.forEach(function(x){out.push('i|'+x.m.home_ar+' '+x.m.home_score+' - '+x.m.away_score+' '+x.m.away_ar)})}
+ if(res.length){out.push('h|آخر النتائج');res.forEach(function(x){out.push('r|'+x.m.home_ar+'|'+x.m.home_score+'|'+x.m.away_score+'|'+x.m.away_ar)})}
  var up=all.filter(function(x){return x.m.status==='pre'&&x.t>now-6e5}).sort(function(a,b){return a.t-b.t}).slice(0,8);
  if(up.length){out.push('h|بعد كده');up.forEach(function(x){out.push('i|'+x.m.home_ar+' × '+x.m.away_ar+' '+hm(x.t))})}
  return out.length>2?out:null;
@@ -33,7 +34,7 @@ function items(){
 function render(){
  var it=items();if(!it)return;
  var sig=it.join('|');if(sig===last)return;last=sig;
- var html=it.map(function(x){var p=x.indexOf('|'),t=x.slice(0,p),v=x.slice(p+1);return t==='h'?'<b>'+esc(v)+'</b>':'<span>'+esc(v)+'</span><i>•</i>'}).join('');
+ var html=it.map(function(x){var p=x.indexOf('|'),t=x.slice(0,p),v=x.slice(p+1);if(t==='r'){var q=v.split('|');return '<span class="tr"><bdi>'+esc(q[0])+'</bdi><em dir="ltr">'+esc(q[1])+'</em><u>-</u><em dir="ltr">'+esc(q[2])+'</em><bdi>'+esc(q[3])+'</bdi></span><i>•</i>'}return t==='h'?'<b>'+esc(v)+'</b>':'<span>'+esc(v)+'</span><i>•</i>'}).join('');
  rail.innerHTML=html+html;W=0;X=0;
 }
 function vis(){box.style.display='flex'}

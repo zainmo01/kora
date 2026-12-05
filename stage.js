@@ -29,9 +29,9 @@ window.KO=function(k){
    var rows=t.legs.map(function(m){
     var fin=(m.status==='post'||m.status==='in')&&m.home_score!=null;
     if(m.home===t.a){ga+=m.home_score||0;gb+=m.away_score||0}else{gb+=m.home_score||0;ga+=m.away_score||0}
-    return '<div class="rowst"><b>'+esc(m.home_ar)+' × '+esc(m.away_ar)+'</b><span>'+(fin?'<span class="n">'+m.away_score+' - '+m.home_score+'</span>'+(m.status==='in'?' · جاري':''):'<span class="n">'+new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(m.date))+'</span>')+'</span></div>'}).join('');
+    return '<div class="rowst"><b class="sgt"><bdi>'+esc(m.home_ar)+'</bdi>'+(fin?'<em dir="ltr">'+m.home_score+'</em>':'')+'<i>×</i>'+(fin?'<em dir="ltr">'+m.away_score+'</em>':'')+'<bdi>'+esc(m.away_ar)+'</bdi></b><span>'+(fin?(m.status==='in'?'جاري':'انتهت'):'<span class="n">'+new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(m.date))+'</span>')+'</span></div>'}).join('');
    var tot='';
-   if(t.legs.length>1&&t.legs.some(function(m){return m.home_score!=null}))tot='<div class="rowst"><b>المجموع</b><span><span class="n">'+gb+' - '+ga+'</span></span></div>';
+   if(t.legs.length>1&&t.legs.some(function(m){return m.home_score!=null}))tot='<div class="rowst"><b>المجموع</b><span class="sgt"><bdi>'+esc(t.aa)+'</bdi><em dir="ltr">'+ga+'</em><i>-</i><em dir="ltr">'+gb+'</em><bdi>'+esc(t.ba)+'</bdi></span></div>';
    var win='';
    if(done){if(ga>gb)win=t.aa;else if(gb>ga)win=t.ba;
     win=win?'<div class="rowst"><b>تأهل</b><span>'+esc(win)+'</span></div>':'<div class="rowst"><b>تعادل في المجموع</b><span>ركلات ترجيح</span></div>'}

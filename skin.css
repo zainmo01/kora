@@ -547,3 +547,6 @@ tr.tmrow:active{background:#f4f1e9}
 
 /* pass28 */
 .lvt em{font-style:normal;font-weight:800;font-size:16px;min-width:12px;text-align:center}.lvs2{min-width:30px}
+
+/* pass29 */
+.sgt{display:inline-flex;direction:rtl;gap:6px;align-items:center}.sgt em{font-style:normal;font-weight:800}.sgt i{font-style:normal;opacity:.55}
