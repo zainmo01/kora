@@ -247,6 +247,7 @@ function rc(mid,btn){btn.textContent='...';btn.disabled=true;
 function ro(mid,t,btn){if(!(Date.now()>=t-900e3&&Date.now()<t))return;btn.textContent='...';btn.disabled=true;
  rpc('admin_reopen',{p_mid:mid}).then(function(){REOP[mid]=t;delete CLOSED[mid];delete CROWD[mid];draw()}).catch(function(){btn.disabled=false;btn.textContent='تحتاج تحديث القاعدة'})}
 function cr(n){try{return (typeof crest==='function')?crest(n):''}catch(e){return ''}}
+function msc(m){return '<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>'}
 function pkc(m,h,a){if(!m)return '<span class="sc n">'+h+' - '+a+'</span>';return '<span class="pkx"><span class="pp">'+cr(m.home_ar)+'<b class="n">'+h+'</b></span><i class="n">:</i><span class="pp"><b class="n">'+a+'</b>'+cr(m.away_ar)+'</span></span>'}
 var RANKS=[[100,'حكيم الكورة'],[50,'خبير'],[30,'محلل'],[15,'ألتراس'],[5,'مشجع متحمس'],[0,'مشجع جديد']];
 function rankOf(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS[i][1]}return 'مشجع جديد'}
@@ -254,7 +255,7 @@ function myPts(){if(STATS)return STATS.pts;var DD=(typeof D!=='undefined')?D:nul
 function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=locked(x.mid,x.t),done=m.status==='post',r=p?pts(p,m):null;if(done)return '';
    h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
    +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span></span><span>'
-   +(done?'<span class="n">'+m.away_score+' - '+m.home_score+(r!=null?' · <b class="ok">+'+r+'</b>':'')+'</span>'
+   +(done?'<span>'+msc(m)+(r!=null?' · <b class="ok">+'+r+'</b>':'')+'</span>'
      :lock?(adm&&Date.now()<x.t?(Date.now()>=x.t-900e3?'<button class="bt o" data-ro="'+x.mid+'" data-t="'+x.t+'">افتح</button>':'<button class="bt o" data-tg="'+x.mid+'">افتح</button>'):'')
      :'<button class="bt" data-sv="'+x.mid+'">حفظ</button>'+(adm?(reop(x.mid,x.t)?' <button class="bt o" data-rc="'+x.mid+'">اقفل</button>':' <button class="bt o" data-tg="'+x.mid+'">اقفل</button>'):''))
    +'</span></div>'
@@ -319,8 +320,8 @@ function draw(){if(window.PRED_Q){sq=window.PRED_Q;window.PRED_Q='';tab='m'}
   if(STATS&&STATS.todayN)h+='<div class="bx" style="display:flex;justify-content:space-between"><span>النهارده · <b class="n">'+STATS.todayN+'</b> ماتش</span><b class="n" style="color:var(--g)">'+(STATS.today>0?'+':'')+STATS.today+' نقطة</b></div>';
   if(!FF.length)h+='<p style="color:var(--mut)">لسه مفيش توقعات خلصت</p>';
   FF.forEach(function(x){var m=x.m;
-   h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc n" style="font-weight:800">'+m.home_score+' - '+m.away_score+'</span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
-   +'<div class="mt"><span>توقعك '+pkc(x.m,x.p.h,x.p.a)+'</span><span>'+(x.r===3?'<b class="ok n">+3 دقيق</b>':x.r===1?'<b class="ok n">+1 فايز</b>':'<span class="n" style="color:var(--mut)">0</span>')+'</span></div>'+extra(x.mid,m,x.t)+'</div>'})}
+   h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span>'+msc(m)+'<span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
+   +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span> · قفل <bdi dir="ltr">'+hm(x.t-900e3)+'</bdi></span></div>'+'<div class="mt"><span>توقعك '+pkc(x.m,x.p.h,x.p.a)+'</span><span>'+(x.r===3?'<b class="ok n">+3 دقيق</b>':x.r===1?'<b class="ok n">+1 فايز</b>':'<span class="n" style="color:var(--mut)">0</span>')+'</span></div>'+extra(x.mid,m,x.t)+'</div>'})}
   else{h+=dash()+'<input class="pin" id="pq" placeholder="دوّر على ماتش أو فريق" value="'+esc(sq)+'"><div id="pdl">'+listHtml()+'</div>'}
  var foc=document.activeElement&&document.activeElement.id==='pq',focA=document.activeElement&&document.activeElement.id==='apq';
  el.innerHTML=h;var po=$('po');if(po)po.onclick=signOut;

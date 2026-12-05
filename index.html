@@ -567,7 +567,7 @@ main{padding:18px 20px 28px}
 .sql{grid-area:l;align-self:start;font-size:16px}
 .sqi.no b{font-size:24px}.sqi:not(.no) b{display:none}
 .sqwrap{gap:20px}
-</style><style>header .wt{display:none!important}header .mk{width:42px;height:42px}</style><link rel="stylesheet" href="skin.css?v=16">
+</style><style>header .wt{display:none!important}header .mk{width:42px;height:42px}</style><link rel="stylesheet" href="skin.css?v=17">
 </head>
 <body>
 <div class="tifo"></div>
@@ -1512,7 +1512,7 @@ function liveLabel(m){const d=String(m.detail||'');if(/^(HT|half)/i.test(d))retu
 function matchRow(m){
   const done=m.status==='post',live=m.status==='in';
   let mid;
-  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st">'+(live?liveLabel(m):'انتهت')+'</div></div>';
+  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+'<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>'+'</div><div class="st">'+(live?liveLabel(m):'انتهت')+'</div></div>';
   else mid='<div class="mid"><div class="t n">'+hm(m.date)+'</div></div>';
   const hw=done&&m.home_score>m.away_score,aw=done&&m.away_score>m.home_score;
   return '<button class="m" data-m="'+m.mid+'"><div class="tm '+(hw?'win':aw?'lose':'')+'">'+crest(m.home)+'<span class="nm">'+esc(m.home_ar)+'</span></div>'+mid+
@@ -1525,7 +1525,7 @@ function heroCard(ms){
   if(!m){const p=ms.filter(x=>x.status==='post');m=p[p.length-1];label='آخر ماتش'}
   if(!m){el.innerHTML='';return}
   const done=m.status==='post';
-  const c=(m.status==='in'||done)?'<b>'+m.away_score+'</b><span>-</span><b>'+m.home_score+'</b>':'<div class="tm2">'+hmParts(m.date)+'</div>';
+  const c=(m.status==='in'||done)?'<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>':'<div class="tm2">'+hmParts(m.date)+'</div>';
   const sub=(m.status==='in'||done)?'':'';
   el.innerHTML='<div class="hero" data-m="'+m.mid+'"><div class="arcs"></div><svg class="bunting" width="100%" height="15" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="bt" width="22" height="15" patternUnits="userSpaceOnUse"><path d="M1 0L11 14L21 0Z" fill="#ffffff" opacity=".17"/></pattern></defs><rect width="100%" height="15" fill="url(#bt)"/></svg>'+
    '<div class="htag'+(live?' live':'')+'"><i></i>'+label+'</div>'+
@@ -1577,7 +1577,7 @@ function openTeam(name){
     h+='<div class="sect">آخر النتايج</div><div class="card">'+past.map(m=>{
       const won=(m.home===name&&m.home_score>m.away_score)||(m.away===name&&m.away_score>m.home_score);
       const draw=m.home_score===m.away_score;
-      return '<button class="m" data-m="'+m.mid+'"><div class="tm">'+crest(m.home)+'<span class="nm">'+esc(m.home_ar)+'</span></div><div class="mid"><div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st" style="color:'+(draw?'var(--mut)':won?'var(--g)':'var(--r)')+'">'+(draw?'تعادل':won?'فوز':'خسارة')+'</div></div><div class="tm a">'+crest(m.away)+'<span class="nm">'+esc(m.away_ar)+'</span></div></button>'}).join('')+'</div>';
+      return '<button class="m" data-m="'+m.mid+'"><div class="tm">'+crest(m.home)+'<span class="nm">'+esc(m.home_ar)+'</span></div><div class="mid"><div class="sc n">'+'<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>'+'</div><div class="st" style="color:'+(draw?'var(--mut)':won?'var(--g)':'var(--r)')+'">'+(draw?'تعادل':won?'فوز':'خسارة')+'</div></div><div class="tm a">'+crest(m.away)+'<span class="nm">'+esc(m.away_ar)+'</span></div></button>'}).join('')+'</div>';
   }
   const news=((D.team_news||{})[name])||[];
   if(news.length){
@@ -1720,7 +1720,7 @@ function drawMatch(){
   const comp=(s&&s.header&&((s.header.competitions||[])[0]))||{};
   const clock=(comp.status&&comp.status.displayClock)||'';
   let c;
-  if(done||live)c='<div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st'+(live?' live':'')+'">'+(live?(clock||'جاري الآن'):'انتهت')+'</div>';
+  if(done||live)c='<div class="sc n">'+'<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>'+'</div><div class="st'+(live?' live':'')+'">'+(live?(clock||'جاري الآن'):'انتهت')+'</div>';
   else c='<div class="t n">'+hm(m.date)+'</div><div class="st">'+full(m.date)+'</div>';
   let tvln='';if(!done){const tvs=(m.tv||[]).filter(Boolean);tvln='<div style="margin:0 0 8px;padding:9px 12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700">'+(tvs.length?'القناة: '+esc(tvs.join(' · ')):'القناة الناقلة: لسه مش معلنة')+'</div>'}
   let h=tvln+'<div class="scorebox"><div class="side">'+crest(m.home)+esc(m.home_ar)+'</div><div class="c">'+c+'</div><div class="side">'+crest(m.away)+esc(m.away_ar)+'</div></div>';
@@ -1895,7 +1895,7 @@ function scorers(){
 function matchRow(m){
   const done=m.status==='post',live=m.status==='in';
   let mid;
-  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+m.away_score+' - '+m.home_score+'</div><div class="st">'+(live?liveLabel(m):'انتهت')+'</div></div>';
+  if(done||live)mid='<div class="mid'+(live?' live':'')+'"><div class="sc n">'+'<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>'+'</div><div class="st">'+(live?liveLabel(m):'انتهت')+'</div></div>';
   else mid='<div class="mid"><div class="t n">'+hm(m.date)+'</div><div class="cd" data-cd="'+m.date+'">'+cdTextOf(m.date)+'</div></div>';
   const hw=done&&m.home_score>m.away_score,aw=done&&m.away_score>m.home_score;
   return '<button class="m" data-m="'+m.mid+'"><div class="tm '+(hw?'win':aw?'lose':'')+'">'+crest(m.home)+'<span class="nm">'+esc(m.home_ar)+'</span></div>'+mid+
@@ -1909,7 +1909,7 @@ function heroCard(ms){
   if(!m){const p=ms.filter(x=>x.status==='post');m=p[p.length-1];label='آخر ماتش'}
   if(!m){el.innerHTML='';return}
   const done=m.status==='post';
-  const c=(m.status==='in'||done)?'<b>'+m.away_score+'</b><span>-</span><b>'+m.home_score+'</b>':'<div class="tm2">'+hmParts(m.date)+'</div>';
+  const c=(m.status==='in'||done)?'<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>':'<div class="tm2">'+hmParts(m.date)+'</div>';
   const cd=(!done&&m.status!=='in')?cdTextOf(m.date):'';
   el.innerHTML='<div class="hero" data-m="'+m.mid+'"><div class="arcs"></div><svg class="bunting" width="100%" height="15" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="bt" width="22" height="15" patternUnits="userSpaceOnUse"><path d="M1 0L11 14L21 0Z" fill="#ffffff" opacity=".17"/></pattern></defs><rect width="100%" height="15" fill="url(#bt)"/></svg>'+
    '<div class="htag'+(live?' live':'')+'"><i></i>'+label+'</div>'+
@@ -2446,7 +2446,7 @@ matches();
 .nw .tn2{font-size:12.5px;margin-bottom:2px}
 </style>
 <script src="push.js"></script>
-<script src="pred-config.js"></script><script src="predictions.js?v=20"></script><script src="motion.js"></script><script src="home.js?v=3"></script><script src="fast.js"></script><script src="mx.js"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=3"></script><script src="fan.js?v=2"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=2"></script><script src="hero2.js?v=2"></script><script src="logohome.js?v=1"></script><script src="rt.js?v=1"></script><link rel="stylesheet" href="skin.css?v=16" data-skin-tail="1">
+<script src="pred-config.js"></script><script src="predictions.js?v=21"></script><script src="motion.js"></script><script src="home.js?v=3"></script><script src="fast.js"></script><script src="mx.js"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=3"></script><script src="fan.js?v=2"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=2"></script><script src="hero2.js?v=2"></script><script src="logohome.js?v=1"></script><script src="rt.js?v=1"></script><link rel="stylesheet" href="skin.css?v=17" data-skin-tail="1">
 <script src="swipe.js?v=2"></script>
 <script src="brand.js?v=3" defer></script>
 </body>
