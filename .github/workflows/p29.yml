@@ -1,0 +1,70 @@
+name: p29
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          def rw(f,a,b,n=1):
+              s=open(f,encoding='utf-8').read()
+              if s.count(a)!=n: raise SystemExit('needle %s %d: %s'%(f,s.count(a),a[:60]))
+              open(f,'w',encoding='utf-8').write(s.replace(a,b))
+          # predictions msc
+          rw('predictions.js',r"""function msc(m){return '<span class="msc"><b>'+m.home_score+'</b><i>:</i><b>'+m.away_score+'</b></span>'}""",
+           r"""function msc(m){return '<span class="msc"><b dir="ltr">'+m.home_score+'</b><i>:</i><b dir="ltr">'+m.away_score+'</b></span>'}""")
+          # stage rows
+          rw('stage.js',r"""'<div class="rowst"><b>'+esc(m.home_ar)+' × '+esc(m.away_ar)+'</b><span>'+(fin?'<span class="n">'+m.away_score+' - '+m.home_score+'</span>'+(m.status==='in'?' · جاري':''):""",
+           r"""'<div class="rowst"><b class="sgt"><bdi>'+esc(m.home_ar)+'</bdi>'+(fin?'<em dir="ltr">'+m.home_score+'</em>':'')+'<i>×</i>'+(fin?'<em dir="ltr">'+m.away_score+'</em>':'')+'<bdi>'+esc(m.away_ar)+'</bdi></b><span>'+(fin?(m.status==='in'?'جاري':'انتهت'):""")
+          rw('stage.js',r"""<span><span class="n">'+gb+' - '+ga+'</span></span></div>';""",
+           r"""<span class="sgt"><bdi>'+esc(t.aa)+'</bdi><em dir="ltr">'+ga+'</em><i>-</i><em dir="ltr">'+gb+'</em><bdi>'+esc(t.ba)+'</bdi></span></div>';""")
+          # ticker
+          rw('ticker.js',r"""out.push('i|'+x.m.home_ar+' '+x.m.home_score+' - '+x.m.away_score+' '+x.m.away_ar)""",
+           r"""out.push('r|'+x.m.home_ar+'|'+x.m.home_score+'|'+x.m.away_score+'|'+x.m.away_ar)""")
+          rw('ticker.js',r"""return t==='h'?'<b>'+esc(v)+'</b>':'<span>'+esc(v)+'</span><i>•</i>'""",
+           r"""if(t==='r'){var q=v.split('|');return '<span class="tr"><bdi>'+esc(q[0])+'</bdi><em dir="ltr">'+esc(q[1])+'</em><u>-</u><em dir="ltr">'+esc(q[2])+'</em><bdi>'+esc(q[3])+'</bdi></span><i>•</i>'}return t==='h'?'<b>'+esc(v)+'</b>':'<span>'+esc(v)+'</span><i>•</i>'""")
+          rw('ticker.js',r"""+'#tk i{font-style:normal;opacity:.45;font-size:9px}'""",
+           r"""+'#tk i{font-style:normal;opacity:.45;font-size:9px}'
+          +'#tk .tr{display:inline-flex;direction:rtl;gap:6px;align-items:center;padding:0 10px;font-size:12.5px;font-weight:700}#tk .tr em{font-style:normal;font-weight:800}#tk .tr u{text-decoration:none;opacity:.6}'""")
+          # page title
+          rw('index.html',r"""t='⚽ '+m.home_ar+' '+m.home_score+'-'+m.away_score+' '+m.away_ar+' · هتاف';""",
+           r"""t='⚽ '+m.home_ar+' \u200f'+m.home_score+'\u200f - \u200f'+m.away_score+'\u200f '+m.away_ar+' · هتاف';""")
+          # team page last result
+          rw('index.html',r"""const sc=last.home===f?last.home_score+'-'+last.away_score:last.away_score+'-'+last.home_score;
+                  right='<b class="n">'+sc+'</b>آخر ماتش ضد '+esc(opp);""",
+           r"""const s1=last.home===f?last.home_score:last.away_score,s2=last.home===f?last.away_score:last.home_score;
+                  right='<b class="n msc"><b dir="ltr">'+s1+'</b><i>-</i><b dir="ltr">'+s2+'</b></b>آخر ماتش ضد '+esc(opp);""")
+          open('skin.css','a',encoding='utf-8').write("\n/* pass29 */\n.sgt{display:inline-flex;direction:rtl;gap:6px;align-items:center}.sgt em{font-style:normal;font-weight:800}.sgt i{font-style:normal;opacity:.55}\n")
+          i=open('index.html',encoding='utf-8').read()
+          def bump(pat,exp):
+              global i
+              m=re.findall(pat,i)
+              if len(m)!=exp: raise SystemExit('refs %s %s'%(pat,m))
+              i=re.sub(pat,lambda mo:mo.group(0)[:-len(mo.group(1))]+str(int(mo.group(1))+1),i)
+          bump(r'skin\.css\?v=(\d+)',2)
+          for n in ('stage','ticker','predictions'):
+              bump(r'src="%s\.js\?v=(\d+)'%n,1)
+          open('index.html','w',encoding='utf-8').write(i)
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: raise SystemExit('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check stage.js && node --check ticker.js && node --check predictions.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add index.html stage.js ticker.js predictions.js skin.css sw.js
+          git commit -m "score pairs per team" || echo "no changes"
+          git push
