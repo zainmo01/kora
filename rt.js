@@ -21,3 +21,31 @@
   sync()},45000);
 })();
 
+/* pass23: fast score refresh, only while a match is in play */
+(function(){
+ var busy=false,FAST=15000;
+ function inLeagues(){var s={};try{for(var k in D.leagues){if(!ESPN_SLUG[k])continue;var ms=(D.leagues[k]||{}).matches||[];for(var i=0;i<ms.length;i++){if(ms[i].status==='in'){s[k]=1;break}}}}catch(e){}return Object.keys(s)}
+ function tick(){
+  if(document.hidden||busy||typeof D==='undefined'||!D||typeof LIVE==='undefined'||typeof applyLive!=='function')return;
+  var ks=inLeagues();if(!ks.length)return;
+  busy=true;
+  var now=new Date(),days=[ymd(now)];if(now.getUTCHours()<5)days.push(ymd(new Date(now.getTime()-864e5)));
+  var jobs=[];ks.forEach(function(k){days.forEach(function(dy){jobs.push([k,dy])})});
+  Promise.all(jobs.map(function(j){
+   return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[j[0]]+'/scoreboard?dates='+j[1]+'&limit=100')
+    .then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+  })).then(function(all){
+   var got=false;
+   all.forEach(function(d){if(!d)return;(d.events||[]).forEach(function(ev){
+    var comp=(ev.competitions||[])[0]||{},cs=comp.competitors||[];
+    var h=cs.filter(function(c){return c.homeAway==='home'})[0],a=cs.filter(function(c){return c.homeAway==='away'})[0];
+    if(!h||!a)return;var ty=(ev.status&&ev.status.type)||{},st=ty.state||'pre';
+    LIVE[ev.id]={st:st==='in'||st==='post'?st:'pre',hs:st==='pre'?null:(parseInt(h.score,10)||0),as:st==='pre'?null:(parseInt(a.score,10)||0),dt:ty.shortDetail||''};got=true})});
+   if(got&&applyLive()){
+    try{if(typeof CURM!=='undefined'&&CURM&&document.querySelector('.screen.on'))drawMatch();else if(!document.querySelector('.screen.on'))render();titleBadge()}catch(e){}
+   }
+  }).then(function(){busy=false},function(){busy=false});
+ }
+ setInterval(tick,FAST);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(tick,300)});
+})();

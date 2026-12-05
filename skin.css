@@ -501,3 +501,8 @@ tr.tmrow:active{background:#f4f1e9}
 
 /* pass22: league selector chevron points down */
 .fbtn span::after{border:0!important;border-right:2.4px solid var(--ink)!important;border-bottom:2.4px solid var(--ink)!important;transform:rotate(45deg)!important;margin-top:-3px!important}
+
+/* pass23: hero score stays white and big */
+.hero .hsc .msc{color:#fff!important;font-size:inherit!important;font-weight:800!important;gap:10px!important}
+.hero .hsc .msc b{color:#fff!important;font-size:inherit!important;font-weight:800!important;min-width:0!important}
+.hero .hsc .msc i{color:rgba(255,255,255,.7)!important;font-size:.6em!important;font-weight:800!important}
