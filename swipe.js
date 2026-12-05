@@ -37,7 +37,7 @@
   var j=dx<0?i+1:i-1;
   if(j<0||j>=b.length)return;
   b[j].click();
-  var h=function(ev){ev.stopPropagation();ev.preventDefault();document.removeEventListener('click',h,true)};
+  var h=function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('#nav'))return;ev.stopPropagation();ev.preventDefault();document.removeEventListener('click',h,true)};
   document.addEventListener('click',h,true);
   setTimeout(function(){document.removeEventListener('click',h,true)},420);
  },{passive:true});
