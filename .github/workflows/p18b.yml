@@ -1,0 +1,58 @@
+name: nav-slider-and-crowd
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: remove nav slider and surface crowd predictions
+        run: |
+          python3 - <<'PY'
+          import re
+          css = "/* ---------- pass 18: remove the stray dark slider under the active nav tab; crowd predictions blocks ---------- */\n#kmk{display:none!important}\n.pd .ct.crdn,.pdcrowd .crdn{background:var(--chip);border-radius:10px;padding:7px 10px;margin-top:8px;font-weight:700;color:var(--ink)}\n.pd .ct.crdh,.pdcrowd .crdh{font-weight:800;color:var(--ink);margin-top:10px;font-size:12px}\n.pdcrowd{margin:12px 0 0;font-size:13px}\n.pdcrowd .cb{display:flex;height:6px;margin-top:8px;direction:rtl;background:var(--line);border-radius:99px;overflow:hidden}\n.pdcrowd .cb i{display:block;height:100%}\n.pdcrowd .ct{font-size:11.5px;color:var(--mut);margin-top:5px;display:flex;justify-content:space-between}\n.pdcrowd .crdn{display:block}\n.pdcrowd b.n,.pdcrowd bdi{direction:ltr;unicode-bidi:isolate}\n"
+          extra_new = "function extra(mid,m,t){if(DEMO)return '';var now=Date.now();\n if(reop(mid,t))return '<div class=\"ct crdn\"><span>توقعات الناس مخفية لحد ما يقفل</span></div>';\n if(now<t-900e3)return '<div class=\"ct crdn\"><span>توقعات الناس مخفية دلوقتي · بتظهر بعد قفل التوقع <bdi dir=\"ltr\">'+hm(t-900e3)+'</bdi></span></div>';\n crowd(mid);var c=CROWD[mid],h='<div class=\"ct crdh\"><span>توقعات الناس'+(c&&c.n>0?' · <b class=\"n\">'+c.n+'</b>':'')+'</span></div>';\n if(c===0||c===undefined)h+='<div class=\"ct\"><span>...</span></div>';\n else if(c===null)h+='<div class=\"ct\"><span>توقعات الناس مش متاحة دلوقتي</span></div>';\n else if(c.n>0){var P=function(v){return '<bdi dir=\"ltr\">'+Math.round(v*100/c.n)+'%</bdi>'};\n  h+='<div class=\"cb\"><i style=\"flex:'+c.h+';background:var(--g)\"></i><i style=\"flex:'+c.d+';background:var(--mut)\"></i><i style=\"flex:'+c.a+';background:var(--gold)\"></i></div>'\n  +'<div class=\"ct n\"><span>'+esc(m.home_ar)+' '+P(c.h)+'</span><span>تعادل '+P(c.d)+'</span><span>'+esc(m.away_ar)+' '+P(c.a)+'</span></div>'}\n else h+='<div class=\"ct\"><span>لسه مفيش حد توقع الماتش ده</span></div>';\n if(now>=t){h+='<button class=\"bt o\" style=\"width:100%;margin-top:8px\" data-pk=\"'+mid+'\">شوف مين توقع إيه</button>';\n  if(openPk[mid]){var L=PICKS[mid];h+=L===undefined?'<div class=\"ct\"><span>...</span></div>':L===null?'<div class=\"ct\"><span>محتاج تحديث القاعدة</span></div>':L.length?L.map(function(x){return '<div class=\"pk\"><span>'+esc(x.name)+'</span><span class=\"sc n\">'+x.h+' - '+x.a+'</span></div>'}).join(''):'<div class=\"ct\"><span>مفيش توقعات</span></div>'}}\n return h}"
+          crowd_old = "function crowd(mid){if(DEMO||CROWD[mid]!==undefined)return;CROWD[mid]=0;rpc('crowd',{p_mid:mid}).then(function(r){CROWD[mid]=(r&&r.n>0)?r:null;draw()}).catch(function(){CROWD[mid]=null})}"
+          crowd_new = "function crowd(mid){if(DEMO||CROWD[mid]!==undefined)return;CROWD[mid]=0;rpc('crowd',{p_mid:mid}).then(function(r){CROWD[mid]=r?r:null;draw();try{rebuildCrowd()}catch(e){}}).catch(function(){CROWD[mid]=null;try{rebuildCrowd()}catch(e){}})}"
+          wrap_old = "if(typeof drawMatch==='function'){var _dmCta=window.drawMatch;window.drawMatch=function(){_dmCta.apply(this,arguments);try{rebuildCta()}catch(e){}}}"
+          wrap_new = "function rebuildCrowd(){\n var m;try{m=CURM}catch(e){return}\n if(!m||!m.mid)return;\n var body=document.getElementById('sm-body');if(!body)return;\n var old=body.querySelector('.pdcrowd');if(old)old.remove();\n if(DEMO)return;\n var t=new Date(m.date).getTime(),now=Date.now();\n var w=document.createElement('div');w.className='pdcrowd';\n if(now<t-900e3){w.innerHTML='<div class=\"crdn\">توقعات الناس مخفية · بتظهر بعد قفل التوقع <bdi dir=\"ltr\">'+hm(t-900e3)+'</bdi></div>'}\n else{crowd(m.mid);var c=CROWD[m.mid];\n  if(c&&c.n>0){var P=function(v){return Math.round(v*100/c.n)+'%'};\n   w.innerHTML='<div class=\"crdh\">توقعات الناس · <b class=\"n\">'+c.n+'</b></div><div class=\"cb\"><i style=\"flex:'+c.h+';background:var(--g)\"></i><i style=\"flex:'+c.d+';background:var(--mut)\"></i><i style=\"flex:'+c.a+';background:var(--gold)\"></i></div><div class=\"ct n\"><span>'+esc(m.home_ar)+' '+P(c.h)+'</span><span>تعادل '+P(c.d)+'</span><span>'+esc(m.away_ar)+' '+P(c.a)+'</span></div>'}\n  else if(c&&c.n===0){w.innerHTML='<div class=\"crdh\">توقعات الناس · لسه مفيش حد توقع</div>'}\n  else if(c===0){w.innerHTML='<div class=\"crdh\">توقعات الناس …</div>'}}\n if(!w.innerHTML)return;\n var an=body.querySelector('.pdcta')||body.querySelector('.ww')||body.querySelector('.chips');\n if(an)an.insertAdjacentElement('afterend',w);else body.insertBefore(w,body.firstChild)}\nif(typeof drawMatch==='function'){var _dmCta=window.drawMatch;window.drawMatch=function(){_dmCta.apply(this,arguments);try{rebuildCta()}catch(e){}try{rebuildCrowd()}catch(e){}}}"
+          filt_old = "if(isDef(x)&&(nw<x.t-900e3||preds[x.mid]))(g[x.lg]=g[x.lg]||[]).push(x)"
+          filt_new = "if(isDef(x)&&(x.m.status!=='post'||preds[x.mid]))(g[x.lg]=g[x.lg]||[]).push(x)"
+          s=open('predictions.js',encoding='utf-8').read()
+          if s.count(filt_old)!=1: raise SystemExit('filter marker count '+str(s.count(filt_old)))
+          s=s.replace(filt_old,filt_new,1)
+          if s.count(crowd_old)!=1: raise SystemExit('crowd marker count '+str(s.count(crowd_old)))
+          s=s.replace(crowd_old,crowd_new,1)
+          if s.count(wrap_old)!=1: raise SystemExit('wrapper marker count '+str(s.count(wrap_old)))
+          s=s.replace(wrap_old,wrap_new,1)
+          i=s.find('function extra(')
+          j=s.find('\nfunction ',i+10)
+          if i<0 or j<0: raise SystemExit('extra() not found')
+          s=s[:i]+extra_new+'\n'+s[j+1:]
+          open('predictions.js','w',encoding='utf-8').write(s)
+          print('predictions.js patched')
+          c=open('skin.css',encoding='utf-8').read()
+          if 'pass 18' not in c:
+              open('skin.css','a',encoding='utf-8').write(css)
+              print('css appended')
+          else: print('css already there')
+          i=open('index.html',encoding='utf-8').read()
+          if i.count('predictions.js?v=18')!=1 or i.count('skin.css?v=13')!=2: raise SystemExit('version refs unexpected')
+          i=i.replace('predictions.js?v=18','predictions.js?v=19').replace('skin.css?v=13','skin.css?v=14')
+          open('index.html','w',encoding='utf-8').write(i)
+          print('index refs bumped')
+          t=open('sw.js',encoding='utf-8').read()
+          t2,c2=re.subn(r'hatef-v\d+','hatef-v78',t)
+          if c2!=1: raise SystemExit('sw cache name count '+str(c2))
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('sw bumped')
+          PY
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add predictions.js skin.css index.html sw.js
+          git commit -m "nav: drop stray dark slider; predictions: show crowd picks after lock" || echo "no changes"
+          git push
