@@ -39,7 +39,8 @@
  (d.body||doc).appendChild(e);
  try{doc.classList.add('hs-lock')}catch(x){}
  var raf=window.requestAnimationFrame||function(f){return setTimeout(f,16)};
- raf(function(){raf(function(){try{e.classList.add('in')}catch(x){}})})();
+ function enter(){try{if(!/\bin\b/.test(e.className))e.classList.add('in')}catch(x){}}
+ raf(function(){raf(enter)});setTimeout(enter,80);
  var t0=Date.now(),seen=0,done=0,fontsOk=!d.fonts;
  if(d.fonts&&d.fonts.ready){try{d.fonts.ready.then(function(){fontsOk=true},function(){fontsOk=true})}catch(x){fontsOk=true}}
  function ready(){try{return typeof D!=='undefined'&&!!D&&!!d.querySelector('#list>*')&&fontsOk}catch(x){return false}}
@@ -52,7 +53,7 @@
  var iv=setInterval(function(){
   var now=Date.now();
   if(ready()){if(!seen)seen=now}else{seen=0}
-  if((seen&&now-seen>=220&&now-t0>=900)||now-t0>=4200){clearInterval(iv);raf(function(){raf(hide)})}
+  if((seen&&now-seen>=220&&now-t0>=900)||now-t0>=4200){clearInterval(iv);setTimeout(hide,0);setTimeout(hide,600)}
  },40);
  d.addEventListener('visibilitychange',function(){if(d.hidden&&!done){clearInterval(iv);hide()}});
 })();
