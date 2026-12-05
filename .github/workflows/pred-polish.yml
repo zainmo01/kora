@@ -1,0 +1,63 @@
+name: pred-tab-polish
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  polish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: predictions tab polish and pick retention
+        run: |
+          python3 - <<'PY'
+          import re
+          css = "/* ---------- pass 17: predictions tab polish + header tab indicator ---------- */\n@media(min-width:900px){\n #nav button{position:relative;border:0!important}\n #nav button.on::after{content:\"\";position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;background:var(--lime)}\n}\n@media(min-width:900px) and (max-width:1160px){\n #nav button.on::after{left:9px;right:9px}\n}\n.pd .fxl{display:grid;gap:8px;margin:2px 0 10px}\n@media(min-width:900px){.pd .fxl{grid-template-columns:1fr 1fr;gap:8px 10px}}\n.pd .fxr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 18px;\n border:1px solid var(--line);border-radius:var(--pill);background:#fff;color:var(--ink);font:800 13.5px/1 inherit;cursor:pointer}\n.pd .fxr .ck{font-size:14px;font-weight:800;color:var(--mut)}\n.pd .fxr.on{background:var(--ink);border-color:var(--ink);color:#fff}\n.pd .fxr.on .ck{color:var(--lime)}\n.pd .fxr[disabled]{background:#fff;border-color:var(--line);color:var(--mut);cursor:default}\n.pd .fxr .tag{font-size:10.5px;font-weight:800;color:var(--mut);background:var(--chip);border-radius:999px;padding:4px 9px}\n.pd .fxr.on .tag{background:rgba(255,255,255,.16);color:#fff}\n.pd .dg{gap:8px}\n.pd .dg>div{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:74px;background:#fff;border:1px solid var(--line);border-radius:var(--rad3);padding:10px 6px}\n.pd .dg b{font-size:19px;line-height:1.1;font-weight:800}\n.pd .dg span{font-size:11.5px;font-weight:700;color:var(--mut)}\n.pd h3{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--mut);margin:18px 0 8px}\n.pd h3::before{content:\"\";flex:0 0 auto;width:4px;height:14px;border-radius:2px;background:var(--lime)}\n.pd .lb{background:#fff;border:1px solid var(--line);border-radius:var(--rad3);padding:11px 12px;margin-bottom:6px;align-items:center}\n.pd .lb.me{background:var(--ink);border-color:var(--ink);color:#fff}\n.pd .lb .pts{font-size:13.5px}\n.pd .tabs{padding:5px;gap:4px}\n.pd .tabs button{padding:10px 10px;font-weight:800}\n.pd .ad2{padding:10px 2px}\n.pd .db .dh{margin-bottom:12px}\n.pd .db .dh b{font-size:19px}\n"
+          fx = "function fxView(){var f=fxn();\n var rows=ORDER.map(function(k){var on=f.l.indexOf(k)>=0,fx=(k==='eng'||k==='egy');\n  return '<button class=\"fxr'+(on?' on':'')+'\" data-fl=\"'+k+'\"'+(fx?' disabled':'')+'><span>'+LF[k]+'</span>'+(fx?'<i class=\"tag\">ثابت</i>':'<i class=\"ck\">'+(on?'✓':'+')+'</i>')+'</button>'}).join('');\n return '<h3>الدوريات الأساسية في توقعاتي</h3><div class=\"fxl\">'+rows+'</div><div class=\"ct\"><span>الإنجليزي والمصري ثابتين وأول حاجة · الماتشات المثبتة: <b class=\"n\">'+f.pin.length+'</b> · المخفية: <b class=\"n\">'+f.hide.length+'</b></span></div>'+(FXERR?'<div class=\"ct\" style=\"color:var(--g)\"><span>تحتاج تحديث القاعدة</span></div>':'')}"
+          s=open('predictions.js',encoding='utf-8').read()
+          a="if(isDef(x)&&nw<x.t-900e3)"
+          b="if(isDef(x)&&(nw<x.t-900e3||preds[x.mid]))"
+          if a not in s:
+              raise SystemExit('list filter missing')
+          s=s.replace(a,b,1)
+          i=s.find('function fxView(){')
+          j=s.find('\nfunction ',i+10)
+          if i<0 or j<0:
+              raise SystemExit('fxView missing')
+          s=s[:i]+fx+'\n'+s[j+1:]
+          h="el.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;if(tab==='ad')ADM=undefined;draw();(tab==='l'?loadBoard():tab==='ad'?loadAdmin():Promise.resolve()).then(draw)}})"
+          if h not in s:
+              raise SystemExit('tab handler missing')
+          s=s.replace(h,h[:-3]+';fixScroll()}})',1)
+          fs="function fixScroll(){try{var p=document.getElementById('pd');if(!p)return;var hd=document.querySelector('header');var off=(hd?hd.offsetHeight:0)+14;var y=p.getBoundingClientRect().top+window.pageYOffset-off;if(window.pageYOffset>y)window.scrollTo(0,y)}catch(e){}}\n"
+          if 'function fixScroll(' not in s:
+              s=s.replace('function draw(){',fs+'function draw(){',1)
+          open('predictions.js','w',encoding='utf-8').write(s)
+          print('predictions patched')
+          c=open('skin.css',encoding='utf-8').read()
+          if 'pass 17: predictions tab polish' not in c:
+              open('skin.css','a',encoding='utf-8').write(css)
+              print('css appended')
+          else:
+              print('css already there')
+          i=open('index.html',encoding='utf-8').read()
+          n=i.count('predictions.js?v=17')+i.count('skin.css?v=12')
+          if n<2:
+              raise SystemExit('version refs missing')
+          i=i.replace('predictions.js?v=17','predictions.js?v=18').replace('skin.css?v=12','skin.css?v=13')
+          open('index.html','w',encoding='utf-8').write(i)
+          print('refs',n)
+          t=open('sw.js',encoding='utf-8').read()
+          t2,c2=re.subn(r'hatef-v\d+','hatef-v77',t)
+          if c2==0:
+              raise SystemExit('no hatef-vN')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('sw',c2)
+          PY
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add predictions.js skin.css index.html sw.js
+          git commit -m "predictions: keep his picks in the list, tidy the tab" || echo "no changes"
+          git push
