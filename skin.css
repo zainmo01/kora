@@ -317,3 +317,9 @@ tr.tmrow:active{background:#f4f1e9}
  #sc-team .lineups,#sc-player .lineups{max-width:1080px;margin-left:auto;margin-right:auto}
  #sc-search .sbody,#pl-body{max-width:820px}
 }
+/* ---------- pass 6: squad grid on desktop ---------- */
+@media(min-width:900px){
+ #squadbox{max-width:1080px;margin-left:auto;margin-right:auto}
+ .sqgrid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))!important;gap:12px!important}
+ .sqgrid .sqt{border:1px solid var(--line);border-radius:var(--rad2);background:var(--card);overflow:hidden}
+}
