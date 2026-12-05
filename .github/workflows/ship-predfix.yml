@@ -1,0 +1,45 @@
+name: ship-predfix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: append pred css
+        run: |
+          cat > /tmp/p.py <<'PYEOF'
+          import re
+          add = '''
+          /* predictions: every row a true mirror */
+          .pd .row{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;column-gap:8px!important;min-height:48px}
+          .pd .tm{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;column-gap:6px!important;min-width:0;font-weight:700;font-size:13px;line-height:1.3;text-align:start;justify-items:stretch}
+          .pd .tm.a{grid-template-columns:minmax(0,1fr) auto!important;text-align:left}
+          .pd .tm img.cr{width:20px!important;height:20px!important;object-fit:contain;display:block}
+          .pd .sc{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;direction:ltr}
+          .pd input.sc2{width:44px!important;height:40px!important;min-width:44px!important;padding:0!important;box-sizing:border-box!important;text-align:center!important;font-weight:800!important;font-size:16px!important;line-height:1!important;border-radius:12px!important;border:1px solid var(--line)!important;background:#fff!important}
+          '''
+          css = open('skin.css', encoding='utf-8').read()
+          if 'predictions: every row a true mirror' not in css:
+              css = css.rstrip('\n') + '\n' + add
+              open('skin.css', 'w', encoding='utf-8').write(css)
+          s = open('index.html', encoding='utf-8').read()
+          assert 'skin.css?v=3' in s, 'skin ref missing'
+          s = s.replace('skin.css?v=3', 'skin.css?v=4')
+          open('index.html', 'w', encoding='utf-8').write(s)
+          t = open('sw.js', encoding='utf-8').read()
+          t2, n = re.subn(r'hatef-v\d+', 'hatef-v63', t)
+          assert n, 'sw version not found'
+          open('sw.js', 'w', encoding='utf-8').write(t2)
+          print('ok', n)
+          PYEOF
+          python3 /tmp/p.py
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add skin.css index.html sw.js
+          git commit -m "predictions: mirror the card rows" || echo "no changes"
+          git push
