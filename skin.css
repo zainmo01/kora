@@ -383,3 +383,12 @@ tr.tmrow:active{background:#f4f1e9}
   padding:0!important;width:19px!important;height:19px!important}
  nav button.on svg *{stroke:#1e2530!important}
 }
+/* ---------- pass 12: hero card renders at full height, nothing clipped ---------- */
+@media(max-width:899px){
+ #hero .hk{align-items:flex-start!important}
+ #hero .hs{align-self:flex-start!important;height:auto!important}
+ #hero .hs .hero{height:auto!important;min-height:0!important;max-height:none!important;
+  box-sizing:border-box!important;padding-bottom:30px!important;overflow:hidden!important}
+ #hero .hc{height:auto!important;max-height:none!important;margin-bottom:16px!important}
+ #dates{margin-top:14px!important;position:relative;z-index:2}
+}
