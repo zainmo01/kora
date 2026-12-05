@@ -1,0 +1,104 @@
+name: formatting-audit-and-titles
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fix league accents, headings, league selector chevron, scorers table, tab titles
+        run: |
+          python3 - <<'PY'
+          import re
+          i=open('index.html',encoding='utf-8').read()
+
+          # --- title follows the page; score only on the match screen while live ---
+          old_tb = """function titleBadge(){
+            let t='هتاف · ماتشات وترتيب كورة';
+            if(D){const live=[];
+              Object.keys(D.leagues||{}).forEach(k=>((D.leagues[k]||{}).matches||[]).forEach(m=>{if(m.status==='in'&&(isFav(m.home)||isFav(m.away)))live.push(m)}));
+              if(live.length){const m=live[0];t='⚽ '+m.home_ar+' '+m.home_score+'-'+m.away_score+' '+m.away_ar+' · هتاف'}
+            }
+            document.title=t;
+          }"""
+          new_tb = """function titleBadge(){
+            let t='هتاف · ماتشات وترتيب كورة';
+            const scr=document.querySelector('.screen.on');
+            if(scr){
+              const h=scr.querySelector('.shead h2');
+              if(h&&h.textContent.trim())t='هتاف · '+h.textContent.trim();
+              if(scr.id==='sc-match'&&D&&window.CURM&&CURM.mid){
+                let m=null;
+                Object.keys(D.leagues||{}).forEach(k=>((D.leagues[k]||{}).matches||[]).forEach(x=>{if(k+'_'+x.date+'_'+x.home===CURM.mid)m=x}));
+                if(m&&m.status==='in')t='⚽ '+m.home_ar+' '+m.home_score+'-'+m.away_score+' '+m.away_ar+' · هتاف';
+              }
+            }else{
+              const b=document.querySelector('#nav button.on');
+              if(b&&b.textContent.trim())t='هتاف · '+b.textContent.trim();
+            }
+            document.title=t;
+          }"""
+          if i.count(old_tb)!=1: raise SystemExit('titleBadge count '+str(i.count(old_tb)))
+          i=i.replace(old_tb,new_tb,1)
+
+          old="document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.s));scrollTo(0,0)};"
+          if i.count(old)!=1: raise SystemExit('nav count '+str(i.count(old)))
+          i=i.replace(old,"document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.s));titleBadge();scrollTo(0,0)};",1)
+
+          old="function openScreen(id){document.getElementById(id).classList.add('on');document.body.style.overflow='hidden'}"
+          if i.count(old)!=1: raise SystemExit('openScreen count '+str(i.count(old)))
+          i=i.replace(old,old[:-1]+";titleBadge()}",1)
+
+          old="function closeScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.body.style.overflow=''}"
+          if i.count(old)!=1: raise SystemExit('closeScreens count '+str(i.count(old)))
+          i=i.replace(old,old[:-1]+";titleBadge()}",1)
+
+          old="if(first||!document.querySelector('.screen.on'))render()}).catch("
+          if i.count(old)!=1: raise SystemExit('load count '+str(i.count(old)))
+          i=i.replace(old,"if(first||!document.querySelector('.screen.on'))render();titleBadge()}).catch(",1)
+
+          if i.count('skin.css?v=15')!=2: raise SystemExit('skin refs '+str(i.count('skin.css?v=15')))
+          i=i.replace('skin.css?v=15','skin.css?v=16')
+          open('index.html','w',encoding='utf-8').write(i)
+          print('index patched')
+
+          c=open('skin.css',encoding='utf-8').read()
+          if 'pass20' in c: raise SystemExit('css already applied')
+          add="""
+          /* pass20: page formatting audit + league accent colors restored */
+          .lg i{width:4px!important;height:18px!important;border-radius:99px!important}
+          .lg.eng i{background:#7b5cd6!important}.lg.esp i{background:#e3a008!important}.lg.egy i{background:#d43d2a!important}
+          .lg.ucl i{background:#1a3c8f!important}.lg.uel i{background:#e88410!important}.lg.caf i{background:#00693c!important}
+          .lg.ccaf i{background:#c96a12!important}.lg.ita i{background:#2277d6!important}.lg.ger i{background:#c0392b!important}
+          .lg.fra i{background:#16a085!important}.lg.uecl i{background:#0f8b6c!important}.lg.ksa i{background:#2e8b57!important}
+          .lg{margin:22px 2px 12px!important}
+          .scth{margin:14px 2px 8px!important;font-size:13px!important;font-weight:800!important}
+          .fbtn span{font-size:0!important}
+          .fbtn span::after{content:'';width:9px;height:9px;border-inline-start:2.4px solid var(--ink);border-bottom:2.4px solid var(--ink);border-radius:1px;transform:rotate(-45deg);margin-top:-4px}
+          .sct table{table-layout:fixed}
+          .sct th:nth-child(1),.sct td:nth-child(1){width:36px}
+          .sct th:nth-child(3),.sct td:nth-child(3){width:30%}
+          .sct th:nth-child(4),.sct td:nth-child(4){width:64px}
+          .sct th:nth-child(5),.sct td:nth-child(5){width:56px}
+          .sct td{vertical-align:middle;line-height:1.3}
+          .sct td.tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .sct td.tn .cr{vertical-align:middle;margin-inline-end:5px}
+          """
+          open('skin.css','a',encoding='utf-8').write(add)
+          print('css appended')
+
+          t=open('sw.js',encoding='utf-8').read()
+          t2,c2=re.subn(r'hatef-v\d+','hatef-v80',t)
+          if c2!=1: raise SystemExit('sw count '+str(c2))
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('sw bumped')
+          PY
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add index.html skin.css sw.js
+          git commit -m "formatting audit: league accent bars, scorer table widths, selector chevron, tab-aware document titles" || echo "no changes"
+          git push
