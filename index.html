@@ -1507,7 +1507,7 @@ function dates(ms){
   if(!day||!list.includes(day))day=list.includes(tk)&&ms.some(m=>key(m.date)===tk)?tk:(fut[0]||list[list.length-1]);
   document.getElementById('dates').innerHTML=list.map(d=>{
     return '<button class="dt'+(d===day?' on':'')+(d===tk?' today':'')+'" data-d="'+d+'"><b>'+dayLabel(d)+'</b><span class="n">'+dm(d+'T12:00:00Z')+'</span></button>'}).join('');
-  const el=document.querySelector('.dt.on');if(el)el.scrollIntoView({inline:'center',block:'nearest'})}
+  const el=document.querySelector('.dt.on');if(el){const c=document.getElementById('dates');if(c){const er=el.getBoundingClientRect(),cr=c.getBoundingClientRect();c.scrollLeft+=(er.left+er.width/2)-(cr.left+cr.width/2)}}}
 function liveLabel(m){const d=String(m.detail||'');if(/^(HT|half)/i.test(d))return 'استراحة';const x=d.match(/^(\d+)(\+\d+)?/);return x?x[0]+"'":'جاري'}
 function matchRow(m){
   const done=m.status==='post',live=m.status==='in';
@@ -2446,7 +2446,7 @@ matches();
 .nw .tn2{font-size:12.5px;margin-bottom:2px}
 </style>
 <script src="push.js"></script>
-<script src="pred-config.js"></script><script src="predictions.js?v=23"></script><script src="motion.js"></script><script src="home.js?v=4"></script><script src="fast.js"></script><script src="mx.js?v=2"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=4"></script><script src="fan.js?v=2"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=3"></script><script src="hero2.js?v=2"></script><script src="logohome.js?v=1"></script><script src="rt.js?v=6"></script><script src="pitch.js?v=1"></script><link rel="stylesheet" href="skin.css?v=26" data-skin-tail="1">
+<script src="pred-config.js"></script><script src="predictions.js?v=23"></script><script src="motion.js"></script><script src="home.js?v=4"></script><script src="fast.js"></script><script src="mx.js?v=2"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=4"></script><script src="fan.js?v=2"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=3"></script><script src="hero2.js?v=2"></script><script src="logohome.js?v=1"></script><script src="rt.js?v=7"></script><script src="pitch.js?v=1"></script><link rel="stylesheet" href="skin.css?v=26" data-skin-tail="1">
 <script src="swipe.js?v=2"></script>
 <script src="brand.js?v=3" defer></script>
 </body>

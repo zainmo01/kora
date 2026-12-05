@@ -70,3 +70,29 @@
  }
  setInterval(tick,700);
 })();
+/* pass33: a re-render never moves the page. Keeps the top of the viewport still, even if heights change. */
+(function(){
+ var R=window.render;if(typeof R!=='function'||R.__keep)return;
+ function anchor(){
+  var sc=document.scrollingElement||document.documentElement,y=sc.scrollTop;
+  var els=document.querySelectorAll('[data-m],[data-d],[data-t],[id]'),hd=document.querySelector('header'),top=(hd?hd.getBoundingClientRect().bottom:0);
+  for(var i=0;i<els.length;i++){var e=els[i],r=e.getBoundingClientRect();if(r.height>0&&r.bottom>top+4&&r.top<window.innerHeight){return {y:y,k:e.getAttribute('data-m')?'[data-m="'+e.getAttribute('data-m')+'"]':e.getAttribute('data-t')?'[data-t="'+e.getAttribute('data-t')+'"]':e.id?'#'+e.id:null,t:r.top}}}
+  return {y:y,k:null,t:0}}
+ var UT=0;['touchstart','touchmove','wheel','keydown','mousedown'].forEach(function(n){window.addEventListener(n,function(){UT=Date.now()},{passive:true})});
+ var W=function(){
+  var a=anchor(),sc=document.scrollingElement||document.documentElement;
+  var out=R.apply(this,arguments);
+  try{
+   var e=null;if(a.k){try{e=document.querySelector(a.k)}catch(x){}}
+   if(e&&e.getBoundingClientRect().height>0){var d=e.getBoundingClientRect().top-a.t;if(Math.abs(d)>1)sc.scrollTop=sc.scrollTop+d}
+   else if(Math.abs(sc.scrollTop-a.y)>1)sc.scrollTop=a.y;
+  }catch(x){}
+  var t1=Date.now();
+  [90,300,700].forEach(function(ms){setTimeout(function(){try{
+   if(UT>t1)return;
+   var e2=null;if(a.k){try{e2=document.querySelector(a.k)}catch(x){}}
+   if(e2&&e2.getBoundingClientRect().height>0){var d2=e2.getBoundingClientRect().top-a.t;if(Math.abs(d2)>1)sc.scrollTop=sc.scrollTop+d2}
+   else if(Math.abs(sc.scrollTop-a.y)>1)sc.scrollTop=a.y}catch(x){}},ms)});
+  return out};
+ W.__keep=1;window.render=W;
+})();
