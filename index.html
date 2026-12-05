@@ -567,7 +567,7 @@ main{padding:18px 20px 28px}
 .sql{grid-area:l;align-self:start;font-size:16px}
 .sqi.no b{font-size:24px}.sqi:not(.no) b{display:none}
 .sqwrap{gap:20px}
-</style><style>header .wt{display:none!important}header .mk{width:42px;height:42px}</style><link rel="stylesheet" href="skin.css?v=15">
+</style><style>header .wt{display:none!important}header .mk{width:42px;height:42px}</style><link rel="stylesheet" href="skin.css?v=16">
 </head>
 <body>
 <div class="tifo"></div>
@@ -1544,8 +1544,8 @@ function matches(){
   document.getElementById('list').innerHTML=out||(lg==='fav'&&!FAV.length?'<div class="empty">لسه ماختارتش فرق. افتح صفحة أي فريق واضغط ⭐</div>':'<div class="empty">مفيش ماتشات في اليوم ده</div>')}
 </script>
 <script>
-function openScreen(id){document.getElementById(id).classList.add('on');document.body.style.overflow='hidden'}
-function closeScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.body.style.overflow=''}
+function openScreen(id){document.getElementById(id).classList.add('on');document.body.style.overflow='hidden';titleBadge()}
+function closeScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.body.style.overflow='';titleBadge()}
 const EVM={goal:'⚽',pen:'⚽',og:'⚽',yellow:'🟨',red:'🟥'};
 const EVL={goal:'هدف',pen:'هدف من ضربة جزاء',og:'هدف عكسي',yellow:'كارت أصفر',red:'كارت أحمر'};
 function teamMatches(name){
@@ -1666,8 +1666,8 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=closeScreens);
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   closeScreens();
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.s));scrollTo(0,0)};
-function load(first){return fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;if(window.applyLive)applyLive();if(first||!document.querySelector('.screen.on'))render()}).catch(()=>{if(first)document.getElementById('list').innerHTML='<div class="empty">حصلت مشكلة في تحميل البيانات. جرّب تاني.</div>'})}
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.s));titleBadge();scrollTo(0,0)};
+function load(first){return fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{D=d;if(window.applyLive)applyLive();if(first||!document.querySelector('.screen.on'))render();titleBadge()}).catch(()=>{if(first)document.getElementById('list').innerHTML='<div class="empty">حصلت مشكلة في تحميل البيانات. جرّب تاني.</div>'})}
 load(true);setInterval(()=>{if(!document.hidden)load(false)},120000);
 </script>
 <script>
@@ -1965,9 +1965,18 @@ function fetchScoreboard(k,silent,snap){
 }
 function titleBadge(){
   let t='هتاف · ماتشات وترتيب كورة';
-  if(D){const live=[];
-    Object.keys(D.leagues||{}).forEach(k=>((D.leagues[k]||{}).matches||[]).forEach(m=>{if(m.status==='in'&&(isFav(m.home)||isFav(m.away)))live.push(m)}));
-    if(live.length){const m=live[0];t='⚽ '+m.home_ar+' '+m.home_score+'-'+m.away_score+' '+m.away_ar+' · هتاف'}
+  const scr=document.querySelector('.screen.on');
+  if(scr){
+    const h=scr.querySelector('.shead h2');
+    if(h&&h.textContent.trim())t='هتاف · '+h.textContent.trim();
+    if(scr.id==='sc-match'&&D&&window.CURM&&CURM.mid){
+      let m=null;
+      Object.keys(D.leagues||{}).forEach(k=>((D.leagues[k]||{}).matches||[]).forEach(x=>{if(k+'_'+x.date+'_'+x.home===CURM.mid)m=x}));
+      if(m&&m.status==='in')t='⚽ '+m.home_ar+' '+m.home_score+'-'+m.away_score+' '+m.away_ar+' · هتاف';
+    }
+  }else{
+    const b=document.querySelector('#nav button.on');
+    if(b&&b.textContent.trim())t='هتاف · '+b.textContent.trim();
   }
   document.title=t;
 }
@@ -2437,7 +2446,7 @@ matches();
 .nw .tn2{font-size:12.5px;margin-bottom:2px}
 </style>
 <script src="push.js"></script>
-<script src="pred-config.js"></script><script src="predictions.js?v=20"></script><script src="motion.js"></script><script src="home.js?v=3"></script><script src="fast.js"></script><script src="mx.js"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=3"></script><script src="fan.js?v=2"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=2"></script><script src="hero2.js?v=2"></script><script src="logohome.js?v=1"></script><script src="rt.js?v=1"></script><link rel="stylesheet" href="skin.css?v=15" data-skin-tail="1">
+<script src="pred-config.js"></script><script src="predictions.js?v=20"></script><script src="motion.js"></script><script src="home.js?v=3"></script><script src="fast.js"></script><script src="mx.js"></script><script src="favst.js"></script><script src="watch.js"></script><script src="favnews.js"></script><script src="clean.js"></script><script src="squad.js"></script><script src="escorers.js"></script><script src="enp.js"></script><script src="ssl.js"></script><script src="ticker.js?v=3"></script><script src="fan.js?v=2"></script><script src="scrollfx.js?v=3"></script><script src="stage.js?v=2"></script><script src="hero2.js?v=2"></script><script src="logohome.js?v=1"></script><script src="rt.js?v=1"></script><link rel="stylesheet" href="skin.css?v=16" data-skin-tail="1">
 <script src="swipe.js?v=2"></script>
 <script src="brand.js?v=3" defer></script>
 </body>

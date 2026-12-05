@@ -473,3 +473,22 @@ tr.tmrow:active{background:#f4f1e9}
 .pd .pkx .cr{width:16px!important;height:16px!important;border-radius:4px!important;font-size:9px!important}
 .pd .pkx b{font-weight:800;font-size:13px}
 .pd .pkx i{font-style:normal;color:var(--mut);font-weight:800;font-size:12px}
+
+/* pass20: page formatting audit + league accent colors restored */
+.lg i{width:4px!important;height:18px!important;border-radius:99px!important}
+.lg.eng i{background:#7b5cd6!important}.lg.esp i{background:#e3a008!important}.lg.egy i{background:#d43d2a!important}
+.lg.ucl i{background:#1a3c8f!important}.lg.uel i{background:#e88410!important}.lg.caf i{background:#00693c!important}
+.lg.ccaf i{background:#c96a12!important}.lg.ita i{background:#2277d6!important}.lg.ger i{background:#c0392b!important}
+.lg.fra i{background:#16a085!important}.lg.uecl i{background:#0f8b6c!important}.lg.ksa i{background:#2e8b57!important}
+.lg{margin:22px 2px 12px!important}
+.scth{margin:14px 2px 8px!important;font-size:13px!important;font-weight:800!important}
+.fbtn span{font-size:0!important}
+.fbtn span::after{content:'';width:9px;height:9px;border-inline-start:2.4px solid var(--ink);border-bottom:2.4px solid var(--ink);border-radius:1px;transform:rotate(-45deg);margin-top:-4px}
+.sct table{table-layout:fixed}
+.sct th:nth-child(1),.sct td:nth-child(1){width:36px}
+.sct th:nth-child(3),.sct td:nth-child(3){width:30%}
+.sct th:nth-child(4),.sct td:nth-child(4){width:64px}
+.sct th:nth-child(5),.sct td:nth-child(5){width:56px}
+.sct td{vertical-align:middle;line-height:1.3}
+.sct td.tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sct td.tn .cr{vertical-align:middle;margin-inline-end:5px}
