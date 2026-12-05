@@ -498,3 +498,6 @@ tr.tmrow:active{background:#f4f1e9}
 .msc b{min-width:16px;text-align:center;font-variant-numeric:tabular-nums}
 .msc i{font-style:normal;color:var(--mut);font-weight:700}
 .pd .msc{font-size:15px}
+
+/* pass22: league selector chevron points down */
+.fbtn span::after{border:0!important;border-right:2.4px solid var(--ink)!important;border-bottom:2.4px solid var(--ink)!important;transform:rotate(45deg)!important;margin-top:-3px!important}
