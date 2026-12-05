@@ -532,21 +532,5 @@ tr.tmrow:active{background:#f4f1e9}
 .gtag{position:absolute;top:10px;inset-inline-start:12px;z-index:5;background:var(--lime);color:#1e2530;font-weight:800;font-size:12.5px;line-height:1;padding:5px 11px;border-radius:999px;pointer-events:none;animation:gtg 2.6s ease-out 1 forwards}
 @keyframes gtg{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.1)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.goalfx{animation:none}}
-/* pass26 live strip */
-.lvs{height:54px;box-sizing:border-box;overflow:hidden;padding-top:8px!important;padding-bottom:0!important}
-.lvn{height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:16px}
-.lvn i{width:7px;height:7px;border-radius:50%;background:var(--line)}
-.lvr{display:flex;gap:8px;overflow-x:auto;height:46px;scrollbar-width:none;direction:rtl}.lvr::-webkit-scrollbar{display:none}
-.lvc{flex:0 0 auto;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-family:inherit;color:var(--text);cursor:pointer}
-.lvt{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700}.lvt b{font-weight:700;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lvt img,.lvt svg,.lvt .crest{width:22px;height:22px;flex:none}
-.lvs2{display:flex;flex-direction:column;align-items:center;line-height:1.1;font-weight:800;font-size:15px}.lvs2 em{font-style:normal}
-.lvs2 u{text-decoration:none;font-size:10.5px;color:var(--r);font-weight:800}
-
-.lvsc{display:flex;align-items:center;gap:3px;direction:rtl}.lvsc i{font-style:normal;opacity:.5}.lvs2 u{white-space:nowrap}
-
-/* pass28 */
-.lvt em{font-style:normal;font-weight:800;font-size:16px;min-width:12px;text-align:center}.lvs2{min-width:30px}
-
 /* pass29 */
 .sgt{display:inline-flex;direction:rtl;gap:6px;align-items:center}.sgt em{font-style:normal;font-weight:800}.sgt i{font-style:normal;opacity:.55}
