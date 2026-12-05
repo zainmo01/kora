@@ -81,7 +81,7 @@ function shape(){
  var emp=list.querySelector('.empty');
  list.innerHTML='';list.appendChild(frag);
  if(past){list.querySelectorAll('.m.hid').forEach(function(r){r.classList.remove('hid')});list.querySelectorAll('.more').forEach(function(b){b.style.display='none'})}
- if(!list.querySelector('.lgsect'))list.insertAdjacentHTML('beforeend','<div class="empty">مفيش ماتشات في بطولاتك في اليوم ده'+(rest.length?'':'')+'</div>')}
+ if(!list.querySelector('.lgsect'))list.insertAdjacentHTML('beforeend','<div class="empty">مفيش ماتشات في بطولاتك اليوم ده، خدلك لفة على الترتيب'+(rest.length?'':'')+'</div>')}
 var lst=document.getElementById('v-matches');
 if(lst)lst.addEventListener('click',function(e){var b=e.target.closest('[data-hm]');if(!b)return;e.stopPropagation();
  var v=b.dataset.hm;

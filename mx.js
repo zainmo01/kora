@@ -27,7 +27,7 @@ function row(g,mb){var p=nm(g,mb.id)||{};var pos=(mb.position&&(mb.position.shor
  return '<div class="lurow"><span class="jn n">'+esc(p.jerseyNumber||'')+'</span><span class="ln">'+bdi(p.shortName||p.name||'')+'</span><span class="lp">'+esc(({Goalkeeper:'حارس',Defender:'مدافع',Midfielder:'وسط',Attacker:'مهاجم',Forward:'مهاجم'})[pos]||pos)+'</span></div>'}
 function lines(m,g){
  var sides=[['homeCompetitor',m.home],['awayCompetitor',m.away]].map(function(a){var c=g[a[0]],L=c&&c.lineups;return {c:c,L:L,n:a[1]}}).filter(function(x){return x.L&&x.L.members&&x.L.members.length});
- if(!sides.length)return '<div class="empty">التشكيل لسه مانزلش. بيتوفر قبل الماتش بساعة تقريباً.</div>';
+ if(!sides.length)return '<div class="empty">التشكيل لسه ما نزلش. بيطلع قبل الماتش بساعة تقريباً.</div>';
  return '<div class="lineups">'+sides.map(function(x){
   var st=x.L.members.filter(function(a){return a.status===1}),sb=x.L.members.filter(function(a){return a.status===2});
   return '<div class="lu"><div class="luh">'+crest(x.n)+'<div><b>'+esc(x.n)+'</b><small>خطة <span class="n">'+esc(x.L.formation||'—')+'</span></small></div></div><div class="lus">'+st.map(function(a){return row(g,a)}).join('')+'</div>'+(sb.length?'<div class="lub">بدلاء</div><div class="lus">'+sb.map(function(a){return row(g,a)}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
