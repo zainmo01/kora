@@ -1,0 +1,71 @@
+name: p33
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          def die(m): raise SystemExit(m)
+          s=open('index.html',encoding='utf-8').read()
+          a="const el=document.querySelector('.dt.on');if(el)el.scrollIntoView({inline:'center',block:'nearest'})}"
+          if s.count(a)!=1: die('needle %d'%s.count(a))
+          b="const el=document.querySelector('.dt.on');if(el){const c=document.getElementById('dates');if(c){const er=el.getBoundingClientRect(),cr=c.getBoundingClientRect();c.scrollLeft+=(er.left+er.width/2)-(cr.left+cr.width/2)}}}"
+          s=s.replace(a,b)
+          mm=re.findall(r'rt\.js\?v=(\d+)',s)
+          if len(mm)!=1: die('rt ref')
+          s=re.sub(r'rt\.js\?v=(\d+)',lambda m:'rt.js?v=%d'%(int(m.group(1))+1),s)
+          open('index.html','w',encoding='utf-8').write(s)
+          r=open('rt.js',encoding='utf-8').read()
+          r=r.rstrip('\n')+"""
+          /* pass33: a re-render never moves the page. Keeps the top of the viewport still, even if heights change. */
+          (function(){
+           var R=window.render;if(typeof R!=='function'||R.__keep)return;
+           function anchor(){
+            var sc=document.scrollingElement||document.documentElement,y=sc.scrollTop;
+            var els=document.querySelectorAll('[data-m],[data-d],[data-t],[id]'),hd=document.querySelector('header'),top=(hd?hd.getBoundingClientRect().bottom:0);
+            for(var i=0;i<els.length;i++){var e=els[i],r=e.getBoundingClientRect();if(r.height>0&&r.bottom>top+4&&r.top<window.innerHeight){return {y:y,k:e.getAttribute('data-m')?'[data-m="'+e.getAttribute('data-m')+'"]':e.getAttribute('data-t')?'[data-t="'+e.getAttribute('data-t')+'"]':e.id?'#'+e.id:null,t:r.top}}}
+            return {y:y,k:null,t:0}}
+           var UT=0;['touchstart','touchmove','wheel','keydown','mousedown'].forEach(function(n){window.addEventListener(n,function(){UT=Date.now()},{passive:true})});
+           var W=function(){
+            var a=anchor(),sc=document.scrollingElement||document.documentElement;
+            var out=R.apply(this,arguments);
+            try{
+             var e=null;if(a.k){try{e=document.querySelector(a.k)}catch(x){}}
+             if(e&&e.getBoundingClientRect().height>0){var d=e.getBoundingClientRect().top-a.t;if(Math.abs(d)>1)sc.scrollTop=sc.scrollTop+d}
+             else if(Math.abs(sc.scrollTop-a.y)>1)sc.scrollTop=a.y;
+            }catch(x){}
+            var t1=Date.now();
+            [90,300,700].forEach(function(ms){setTimeout(function(){try{
+             if(UT>t1)return;
+             var e2=null;if(a.k){try{e2=document.querySelector(a.k)}catch(x){}}
+             if(e2&&e2.getBoundingClientRect().height>0){var d2=e2.getBoundingClientRect().top-a.t;if(Math.abs(d2)>1)sc.scrollTop=sc.scrollTop+d2}
+             else if(Math.abs(sc.scrollTop-a.y)>1)sc.scrollTop=a.y}catch(x){}},ms)});
+            return out};
+           W.__keep=1;window.render=W;
+          })();
+          """
+          open('rt.js','w',encoding='utf-8').write(r)
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: die('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check rt.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add index.html rt.js sw.js
+          git commit -m "no refresh jump" || echo "no changes"
+          git push
