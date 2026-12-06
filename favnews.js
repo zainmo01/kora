@@ -16,7 +16,7 @@ window.news=function(){
    else it.push(Object.assign({},n,{lg:k}))})});
  var seen={};it=it.filter(function(n){var k=n.title.slice(0,30);if(seen[k])return false;seen[k]=1;return true});
  it.sort(function(a,b){return new Date(b.published||0)-new Date(a.published||0)});
- var bar=fav.length?'<div class="mtabs"><button class="mtab'+(m==='fav'?' on':'')+'" data-nm="fav">أخبار فرقي</button><button class="mtab'+(m==='all'?' on':'')+'" data-nm="all">أخبار بطولاتي</button></div>':'<div class="note" style="margin-bottom:10px">اضغط ⭐ جوه صفحة أي فريق عشان تظهرلك أخباره هنا. دلوقتي بتشوف أخبار بطولاتك.</div>';
+ var bar=fav.length?'<div class="mtabs"><button class="mtab'+(m==='fav'?' on':'')+'" data-nm="fav">أخبار فرقي</button><button class="mtab'+(m==='all'?' on':'')+'" data-nm="all">أخبار بطولاتي</button></div>':'<div class="note" style="margin-bottom:10px">اضغط نجمة جوه صفحة أي فريق عشان تظهرلك أخباره هنا. دلوقتي بتشوف أخبار بطولاتك.</div>';
  el.innerHTML=bar+(it.slice(0,30).map(newsCard).join('')||'<div class="empty">مفيش أخبار لفرقك دلوقتي</div>')};
 var nv=document.getElementById('news');
 if(nv)nv.addEventListener('click',function(e){var b=e.target.closest('[data-nm]');if(!b)return;try{localStorage.setItem(MK,b.dataset.nm)}catch(x){}window.news()},true);

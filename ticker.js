@@ -10,6 +10,9 @@ css.textContent='#tk{overflow:hidden;background:var(--g);color:#fff;height:26px;
 +'#tk span{padding:0 10px;font-size:12.5px;font-weight:700}'
 +'#tk i{font-style:normal;opacity:.45;font-size:9px}'
 +'#tk .tr{display:inline-flex;direction:rtl;gap:6px;align-items:center;padding:0 10px;font-size:12.5px;font-weight:700}#tk .tr em{font-style:normal;font-weight:800}#tk .tr u{text-decoration:none;opacity:.6}'
++'#tk#tk{height:auto!important;min-height:38px!important;padding:10px 8px 6px!important;box-sizing:border-box!important}'
++'#tk#tk .r{align-items:center;overflow:visible!important}'
++'#tk#tk b,#tk#tk span,#tk#tk i,#tk#tk .tr{line-height:1.5}'
 ;
 document.head.appendChild(css);
 var box=document.createElement('div');box.id='tk';box.innerHTML='<div class="r"></div>';

@@ -13,7 +13,7 @@ function draw(){
  if(typeof lg==='undefined'||lg!=='home'||typeof D==='undefined'||!D||!D.teams){if(host)host.innerHTML='';return}
  if(!host){var hr=document.getElementById('hero');if(!hr)return;host=document.createElement('div');host.id='hm-fav';hr.parentNode.insertBefore(host,hr.nextSibling)}
  var fav=(FAV||[]).filter(function(n){return D.teams[n]});
- if(!fav.length){host.innerHTML='<div class="fh">ترتيب فرقي</div><div class="fe">اضغط ⭐ جوه صفحة أي فريق عشان يظهر ترتيبه هنا</div>';return}
+ if(!fav.length){host.innerHTML='<div class="fh">ترتيب فرقي</div><div class="fe">اضغط نجمة جوه صفحة أي فريق عشان يظهر ترتيبه هنا</div>';return}
  var rows=fav.map(function(n){var o=rowOf(n);return {n:n,o:o}});
  host.innerHTML='<div class="fh">ترتيب فرقي</div>'+rows.map(function(x){var t=D.teams[x.n];
   if(!x.o)return '<button class="fr" data-t="'+esc(x.n)+'">'+crest(x.n)+'<span class="fn">'+esc(t.ar||x.n)+'</span></button>';
