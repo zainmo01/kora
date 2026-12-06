@@ -1,0 +1,57 @@
+name: p51
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          mkdir -p /tmp/p51src
+          cp ticker.js favst.js favnews.js index.html predictions.js /tmp/p51src/
+          cat > rep.py <<'PEOF'
+          import re
+          def die(m): raise SystemExit(m)
+          def cp(a,b):
+              s=open(a,encoding='utf-8').read()
+              open(b,'w',encoding='utf-8').write(s)
+              return s
+          cp('/tmp/p51src/ticker.js','ticker.js')
+          cp('/tmp/p51src/favst.js','favst.js')
+          cp('/tmp/p51src/favnews.js','favnews.js')
+          cp('/tmp/p51src/index.html','index.html')
+          cp('/tmp/p51src/predictions.js','predictions.js')
+          def rw(p,a,b):
+              s=open(p,encoding='utf-8').read()
+              if s.count(a)!=1: die('%s needle %%d: %%s'%(p,s.count(a),a[:50]))
+              open(p,'w',encoding='utf-8').write(s.replace(a,b))
+          rw('ticker.js',"+'#tk .tr{display:inline-flex;direction:rtl;gap:6px;align-items:center;padding:0 10px;font-size:12.5px;font-weight:700}#tk .tr em{font-style:normal;font-weight:800}#tk .tr u{text-decoration:none;opacity:.6}'","+'#tk .tr{display:inline-flex;direction:rtl;gap:6px;align-items:center;padding:0 10px;font-size:12.5px;font-weight:700}#tk .tr em{font-style:normal;font-weight:800}#tk .tr u{text-decoration:none;opacity:.6}'\n+'#tk#tk{height:auto!important;min-height:38px!important;padding:10px 8px 6px!important;box-sizing:border-box!important}'\n+'#tk#tk .r{align-items:center;overflow:visible!important}'\n+'#tk#tk b,#tk#tk span,#tk#tk i,#tk#tk .tr{line-height:1.5}'")
+          rw('favst.js','اضغط ⭐ جوه صفحة أي فريق عشان يظهر ترتيبه هنا','اضغط نجمة جوه صفحة أي فريق عشان يظهر ترتيبه هنا')
+          rw('favnews.js','اضغط ⭐ جوه صفحة أي فريق عشان تظهرلك أخباره هنا','اضغط نجمة جوه صفحة أي فريق عشان تظهرلك أخباره هنا')
+          rw('index.html','لسه ماختارتش فرق. افتح صفحة أي فريق واضغط ⭐','لسه ماختارتش فرق. افتح صفحة أي فريق واضغط نجمة')
+          rw('predictions.js','<div class="bx" style="text-align:center;padding:24px">','<div class="bx so" style="text-align:center;padding:24px">')
+          rw('predictions.js','#pd .pk{padding:5px 2px!important;font-size:12px!important}','#pd .pk{padding:5px 2px!important;font-size:12px!important}#pd .bx.so{margin:22vh auto 0;max-width:330px}')
+          h=open('index.html',encoding='utf-8').read()
+          if h.count('predictions.js?v=34')!=1: die('idx')
+          open('index.html','w',encoding='utf-8').write(h.replace('predictions.js?v=34','predictions.js?v=35'))
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: die('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check predictions.js
+          node --check ticker.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add ticker.js favst.js favnews.js index.html predictions.js sw.js
+          git commit -m "ticker height, star word, centred login card" || echo "no changes"
+          git push
