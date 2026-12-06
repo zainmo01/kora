@@ -129,7 +129,7 @@ h1.big em{font-style:normal;font-weight:900}
 /* ---------- match details ---------- */
 .mhead{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px;background:linear-gradient(180deg,#f7dccb 0%,#fbf1e6 70%,rgba(247,244,239,0) 100%)}
 .mhead h2{font-size:14.5px;font-weight:700;margin:0}
-.mscore{margin:8px 20px 0;border-radius:var(--r-lg);padding:16px 14px 14px;background:radial-gradient(120% 120% at 50% 0%,#D50A03 0%,#8E0603 48%,#4A0A07 100%);border:1px solid rgba(30,23,18,.1);position:relative;overflow:hidden}
+.mscore{margin:8px 20px 0;border-radius:var(--r-lg);padding:16px 14px 14px;background:radial-gradient(120% 120% at 50% 0%,#f07a4d 0%,#e2552d 52%,#c9431f 100%);border:1px solid rgba(30,23,18,.1);position:relative;overflow:hidden}
 .mscore .lines{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(30,23,18,.05) 0 2px,transparent 2px 26px);pointer-events:none}
 .mcomp{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:700;color:rgba(30,23,18,.85)}
 .liveTag{display:inline-flex;align-items:center;gap:5px;background:#1e1712;color:#B00803;font-size:9.5px;font-weight:800;padding:4px 8px;border-radius:999px}
@@ -374,6 +374,15 @@ html,body{background:#efe9df}
 .cbar i.a{background:rgba(30,23,18,.55)}
 .seg{background:#efe9df}
 .seg button.on{background:#1e1712;color:#fffdf9}
+
+/* score panel keeps the accent hue, so its text stays light */
+.mscore .mgoals,.mscore .mhalf,.mscore .mcomp,.mscore .mteam b,.mscore .msc b,.mscore .msc i,.mscore .liveTag{color:#fffdf9}
+.mscore .mhalf,.mscore .mcomp{color:rgba(255,253,249,.82)}
+.mscore .mgoals{color:rgba(255,253,249,.92)}
+.mscore .mgoals b{color:#fffdf9}
+.mscore .liveTag{background:rgba(30,23,18,.28)}
+.mscore .liveTag .dot{background:#fffdf9}
+.mscore .lines{opacity:.10}
 </style>
 </head>
 <body>
@@ -1683,4 +1692,4 @@ function splash(){
 
 </script>
 </body>
-</html>
+                                                                                                      </html>
