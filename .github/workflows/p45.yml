@@ -1,0 +1,47 @@
+name: p45
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          def die(m): raise SystemExit(m)
+          def rw(a,b,n=1):
+              global s
+              if s.count(a)!=n: die('needle %d: %s'%(s.count(a),a[:60]))
+              s=s.replace(a,b)
+          s=open('predictions.js',encoding='utf-8').read()
+          rw('\nfunction myPts(){','\nfunction rkBlock(p){\n var t=rkTier(p),nr=nextRank(p);\n return \'<div class="bx rkbar">\'\n  +\'<div class="rkbt">\'+rkSvg(t,false,26)\n  +\'<span class="rkbn">رتبتك: <b>\'+rankOf(p)+\'</b></span>\'\n  +\'<span class="rkbp"><b class="n">\'+p+\'</b> نقطة</span></div>\'\n  +rankTrack(p)\n  +\'<div class="rkbf">\'+(nr?\'فاضل <b class="n">\'+(nr[0]-p)+\'</b> نقاط على \'+nr[1]:\'أعلى رتبة\')+\'</div>\'\n  +\'</div>\'}\nfunction rkSync(){\n var vm=document.getElementById(\'v-matches\'),ex=document.getElementById(\'rkbar\');\n if(!vm)return;\n if(!me()){if(ex)ex.remove();return}\n var hr=document.getElementById(\'hero\');if(!hr)return;\n if(!ex){ex=document.createElement(\'div\');ex.id=\'rkbar\';vm.insertBefore(ex,hr)}\n var h=rkBlock(myPts());if(ex.innerHTML!==h)ex.innerHTML=h}\ntry{new MutationObserver(function(){try{rkSync()}catch(e){}}).observe(document.getElementById(\'v-matches\'),{childList:true})}catch(e){}\nsetTimeout(function(){try{rkSync()}catch(e){}},900);\nsetTimeout(function(){try{rkSync()}catch(e){}},2600);\ndocument.addEventListener(\'visibilitychange\',function(){try{rkSync()}catch(e){}});\nfunction myPts(){')
+          rw('function draw(){if(window.PRED_Q)','function draw(){try{rkSync()}catch(e){}if(window.PRED_Q)')
+          rw('+\'</div><div class="tabs">','+\'</div>\'+rkBlock(myPts())+\'<div class="tabs">')
+          rw('+\' · <b style="color:var(--gold)">\'+rankOf(myPts())+\'</b>\'+(DEMO?\'',"+(DEMO?'")
+          rw(' STATS={n:arr.length,pts:pt,ex:ex,ok:ok,streak:sk,last:arr.slice(0,5),today:tp,todayN:tn,pos:pos,tot:tot}}',' STATS={n:arr.length,pts:pt,ex:ex,ok:ok,streak:sk,last:arr.slice(0,5),today:tp,todayN:tn,pos:pos,tot:tot};try{rkSync()}catch(e){}}')
+          rw(".pmr2 .rkt{flex-basis:100%}';",".pmr2 .rkt{flex-basis:100%}.rkbar{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:8px;padding:11px 12px 4px}.rkbar .rkbt{display:flex;align-items:center;gap:8px}.rkbar .rkbn{font-size:12px;font-weight:700;color:var(--mut)}.rkbar .rkbn b{color:var(--text);font-size:13px}.rkbar .rkbp{margin-inline-start:auto;font-size:11.5px;font-weight:700;color:var(--mut)}.rkbar .rkbp b{color:var(--text);font-size:14px}.rkbar .rkt{height:46px;margin-top:6px}.rkbar .rkbf{font-size:11px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:4px}#rkbar{margin-bottom:8px}';")
+          open('predictions.js','w',encoding='utf-8').write(s)
+          h=open('index.html',encoding='utf-8').read()
+          if h.count('predictions.js?v=29')!=1: die('idx')
+          open('index.html','w',encoding='utf-8').write(h.replace('predictions.js?v=29','predictions.js?v=30'))
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: die('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check predictions.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add predictions.js index.html sw.js
+          git commit -m "rank block on home and predictions" || echo "no changes"
+          git push
