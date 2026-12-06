@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0704">
+<title>هتاف · معاينة التصميم الأحمر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --r:#e2552d; --r-dk:#a92b12; --r-deep:#5c1207; --r-ink:#2a0a05;
+  --bg:#1c0805; --bg2:#0d0403;
+  --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+  --hair:rgba(255,255,255,.08);
+  --txt:#fff; --mut:rgba(255,255,255,.62); --dim:rgba(255,255,255,.4);
+  --disp:'Anton','Cairo',sans-serif; --ar:'Cairo',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#070302}
+body{font-family:var(--ar);color:var(--txt);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{display:block}
+.n{font-family:var(--disp);font-weight:400;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+.frames{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;padding:26px 12px 40px}
+.phone{position:relative;width:390px;min-height:844px;border-radius:40px;overflow:hidden;
+  background:linear-gradient(180deg,#3d0e06 0%,#250805 30%,#160604 62%,#0b0302 100%);
+  box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.06) inset}
+.phone::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 60% at 50% -8%,rgba(226,85,45,.34) 0%,rgba(226,85,45,0) 62%)}
+.wrap{position:relative;z-index:1;padding:0 18px}
+
+/* ---------- header ---------- */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-size:19px;font-weight:900;letter-spacing:.3px}
+.brand span{font-size:8px;font-weight:800;letter-spacing:2.6px;color:rgba(255,255,255,.55);margin-top:3px}
+.circ{display:flex;gap:10px}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.07)}
+.ib svg{width:19px;height:19px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hd.mid{position:relative;justify-content:center}
+.hd.mid .ib{position:absolute;top:16px}
+.hd.mid .ib.l{left:0}.hd.mid .ib.r{right:0}
+.hd.mid h2{font-size:17px;font-weight:800;margin:0}
+
+/* ---------- home hero text ---------- */
+h1.big{font-size:29px;line-height:1.3;font-weight:700;margin:24px 0 0;letter-spacing:-.3px}
+h1.big em{font-style:normal;font-weight:900}
+
+/* ---------- day strip ---------- */
+.days{display:flex;gap:7px;margin:20px 0 0;justify-content:space-between}
+.day{flex:1;height:70px;border-radius:20px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.day b{font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
+.day span{font-size:14px;font-weight:800;color:#fff}
+.day.on{background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.day.on b,.day.on span{color:#2a0a05}
+
+/* ---------- section head ---------- */
+.sect{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 12px}
+.sect h3{font-size:15px;font-weight:800;margin:0}
+.sect a{font-size:12px;color:var(--mut);font-weight:600}
+
+/* ---------- live card ---------- */
+.live{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#4a1109,#260805);min-height:318px;display:flex;flex-direction:column;justify-content:flex-end}
+.live .ph{position:absolute;left:0;right:0;top:0;height:70%;display:flex;justify-content:space-between;overflow:hidden;align-items:flex-end}
+.live .ph img{width:50%;height:100%;object-fit:contain;object-position:center bottom;opacity:.8}
+.live .ph .phl{mask-image:linear-gradient(to left,#000 55%,transparent 100%)}
+.live .ph .phr{mask-image:linear-gradient(to right,#000 55%,transparent 100%)}
+.live .ph .crfb{width:40%;height:40%;object-fit:contain;opacity:.5;margin:auto 10px;filter:blur(1.2px);align-self:center}
+.live .wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(120,26,10,.18) 0%,rgba(90,18,7,.62) 58%,rgba(70,13,5,.92) 100%)}
+.live .top-info{position:absolute;top:12px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.minpill{background:var(--r);color:#fff;font-size:11px;font-weight:800;padding:5px 13px;border-radius:999px;letter-spacing:.3px}
+.comp{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.94)}
+.lpanel{position:relative;margin:0 10px 12px;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(180deg,rgba(226,85,45,.34),rgba(150,35,14,.5));border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(2px)}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.lteam{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}
+.lteam img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.lteam span{font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.2}
+.score{font-family:var(--disp);font-size:44px;line-height:1;letter-spacing:1.5px;text-shadow:0 6px 20px rgba(0,0,0,.4)}
+.score i{font-style:normal;font-size:34px;opacity:.85;margin:0 2px}
+
+/* ---------- today rows ---------- */
+.row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:18px;padding:12px 14px;margin-bottom:9px}
+.row img{width:30px;height:30px;object-fit:contain}
+.row .t{font-size:12px;font-weight:800;color:var(--r);min-width:40px}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm span{display:block;font-size:10.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- bottom nav ---------- */
+.nav{position:absolute;left:18px;right:18px;bottom:16px;height:66px;border-radius:33px;background:rgba(28,10,7,.82);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-around;z-index:5}
+.nav .ni{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.nav .ni svg{width:21px;height:21px;stroke:rgba(255,255,255,.66);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav .ni.on{width:46px;height:46px;background:#fff}
+.nav .ni.on svg{stroke:#2a0a05;stroke-width:1.9}
+
+/* ---------- match screen ---------- */
+.mhero{position:relative;margin:14px 0 0;border-radius:26px;overflow:hidden;background:linear-gradient(165deg,#5a1408,#2a0805 70%);padding:14px 14px 12px}
+.mhero .ph{position:absolute;left:0;right:0;top:0;height:66%;display:flex;justify-content:space-between;overflow:hidden;align-items:flex-end}
+.mhero .ph img{width:50%;height:100%;object-fit:contain;object-position:center bottom;opacity:.62;filter:saturate(.9)}
+.mhero .ph .crfb{width:38%;height:38%;object-fit:contain;opacity:.5;margin:auto 10px;filter:blur(1.2px);align-self:center}
+.mhero .wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(160,40,16,.42),rgba(120,26,10,.72) 60%,rgba(90,18,7,.9))}
+.mhero .in{position:relative;z-index:1}
+.mtop{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.livepill{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#2a0a05;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px}
+.livepill i{width:6px;height:6px;border-radius:50%;background:var(--r);display:block}
+.mrow2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mteam{width:104px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mteam img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+.mteam b{font-size:13px;font-weight:800;text-align:center;line-height:1.2}
+.mscore{font-family:var(--disp);font-size:50px;line-height:1;letter-spacing:2px}
+.mscore i{font-style:normal;font-size:38px;opacity:.85;margin:0 2px}
+.half{text-align:center;font-size:11px;color:rgba(255,255,255,.8);margin:8px 0 10px;font-weight:600}
+.mgoals{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.92)}
+.mgoals div{max-width:47%;line-height:1.7}
+.mgoals .gl{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.mgoals svg{width:10px;height:10px;fill:rgba(255,255,255,.8);flex:none}
+.mgoals b{font-family:var(--disp);font-weight:400;direction:ltr;unicode-bidi:isolate;letter-spacing:.5px}
+
+/* segmented */
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:5px;margin:14px 0 0}
+.seg button{flex:1;height:42px;border-radius:999px;font-size:12px;font-weight:700;color:rgba(255,255,255,.62);background:none;border:0;font-family:inherit}
+.seg button.on{background:#fff;color:#2a0a05;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+
+/* stats */
+.card{background:rgba(255,255,255,.055);border-radius:24px;padding:16px 16px 8px;margin-top:14px}
+.chead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chead h3{font-size:15px;font-weight:800;margin:0}
+.chead a{font-size:11.5px;color:var(--mut);font-weight:600}
+.stat{padding:11px 0 13px}
+.stat .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stat .top u{text-decoration:none;font-family:var(--disp);font-size:16px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.stat .top .lb{font-size:11.5px;color:var(--mut);font-weight:600}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.13);margin-top:9px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar i.h{background:var(--r)}
+.bar i.a{background:rgba(255,255,255,.16)}
+.cta{display:block;width:100%;height:56px;border-radius:28px;background:#fff;color:#2a0a05;font-size:15px;font-weight:800;margin:16px 0 0;border:0;font-family:inherit}
+.foot{height:30px}
+@media(max-width:820px){.frames{padding:12px 6px 30px;gap:18px}.phone{width:100%;max-width:390px}}
+</style>
+</head>
+<body>
+<div class="frames">
+  <!-- ============ screen 1: home ============ -->
+  <section class="phone" id="s1">
+    <div class="wrap">
+      <div class="hd">
+        <div class="brand"><b>هتاف</b><span>LIVE SCORE</span></div>
+        <div class="circ">
+          <div class="ib"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+          <div class="ib"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+        </div>
+      </div>
+      <h1 class="big">رفيقك في كل<br><em>ماتش كورة</em></h1>
+      <div class="days" id="days"></div>
+      <div class="sect"><h3>مباشر الآن</h3><a>الكل</a></div>
+      <div id="liveCard"></div>
+      <div class="sect"><h3>مباريات اليوم</h3><a>الكل</a></div>
+      <div id="todayList"></div>
+      <div class="foot"></div>
+    </div>
+    <div class="nav">
+      <span class="ni on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg></span>
+      <span class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" opacity=".55"/></svg></span>
+      <span class="ni"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>
+      <span class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/></svg></span>
+      <span class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.7-3.6 3.7-5.6 7.2-5.6s6.5 2 7.2 5.6"/></svg></span>
+    </div>
+  </section>
+
+  <!-- ============ screen 2: match details ============ -->
+  <section class="phone" id="s2">
+    <div class="wrap">
+      <div class="hd mid">
+        <div class="ib l"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></div>
+        <h2>تفاصيل الماتش</h2>
+        <div class="ib r"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+      </div>
+      <div id="mHero"></div>
+      <div class="seg" id="seg">
+        <button>ملخص</button><button class="on">إحصائيات</button><button>التشكيل</button><button>مواجهات</button>
+      </div>
+      <div class="card" id="statsCard"></div>
+      <button class="cta">شاهد الملخص</button>
+      <div class="foot"></div>
+    </div>
+  </section>
+</div>
+
+<script>window.__WIKI={"102368":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Evanilson.jpg/250px-Evanilson.jpg","p":"Evanílson (footballer, born 1975)"},"110057":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Alexandre_Mendy.jpg/250px-Alexandre_Mendy.jpg","p":"Alexandre Mendy (footballer, born 1994)"},"116893":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/GAE_-_NEC_-_53493621503_%28Tjaronn_Chery%29.jpg/250px-GAE_-_NEC_-_53493621503_%28Tjaronn_Chery%29.jpg","p":"Tjaronn Chery"},"122260":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/1_Pierre-Emerick_Aubameyang_%28cropped%29.jpg/250px-1_Pierre-Emerick_Aubameyang_%28cropped%29.jpg","p":"Pierre-Emerick Aubameyang"},"122954":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Bryan_Linssen.JPG/250px-Bryan_Linssen.JPG","p":"Bryan Linssen"},"124091":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Bruno_Fernandes_USMNT_v_Portugal_Mar_31_2026-27_%28cropped%29.jpg/250px-Bruno_Fernandes_USMNT_v_Portugal_Mar_31_2026-27_%28cropped%29.jpg","p":"Bruno Fernandes"},"131752":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Lacazette_asse_ol_2425.png/250px-Lacazette_asse_ol_2425.png","p":"Alexandre Lacazette"},"139520":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Andrej_Kramaric_Croatia_v_Portugal_2_July_2026-014.jpg/250px-Andrej_Kramaric_Croatia_v_Portugal_2_July_2026-014.jpg","p":"Andrej Kramarić"},"142200":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Harry_Kane_England_v_Ghana_23_June_2026-219_%28cropped%29.jpg/250px-Harry_Kane_England_v_Ghana_23_June_2026-219_%28cropped%29.jpg","p":"Harry Kane"},"146804":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Michael_Gregoritsch_U21_Austria_vs._Albania_2014-03-05_01.jpg/250px-Michael_Gregoritsch_U21_Austria_vs._Albania_2014-03-05_01.jpg","p":"Michael Gregoritsch"},"147012":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Santiago_Leandro_Godoy.jpg/250px-Santiago_Leandro_Godoy.jpg","p":"Santiago Godoy"},"156898":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/FRA-ARG_%286%29.jpg/250px-FRA-ARG_%286%29.jpg","p":"Florian Thauvin"},"162843":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/John_McGinn_Scotland_v_Bolivia_6_June_2026-2.jpg/250px-John_McGinn_Scotland_v_Bolivia_6_June_2026-2.jpg","p":"John McGinn"},"164279":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Zlatko_Tripi%C4%87_10_Viking_FK_UECL_20250813_%285%29.jpg/250px-Zlatko_Tripi%C4%87_10_Viking_FK_UECL_20250813_%285%29.jpg","p":"Zlatko Tripić"},"169797":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Sadio_Mane_France_v_Senegal_16_June_2026-450.jpg/250px-Sadio_Mane_France_v_Senegal_16_June_2026-450.jpg","p":"Sadio Mané"},"170257":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/NiclasF%C3%BCllkrug_%28cropped%29.jpg/250px-NiclasF%C3%BCllkrug_%28cropped%29.jpg","p":"Niclas Füllkrug"},"173896":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_%28cropped%29.jpg/250px-Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_%28cropped%29.jpg","p":"Mohamed Salah"},"174893":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Yannick_Ferreira_Carrasco_%28cropped%29.jpg/250px-Yannick_Ferreira_Carrasco_%28cropped%29.jpg","p":"Yannick Carrasco"},"176203":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Adrien_Rabiot_France_v_Senegal_16_June_2026-253.jpg/250px-Adrien_Rabiot_France_v_Senegal_16_June_2026-253.jpg","p":"Adrien Rabiot"},"180639":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Ivan_Toney_England_v_Ghana_23_June_2026-051.jpg/250px-Ivan_Toney_England_v_Ghana_23_June_2026-051.jpg","p":"Ivan Toney"},"180927":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/St._Sensi.jpg/250px-St._Sensi.jpg","p":"Stefano Sensi"},"186381":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Serhou_Guirassy_2024_%28cropped%29.jpg/250px-Serhou_Guirassy_2024_%28cropped%29.jpg","p":"Serhou Guirassy"},"186840":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/27._Jason_Blake%2C_St_Kilda_FC_02.jpg/250px-27._Jason_Blake%2C_St_Kilda_FC_02.jpg","p":"Jason Blake (footballer)"},"195027":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Sheraldo_Becker_%282018%29.jpg/250px-Sheraldo_Becker_%282018%29.jpg","p":"Sheraldo Becker"},"196234":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/VanDenBommen_%282020-09-14%29_%28cropped%29.jpg/250px-VanDenBommen_%282020-09-14%29_%28cropped%29.jpg","p":"Branco van den Boomen"},"197717":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Dominic_Calvert-Lewin_13092025_%285%29.jpg/250px-Dominic_Calvert-Lewin_13092025_%285%29.jpg","p":"Dominic Calvert-Lewin"},"198825":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Ollie_Watkins_England_v_Ghana_23_June_2026-035.jpg/250px-Ollie_Watkins_England_v_Ghana_23_June_2026-035.jpg","p":"Ollie Watkins"},"198832":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Mariano_D%C3%ADaz%2C_Real_Madrid%2C_2022.jpg/250px-Mariano_D%C3%ADaz%2C_Real_Madrid%2C_2022.jpg","p":"Mariano Díaz"},"204669":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Mattia_Zaccagni_2021.jpg/250px-Mattia_Zaccagni_2021.jpg","p":"Mattia Zaccagni"},"207288":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Ante_Budimir_Croatia_v_Portugal_2_July_2026-034.jpg/250px-Ante_Budimir_Croatia_v_Portugal_2_July_2026-034.jpg","p":"Ante Budimir"},"212250":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Cyriel_Dessers.jpg/250px-Cyriel_Dessers.jpg","p":"Cyriel Dessers"},"212330":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/2020-03-10_Fu%C3%9Fball%2C_M%C3%A4nner%2C_UEFA_Champions_League_Achtelfinale%2C_RB_Leipzig_-_Tottenham_Hotspur_1DX_3672_by_Stepro.jpg/250px-2020-03-10_Fu%C3%9Fball%2C_M%C3%A4nner%2C_UEFA_Champions_League_Achtelfinale%2C_RB_Leipzig_-_Tottenham_Hotspur_1DX_3672_by_Stepro.jpg","p":"Patrik Schick"},"214596":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Fabian_Ruiz_Argentina_v_Spain_19_July_2026-315_%28cropped%29.jpg/250px-Fabian_Ruiz_Argentina_v_Spain_19_July_2026-315_%28cropped%29.jpg","p":"Fabián Ruiz"},"217331":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Marcus_Thuram_France_v_Senegal_16_June_2026-261_%28cropped%29.jpg/250px-Marcus_Thuram_France_v_Senegal_16_June_2026-261_%28cropped%29.jpg","p":"Marcus Thuram"},"222176":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/2022-07-30_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFL-Supercup%2C_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_1DX_3321_by_Stepro_%28cropped%29.jpg/250px-2022-07-30_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFL-Supercup%2C_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_1DX_3321_by_Stepro_%28cropped%29.jpg","p":"Christopher Nkunku"},"223556":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/%D9%8A%D9%88%D8%B3%D9%81_%D8%A2%D9%8A%D8%AA_%D8%A8%D9%86%D8%A7%D8%B5%D8%B1.jpg/250px-%D9%8A%D9%88%D8%B3%D9%81_%D8%A2%D9%8A%D8%AA_%D8%A8%D9%86%D8%A7%D8%B5%D8%B1.jpg","p":"Youssef Aït Bennasser"},"22774":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_%28cropped%29.jpg/250px-Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_%28cropped%29.jpg","p":"Cristiano Ronaldo"},"229018":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Mikel_Oyarzabal_France_v_Spain_7.24.26-161_%28cropped%29.jpg/250px-Mikel_Oyarzabal_France_v_Spain_7.24.26-161_%28cropped%29.jpg","p":"Mikel Oyarzabal"},"272722":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Luis_Javier_Su%C3%A1rez%2C_Colombia_NT_presidential_send-off%2C_Jun_2026.jpg/250px-Luis_Javier_Su%C3%A1rez%2C_Colombia_NT_presidential_send-off%2C_Jun_2026.jpg","p":"Luis Suárez (Colombian footballer)"},"274159":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Francisco_Trinc%C3%A3o_USMNT_v_Portugal_Mar_31_2026-55_%28cropped%29.jpg/250px-Francisco_Trinc%C3%A3o_USMNT_v_Portugal_Mar_31_2026-55_%28cropped%29.jpg","p":"Francisco Trincão"},"276350":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Joao_Felix_Croatia_v_Portugal_2_July_2026-007.jpg/250px-Joao_Felix_Croatia_v_Portugal_2_July_2026-007.jpg","p":"João Félix"},"277007":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Noah_Holm.jpg/250px-Noah_Holm.jpg","p":"Noah Holm"},"277206":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Julian_Alvarez_Argentina_v_Spain_19_July_2026-052_%28cropped%29.jpg/250px-Julian_Alvarez_Argentina_v_Spain_19_July_2026-052_%28cropped%29.jpg","p":"Julián Alvarez"},"281122":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Felix_Nmecha_Ecuador_v_Germany_25_June_2026-150.jpg/250px-Felix_Nmecha_Ecuador_v_Germany_25_June_2026-150.jpg","p":"Felix Nmecha"},"282381":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Boulaye_Dia_Reims_%28cropped%29.jpg/250px-Boulaye_Dia_Reims_%28cropped%29.jpg","p":"Boulaye Dia"},"286831":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Michael_Olise_France_v_Senegal_16_June_2026-307_%28cropped%29.jpg/250px-Michael_Olise_France_v_Senegal_16_June_2026-307_%28cropped%29.jpg","p":"Michael Olise"},"288488":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/FC_Salzburg_gegen_AS_Roma_%28UEFA_Euroleague_play-off%2C_2023-02-16%29_14_%28cropped%29.jpg/250px-FC_Salzburg_gegen_AS_Roma_%28UEFA_Euroleague_play-off%2C_2023-02-16%29_14_%28cropped%29.jpg","p":"Nicola Zalewski"},"289073":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Kings_Kangwa_2022.jpg/250px-Kings_Kangwa_2022.jpg","p":"Kings Kangwa"},"290044":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Miguel_Guti%C3%A9rrez_La_Rosa.jpg/250px-Miguel_Guti%C3%A9rrez_La_Rosa.jpg","p":"Miguel Gutiérrez (footballer, born 1956)"},"293347":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Cameron_Archer_221202024.jpg/250px-Cameron_Archer_221202024.jpg","p":"Cameron Archer"},"297370":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Yeremy_Pino_Argentina_v_Spain_19_July_2026-019.jpg/250px-Yeremy_Pino_Argentina_v_Spain_19_July_2026-019.jpg","p":"Yeremy Pino"},"298008":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Rayan_Cherki_France_v_Norway_26_June_26-114.jpg/250px-Rayan_Cherki_France_v_Norway_26_June_26-114.jpg","p":"Rayan Cherki"},"298349":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Nick_Woltemade_Ecuador_v_Germany_25_June_2026-069.jpg/250px-Nick_Woltemade_Ecuador_v_Germany_25_June_2026-069.jpg","p":"Nick Woltemade"},"299619":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Ibrahim_Adel_Argentina_v_Egypt_7_July_2026-019.jpg/250px-Ibrahim_Adel_Argentina_v_Egypt_7_July_2026-019.jpg","p":"Ibrahim Adel"},"299910":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Josko_Gvardiol_Croatia_v_Portugal_2_July_2026-262.jpg/250px-Josko_Gvardiol_Croatia_v_Portugal_2_July_2026-262.jpg","p":"Joško Gvardiol"},"231050":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Raphinha_Brazil_V_Morocco_13_June_2026-133_%28cropped%29.jpg/250px-Raphinha_Brazil_V_Morocco_13_June_2026-133_%28cropped%29.jpg","p":"Raphinha"},"231388":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Kylian_Mbappe_France_v_Senegal_16_June_2026-391_%28cropped%29.jpg/250px-Kylian_Mbappe_France_v_Senegal_16_June_2026-391_%28cropped%29.jpg","p":"Kylian Mbappé"},"232089":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Clauss_asse_ogcn_2425.png/250px-Clauss_asse_ogcn_2425.png","p":"Jonathan Clauss"},"232639":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/WAC_vs._FUS_%2827.09.14%29_-_7.jpg/250px-WAC_vs._FUS_%2827.09.14%29_-_7.jpg","p":"Mourad Batna"},"233075":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Juli%C3%A1n_Qui%C3%B1ones.png/250px-Juli%C3%A1n_Qui%C3%B1ones.png","p":"Julián Quiñones"},"234376":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/PhillipTietz.jpg/250px-PhillipTietz.jpg","p":"Phillip Tietz"},"234989":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Niklas_Castro_Brann-AZ_2023.png/250px-Niklas_Castro_Brann-AZ_2023.png","p":"Niklas Castro"},"235662":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Alexander_Isak_-_Sweden_-_Greece21_%28cropped%29.jpg/250px-Alexander_Isak_-_Sweden_-_Greece21_%28cropped%29.jpg","p":"Alexander Isak"},"238262":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Declan_Rice_England_v_Ghana_23_June_2026-150.jpg/250px-Declan_Rice_England_v_Ghana_23_June_2026-150.jpg","p":"Declan Rice"},"238296":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/UEFA_Euro_2023_Qualifiers_Austria_vs._Finland_%282022-06-03%29_30.jpg/250px-UEFA_Euro_2023_Qualifiers_Austria_vs._Finland_%282022-06-03%29_30.jpg","p":"Romano Schmid"},"239724":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Alexandru_Cic%C3%A2ld%C4%83u_portrait%2C_Universitatea_Craiova_%28cropped%29.jpg/250px-Alexandru_Cic%C3%A2ld%C4%83u_portrait%2C_Universitatea_Craiova_%28cropped%29.jpg","p":"Alexandru Cicâldău"},"242736":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Ennesyri.jpg/250px-Ennesyri.jpg","p":"Youssef En-Nesyri"},"243364":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Marcus_Tavernier_2022.jpg/250px-Marcus_Tavernier_2022.jpg","p":"Marcus Tavernier"},"243386":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Harvey_Barnes_and_Rodrigo_Muniz_24052026_%281%29.jpg/250px-Harvey_Barnes_and_Rodrigo_Muniz_24052026_%281%29.jpg","p":"Harvey Barnes"},"243396":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Morgan_Gibbs-White_-_Nottingham_Forest_-_2025.jpg/250px-Morgan_Gibbs-White_-_Nottingham_Forest_-_2025.jpg","p":"Morgan Gibbs-White"},"245246":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Taher_Mohamed_VS_C.F._Monterrey_in_2021_FIFA_Club_World_Cup_%28cropped%29.jpg/250px-Taher_Mohamed_VS_C.F._Monterrey_in_2021_FIFA_Club_World_Cup_%28cropped%29.jpg","p":"Taher Mohamed"},"246532":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Brahim_Diaz_Morocco_v_Norway_7_June_2026-36_%28cropped_3-4%29.jpg/250px-Brahim_Diaz_Morocco_v_Norway_7_June_2026-36_%28cropped_3-4%29.jpg","p":"Brahim Díaz"},"250465":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Pedri_France_v_Spain_7.24.26-026.jpg/250px-Pedri_France_v_Spain_7.24.26-026.jpg","p":"Pedri"},"253989":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Erling_Braut_Haaland_Norway.jpg/250px-Erling_Braut_Haaland_Norway.jpg","p":"Erling Haaland"},"253991":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/FC_Salzburg_vs._Ferencv%C3%A1ros_Budapest_%282025-10-23_UEFA_Euroleague%29_33_%28Kristoffer_Zachariassen%29.jpg/250px-FC_Salzburg_vs._Ferencv%C3%A1ros_Budapest_%282025-10-23_UEFA_Euroleague%29_33_%28Kristoffer_Zachariassen%29.jpg","p":"Kristoffer Zachariassen"},"258158":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Nikola_Krstovi%C4%87_%28cropped%29.jpg/250px-Nikola_Krstovi%C4%87_%28cropped%29.jpg","p":"Nikola Krstović"},"259481":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/DONYELL_MALEN_%E2%80%93_2023.08.12_%2802%29.jpg/250px-DONYELL_MALEN_%E2%80%93_2023.08.12_%2802%29.jpg","p":"Donyell Malen"},"259743":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Lens_-_Stade_Rennais_%2820-08-2023%29_22.jpg/250px-Lens_-_Stade_Rennais_%2820-08-2023%29_22.jpg","p":"Amine Gouiri"},"261328":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Manchester_City_2025_06_26_Juventus_%28cropped_to_Reijniders%29.jpg/250px-Manchester_City_2025_06_26_Juventus_%28cropped_to_Reijniders%29.jpg","p":"Tijjani Reijnders"},"261616":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Juan_Miranda_031019.jpg/250px-Juan_Miranda_031019.jpg","p":"Juan Miranda (footballer)"},"265653":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Morgan_Rogers_England_v_Panama_27_June_26-144_%28cropped%29.jpg/250px-Morgan_Rogers_England_v_Panama_27_June_26-144_%28cropped%29.jpg","p":"Morgan Rogers"},"265869":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Ferran_Torres_France_v_Spain_7.24.26-237_%28cropped%29.jpg/250px-Ferran_Torres_France_v_Spain_7.24.26-237_%28cropped%29.jpg","p":"Ferran Torres"},"265953":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Nakamura_asse_sr_2425.png/250px-Nakamura_asse_sr_2425.png","p":"Keito Nakamura"},"265993":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Sergio-Gomez-2023.jpg/250px-Sergio-Gomez-2023.jpg","p":"Sergio Gómez (footballer, born 2000)"},"268703":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Norway_Italy_-_June_2025_A_21_%28cropped%29.jpg/250px-Norway_Italy_-_June_2025_A_21_%28cropped%29.jpg","p":"Mateo Retegui"},"268782":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Anthony_Gordon_England_v_Ghana_23_June_2026-017_%28cropped%29.jpg/250px-Anthony_Gordon_England_v_Ghana_23_June_2026-017_%28cropped%29.jpg","p":"Anthony Gordon (footballer)"},"269844":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Gabriel_Martinelli_Brazil_V_Morocco_13_June_2026-144.jpg/250px-Gabriel_Martinelli_Brazil_V_Morocco_13_June_2026-144.jpg","p":"Gabriel Martinelli"},"271137":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Sinayoko_aja_asse_2425.png/250px-Sinayoko_aja_asse_2425.png","p":"Lassine Sinayoko"},"271244":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/C%C3%A1sseres_asse_tfc_2425.png/250px-C%C3%A1sseres_asse_tfc_2425.png","p":"Cristian Cásseres Jr."}};window.__PLPH={"102053":171287,"102368":444102,"104943":122798,"106139":487838,"111114":49262,"111337":50093,"115271":50175,"12172":571779,"122268":54469,"124091":141746,"126703":67089,"127262":56979,"130877":59735,"132233":72147,"132659":60307,"134190":60689,"138924":75115,"139744":231899,"140033":76357,"141705":81441,"143007":79602,"143533":80178,"146679":247348,"147106":83299,"148515":138001,"149517":86873,"149981":84450,"152469":88894,"152479":158983,"153613":101282,"153765":80201,"154595":91651,"155226":17761,"156799":212319,"157073":95658,"157892":97032,"158626":98980,"159443":111234,"161715":98747,"162843":122806,"164148":97846,"166473":93605,"167127":106760,"167192":106921,"168421":108413,"168424":108416,"168746":108813,"169532":109745,"169619":110690,"172836":114243,"172850":114283,"174550":119090,"175063":153133,"177545":122074,"178051":146426,"178077":128295,"179233":119471,"179497":85633,"181092":147675,"181312":149484,"184550":155465,"189007":225796,"190974":167074,"191337":168144,"191574":167512,"191603":167825,"192278":514254,"192929":169359,"193010":169432,"193246":153366,"193297":166989,"194114":171270,"194115":154566,"194121":155503,"194450":172780,"194686":210156,"194801":153682,"195738":121709,"196081":174874,"196176":154561,"196876":116535,"197163":166477,"197399":152551,"197627":171422,"197717":177815,"198138":78916,"202232":180974,"203072":200617,"203669":184029,"204679":184667,"205081":547037,"205981":169593,"206172":173878,"206173":191866,"206227":159506,"206761":194010,"209581":195384,"20975":474120,"210139":160817,"212237":173774,"213718":210462,"214188":200834,"214375":195546,"214402":154043,"215075":176420,"215401":201895,"215772":202993,"216017":204120,"217092":204936,"218522":208706,"218998":207189,"219362":209400,"219390":112520,"222300":212314,"222396":169528,"222776":200785,"223452":155408,"224077":216646,"225426":172850,"225564":204580,"226177":214285,"227472":207283,"228393":218543,"228547":513545,"230081":434399,"230945":176297,"230963":219924,"231049":244858,"231167":184341,"231182":219847,"231198":109646,"231718":220362,"231826":193278,"231859":199798,"231863":220627,"232325":214225,"233241":221389,"233937":221820,"233945":221466,"234172":172649,"234306":223541,"234698":199796,"234878":171314,"235319":481283,"235662":219168,"236209":173879,"236322":226597,"236912":196100,"238004":223723,"238262":204480,"238318":231416,"238472":215379,"238886":204561,"238902":216051,"238990":227444,"239349":209365,"239350":230001,"239750":208481,"240055":230650,"240495":230730,"241012":232185,"241077":198869,"241093":231065,"241187":231747,"241253":204968,"241317":199598,"241328":184349,"241468":232112,"243364":201658,"243386":201666,"243396":222531,"243408":226182,"243440":216616,"243576":232351,"243648":183015,"245916":222683,"246244":240514,"246309":183656,"246771":222694,"246954":241293,"249299":243016,"249524":243298,"249527":235448,"249851":243413,"250166":243526,"250183":492777,"250478":243951,"250543":135720,"250787":209244,"250936":226944,"250945":214590,"251100":244954,"251400":232413,"251658":180135,"252031":246301,"252389":215413,"252747":247412,"253173":248056,"253989":223094,"254118":250199,"256015":226965,"256115":247632,"256607":216055,"257206":424876,"258491":428580,"258906":224117,"258956":174594,"259486":205533,"259517":200089,"259653":427637,"259902":430871,"259942":214572,"260168":204813,"261047":432422,"261087":219249,"261419":209046,"261598":431639,"262594":224967,"263110":232892,"265653":244850,"265907":209036,"265915":437505,"265918":437499,"265921":437495,"265923":437497,"265958":433969,"266599":460842,"266628":438464,"266696":232787,"266697":209289,"266846":428971,"268533":441164,"268641":440993,"269343":443261,"270190":444463,"270507":444765,"270641":435997,"270752":445028,"270821":445087,"271170":446008,"272512":448514,"272585":427623,"272695":445044,"273292":437730,"273495":433154,"274278":451340,"274285":451490,"274632":441266,"274633":220237,"274649":434752,"274742":449027,"275599":200720,"275842":456512,"276220":232928,"276327":458249,"276546":242313,"277385":462424,"277531":462635,"277614":439668,"278061":463067,"279155":463981,"279780":432830,"280555":223340,"280764":436893,"281119":216094,"281121":245719,"281125":441302,"281139":451284,"282186":467779,"282229":441264,"282230":450063,"282583":469142,"282645":223827,"282647":218997,"282675":242882,"282716":445122,"282978":244860,"283086":455084,"283586":512462,"283672":248875,"283940":472713,"284199":473284,"284490":249231,"284960":475168,"285450":448047,"286090":232653,"286347":442967,"286965":480455,"286967":480457,"287266":481655,"287869":482973,"288340":484420,"288924":485337,"289155":485711,"289645":487117,"289824":457569,"289840":432987,"289877":486672,"289942":454490,"290076":487053,"290207":487676,"291174":449429,"291307":242898,"291609":489639,"291613":489888,"291630":493250,"291638":215136,"292062":448104,"293236":248857,"294308":465390,"295370":481624,"296321":465680,"296395":244851,"296410":460028,"296512":491279,"296622":449434,"297229":487992,"297370":488024,"298008":466052,"298329":466075,"298518":432714,"299641":441191,"299910":477424,"299911":465920,"300049":499857,"300331":498444,"300853":244723,"30116":486520,"301166":586309,"301327":465730,"301425":465247,"301449":498016,"301524":448089,"301525":244042,"301554":501390,"301894":502500,"302002":501459,"302162":502697,"303338":469266,"303444":465642,"303745":438234,"303748":494595,"303765":470315,"303785":465351,"303793":439509,"303804":494928,"303931":461102,"304242":509416,"304470":510281,"304799":449871,"304802":466525,"304871":503037,"304901":510663,"305684":494521,"306033":512123,"306557":490884,"307069":472739,"307073":461587,"307111":477555,"307114":463034,"307118":432720,"307657":444180,"307800":515046,"307870":515621,"308216":470294,"308217":514356,"308402":471551,"308524":517052,"308891":232457,"308932":440089,"308947":482609,"308979":463726,"310599":490094,"310607":515597,"310958":513418,"311173":496181,"311527":507433,"311963":513466,"312182":523700,"313230":442299,"314790":503139,"314858":532605,"315530":533463,"315668":533646,"315879":464353,"318090":536661,"318390":522047,"318522":538007,"318680":531442,"319267":470551,"319404":539142,"319431":538207,"320417":540324,"320760":543158,"321081":543295,"322654":543968,"323084":461199,"323110":544877,"324164":463210,"324393":485055,"324541":469272,"324991":547027,"325042":511499,"325555":493105,"325564":477064,"326187":501902,"326230":491501,"328011":532529,"328050":547701,"328238":482616,"328464":472769,"328466":516895,"328497":500040,"328740":553783,"330045":557012,"330764":560552,"332343":549939,"332648":570794,"332948":496208,"332962":493362,"333419":496221,"336460":551050,"336794":572584,"338814":535301,"338876":575458,"338894":575476,"339797":575901,"339879":463936,"340206":550864,"340240":577669,"340640":496661,"340645":549940,"342029":508395,"343964":568420,"345687":550839,"346588":483067,"346662":587982,"346776":578512,"346820":551226,"347523":554578,"348787":592031,"349078":547719,"350661":514514,"352758":499169,"353151":561245,"353951":551210,"354149":552946,"354737":500058,"355980":606702,"356044":606745,"356075":591386,"356212":606930,"356295":554197,"356379":570526,"356640":607464,"356940":577974,"357145":608227,"357165":608181,"357719":499604,"358180":576628,"359097":611695,"359108":611665,"359400":612855,"359651":613221,"359796":613804,"360062":549912,"360149":614574,"361434":616222,"361809":560262,"362203":570241,"362211":578153,"362266":612534,"362486":620109,"363218":622758,"364812":500033,"364962":610799,"366004":626464,"366248":577285,"366363":626751,"366781":596777,"366817":627221,"367559":629068,"368317":577016,"368864":550615,"369363":631786,"373927":637238,"374220":566213,"374519":559152,"376274":593117,"376481":624773,"376683":513086,"377736":620487,"377894":631000,"378458":609873,"379588":611922,"380082":647681,"382839":653481,"382966":624777,"384372":636852,"386252":651426,"386992":614071,"387460":604211,"387489":592984,"387655":647850,"387657":647839,"387659":661888,"388024":500151,"388070":638411,"388522":638987,"388605":605972,"392320":597462,"392682":671103,"393138":519913,"394418":593174,"395463":616288,"395939":611917,"396630":632794,"397263":616077,"397545":551499,"399562":636846,"399697":556637,"401451":690838,"407059":700308,"408489":592740,"408508":616109,"408959":643970,"409541":577725,"410687":696104,"416448":665243,"417825":699989,"42250":21205,"4946":106611,"6327":115556,"72487":111317,"7441":229600,"87297":551466,"93193":40383,"93435":158499};window.__STATS={"401879212":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"5"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"0"},{"name":"wonCorners","displayValue":"11"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"48.8"},{"name":"totalShots","displayValue":"20"},{"name":"shotsOnTarget","displayValue":"6"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"12"},{"name":"yellowCards","displayValue":"2"},{"name":"offsides","displayValue":"0"},{"name":"wonCorners","displayValue":"5"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"51.2"},{"name":"totalShots","displayValue":"15"},{"name":"shotsOnTarget","displayValue":"6"}]}]}},"401878748":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"13"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"16"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"69"},{"name":"totalShots","displayValue":"20"},{"name":"shotsOnTarget","displayValue":"4"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"16"},{"name":"yellowCards","displayValue":"3"},{"name":"offsides","displayValue":"0"},{"name":"wonCorners","displayValue":"0"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"31"},{"name":"totalShots","displayValue":"5"},{"name":"shotsOnTarget","displayValue":"3"}]}]}},"401879209":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"16"},{"name":"yellowCards","displayValue":"2"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"3"},{"name":"saves","displayValue":"3"},{"name":"possessionPct","displayValue":"39"},{"name":"totalShots","displayValue":"13"},{"name":"shotsOnTarget","displayValue":"4"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"12"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"4"},{"name":"wonCorners","displayValue":"3"},{"name":"saves","displayValue":"3"},{"name":"possessionPct","displayValue":"61"},{"name":"totalShots","displayValue":"10"},{"name":"shotsOnTarget","displayValue":"4"}]}]}},"401882781":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"15"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"4"},{"name":"wonCorners","displayValue":"1"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"28.6"},{"name":"totalShots","displayValue":"11"},{"name":"shotsOnTarget","displayValue":"4"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"12"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"0"},{"name":"wonCorners","displayValue":"11"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"71.4"},{"name":"totalShots","displayValue":"15"},{"name":"shotsOnTarget","displayValue":"4"}]}]}},"401882785":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"27"},{"name":"yellowCards","displayValue":"6"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"8"},{"name":"saves","displayValue":"3"},{"name":"possessionPct","displayValue":"59.3"},{"name":"totalShots","displayValue":"18"},{"name":"shotsOnTarget","displayValue":"5"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"8"},{"name":"yellowCards","displayValue":"2"},{"name":"offsides","displayValue":"3"},{"name":"wonCorners","displayValue":"4"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"40.7"},{"name":"totalShots","displayValue":"9"},{"name":"shotsOnTarget","displayValue":"3"}]}]}},"401882782":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"5"},{"name":"yellowCards","displayValue":"0"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"3"},{"name":"saves","displayValue":"0"},{"name":"possessionPct","displayValue":"54.7"},{"name":"totalShots","displayValue":"12"},{"name":"shotsOnTarget","displayValue":"2"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"6"},{"name":"yellowCards","displayValue":"0"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"1"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"45.3"},{"name":"totalShots","displayValue":"1"},{"name":"shotsOnTarget","displayValue":"0"}]}]}},"401875017":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"13"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"5"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"53.2"},{"name":"totalShots","displayValue":"12"},{"name":"shotsOnTarget","displayValue":"3"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"12"},{"name":"yellowCards","displayValue":"3"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"2"},{"name":"saves","displayValue":"1"},{"name":"possessionPct","displayValue":"46.8"},{"name":"totalShots","displayValue":"15"},{"name":"shotsOnTarget","displayValue":"4"}]}]}},"401875029":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"9"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"8"},{"name":"saves","displayValue":"6"},{"name":"possessionPct","displayValue":"57"},{"name":"totalShots","displayValue":"15"},{"name":"shotsOnTarget","displayValue":"5"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"13"},{"name":"yellowCards","displayValue":"4"},{"name":"offsides","displayValue":"0"},{"name":"wonCorners","displayValue":"3"},{"name":"saves","displayValue":"3"},{"name":"possessionPct","displayValue":"43"},{"name":"totalShots","displayValue":"14"},{"name":"shotsOnTarget","displayValue":"8"}]}]}},"401875006":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"9"},{"name":"yellowCards","displayValue":"0"},{"name":"offsides","displayValue":"3"},{"name":"wonCorners","displayValue":"8"},{"name":"saves","displayValue":"0"},{"name":"possessionPct","displayValue":"54.1"},{"name":"totalShots","displayValue":"12"},{"name":"shotsOnTarget","displayValue":"3"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"5"},{"name":"yellowCards","displayValue":"2"},{"name":"offsides","displayValue":"0"},{"name":"wonCorners","displayValue":"0"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"45.9"},{"name":"totalShots","displayValue":"2"},{"name":"shotsOnTarget","displayValue":"0"}]}]}},"401884711":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"7"},{"name":"yellowCards","displayValue":"3"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"2"},{"name":"saves","displayValue":"1"},{"name":"possessionPct","displayValue":"37.6"},{"name":"totalShots","displayValue":"15"},{"name":"shotsOnTarget","displayValue":"3"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"10"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"5"},{"name":"wonCorners","displayValue":"4"},{"name":"saves","displayValue":"3"},{"name":"possessionPct","displayValue":"62.4"},{"name":"totalShots","displayValue":"15"},{"name":"shotsOnTarget","displayValue":"2"}]}]}},"401884710":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"12"},{"name":"yellowCards","displayValue":"3"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"6"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"33.8"},{"name":"totalShots","displayValue":"22"},{"name":"shotsOnTarget","displayValue":"10"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"9"},{"name":"yellowCards","displayValue":"2"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"7"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"66.2"},{"name":"totalShots","displayValue":"20"},{"name":"shotsOnTarget","displayValue":"4"}]}]}},"401876377":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"12"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"7"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"38.3"},{"name":"totalShots","displayValue":"16"},{"name":"shotsOnTarget","displayValue":"5"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"15"},{"name":"yellowCards","displayValue":"2"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"1"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"61.7"},{"name":"totalShots","displayValue":"9"},{"name":"shotsOnTarget","displayValue":"4"}]}]}},"401876380":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"13"},{"name":"yellowCards","displayValue":"2"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"4"},{"name":"saves","displayValue":"0"},{"name":"possessionPct","displayValue":"65.7"},{"name":"totalShots","displayValue":"18"},{"name":"shotsOnTarget","displayValue":"8"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"9"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"3"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"34.3"},{"name":"totalShots","displayValue":"11"},{"name":"shotsOnTarget","displayValue":"3"}]}]}},"401932176":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"27"},{"name":"yellowCards","displayValue":"3"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"3"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"38.5"},{"name":"totalShots","displayValue":"9"},{"name":"shotsOnTarget","displayValue":"2"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"10"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"1"},{"name":"wonCorners","displayValue":"4"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"61.5"},{"name":"totalShots","displayValue":"7"},{"name":"shotsOnTarget","displayValue":"2"}]}]}},"401932156":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"8"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"1"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"37.5"},{"name":"totalShots","displayValue":"7"},{"name":"shotsOnTarget","displayValue":"1"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"15"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"3"},{"name":"wonCorners","displayValue":"4"},{"name":"saves","displayValue":"1"},{"name":"possessionPct","displayValue":"62.5"},{"name":"totalShots","displayValue":"17"},{"name":"shotsOnTarget","displayValue":"7"}]}]}},"401932158":{"boxscore":{"teams":[{"statistics":[{"name":"foulsCommitted","displayValue":"13"},{"name":"yellowCards","displayValue":"1"},{"name":"offsides","displayValue":"2"},{"name":"wonCorners","displayValue":"5"},{"name":"saves","displayValue":"2"},{"name":"possessionPct","displayValue":"45.4"},{"name":"totalShots","displayValue":"11"},{"name":"shotsOnTarget","displayValue":"5"}]},{"statistics":[{"name":"foulsCommitted","displayValue":"15"},{"name":"yellowCards","displayValue":"2"},{"name":"offsides","displayValue":"0"},{"name":"wonCorners","displayValue":"0"},{"name":"saves","displayValue":"4"},{"name":"possessionPct","displayValue":"54.6"},{"name":"totalShots","displayValue":"13"},{"name":"shotsOnTarget","displayValue":"4"}]}]}}};</script>
+<script>
+/* ---------- helpers (same sources as the app) ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+const LGS=[
+ ['eng','eng.1','الدوري الإنجليزي','PL'],['esp','esp.1','الدوري الإسباني','LL'],
+ ['ita','ita.1','الدوري الإيطالي','SA'],['ger','ger.1','الدوري الألماني','BL'],
+ ['fra','fra.1','الدوري الفرنسي','L1'],['ksa','ksa.1','الدوري السعودي','RSL'],
+ ['ucl','uefa.champions','دوري أبطال أوروبا','UCL'],['egy','egy.1','الدوري المصري','EGY'],
+ ['caf','caf.champions','دوري أبطال أفريقيا','CAF']
+];
+const WD=['ح','ن','ث','ر','خ','ج','س'];
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+let D=null,TEAMIDX={},CACHE={};
+const ALIAS={};
+const AR_P={};
+function pn(s){if(!s)return '';return AR_P[norm(s)]||s}
+const crestImg=(t,cls)=>t.logo?'<img class="'+(cls||'')+'" src="../'+esc(t.logo)+'" alt="" loading="lazy">':'<div class="crx">'+esc((t.ar||'').slice(0,3))+'</div>';
+function dataIndex(){const T=(D&&D.teams)||{};for(const ar in T){const v=T[ar]||{};if(v.en)TEAMIDX[norm(v.en)]={ar,logo:v.logo||'',en:v.en}}}
+async function loadData(){
+  try{const r=await fetch('../data.json');D=await r.json();dataIndex()}
+  catch(e){D={leagues:{},teams:{}}}
+}
+function teamOf(t){const en=t.displayName||t.name||'';const k=TEAMIDX[norm(en)];return {en,ar:(k&&k.ar)||en,logo:(k&&k.logo)||''}}
+function nm(e,lg,lgn){
+  const c=(e.competitions||[])[0]||{};const st=c.status||e.status||{};const tn=((st.type||{}).name)||'';
+  const comps=c.competitors||[];
+  const home=comps.find(x=>x.homeAway==='home')||comps[0]||{team:{}};
+  const away=comps.find(x=>x.homeAway==='away')||comps[1]||{team:{}};
+  const live=/FIRST_HALF|SECOND_HALF|HALF_TIME|EXTRA_TIME|PENALTY_SHOOTOUT|END_PERIOD/.test(tn)&&!/FULL/.test(tn);
+  const post=/FULL_TIME/.test(tn);
+  const sc=x=>(live||post)?(x.score!=null?String(x.score):'0'):null;
+  return {lg,lgn,id:String(e.id),date:new Date(c.date||e.date),st:live?'in':(post?'post':'pre'),
+    clock:(st.displayClock||'').replace(/'/g,''),detail:(st.type||{}).detail||'',
+    half:(/FIRST_HALF/.test(tn)?'الشوط الأول':(/SECOND_HALF/.test(tn)?'الشوط التاني':(/HALF_TIME/.test(tn)?'بين الشوطين':(/FULL_TIME/.test(tn)?'انتهت':(st.type||{}).detail||'')))),
+    hs:sc(home),as:sc(away),h:teamOf(home.team||{}),a:teamOf(away.team||{}),
+    venue:((c.venue||{}).fullName)||'',
+    goals:(c.details||[]).filter(d=>d.scoringPlay).map(d=>({min:(d.clock||{}).displayValue||'',side:(d.team&&home.team&&d.team.id===home.team.id)?'h':'a',who:((d.athletesInvolved||[])[0]||{}).displayName||''}))};
+}
+async function espnDay(dateStr){
+  if(CACHE[dateStr]&&Date.now()-CACHE[dateStr].t<45000)return CACHE[dateStr].m;
+  const jobs=LGS.map(async ([lg,slug,lgn])=>{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
+    try{const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/scoreboard?dates='+dateStr,{signal:ctl.signal});
+      clearTimeout(to);if(!r.ok)return [];
+      const d=await r.json();return (d.events||[]).map(e=>nm(e,lg,lgn));
+    }catch(e){clearTimeout(to);return []}
+  });
+  const all=(await Promise.all(jobs)).flat();all.sort((x,y)=>x.date-y.date);
+  if(all.length)CACHE[dateStr]={t:Date.now(),m:all};
+  return all;
+}
+function fromData(dateStr){
+  const out=[];
+  for(const [lg,slug,lgn] of LGS){const L=(D.leagues||{})[lg];if(!L)continue;
+    (L.matches||[]).forEach(m=>{const d=new Date(m.date);if(ymd(d)!==dateStr)return;
+      out.push({lg,lgn,id:String(m.eid||lg+m.date+m.home),date:d,st:m.status==='in'?'in':(m.status==='post'?'post':'pre'),
+        clock:(m.detail||'').replace(/[^0-9+]/g,''),detail:m.detail||'',half:m.status==='post'?'انتهت':'',
+        hs:m.home_score,as:m.away_score,
+        h:{en:m.home,ar:m.home_ar||m.home,logo:((D.teams||{})[m.home]||{}).logo||''},
+        a:{en:m.away,ar:m.away_ar||m.away,logo:((D.teams||{})[m.away]||{}).logo||''},venue:m.venue||'',goals:[]});
+    });
+  }
+  out.sort((x,y)=>x.date-y.date);return out;
+}
+async function dayMatches(dateStr){const m=await espnDay(dateStr);if(m.length)return m;return fromData(dateStr)}
+
+/* ---------- player photos ---------- */
+function photoOf(teamAr,lg){
+  const L=((D&&D.leagues)||{})[lg]||{};
+  let best=null;(L.scorers||[]).forEach(s=>{if(s.ta===teamAr&&(!best||s.g>best.g))best=s});
+  if(!best)return null;
+  const w=(window.__WIKI||{})[best.aid];
+  if(w&&w.u)return {u:w.u,src:'wiki',aid:best.aid};
+  const p=(window.__PLPH||{})[best.aid];
+  if(p)return {u:'https://resources.premierleague.com/premierleague/photos/players/250x250/p'+p+'.png',src:'pl',aid:best.aid};
+  return {u:'',src:'',aid:best.aid,n:best.n};
+}
+function starPhoto(m,side){
+  const t=side==='h'?m.h:m.a;
+  const p=photoOf(t.ar,m.lg);
+  return (p&&p.u)?p.u:'';
+}
+
+/* ---------- render ---------- */
+function t12(d){let h=d.getHours();const mm=String(d.getMinutes()).padStart(2,'0');const ap=h<12?'ص':'م';h=h%12||12;return h+':'+mm+' '+ap}
+function renderDays(){
+  const box=document.getElementById('days');const now=new Date();const out=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(now);d.setDate(now.getDate()+i-1);
+    out.push('<div class="day'+(i===1?' on':'')+'"><b>'+WD[d.getDay()]+'</b><span>'+d.getDate()+'</span></div>');
+  }
+  box.innerHTML=out.join('');
+}
+function renderLive(m){
+  const box=document.getElementById('liveCard');
+  if(!m){box.innerHTML='';return}
+  const ph1=starPhoto(m,'h'),ph2=starPhoto(m,'a');
+  const minute=m.st==='in'?(m.clock?m.clock+"'":'مباشر'):(m.st==='post'?'انتهت':t12(m.date));
+  box.innerHTML='<div class="live">'+
+    '<div class="ph">'+(ph1?'<img class="phl" src="'+esc(ph1)+'" alt="">':'')+(ph2?'<img class="phr" src="'+esc(ph2)+'" alt="">':'')+'</div>'+
+    '<div class="wash"></div>'+
+    '<div class="top-info"><span class="minpill">'+esc(minute)+'</span><span class="comp">'+esc(m.lgn)+'</span></div>'+
+    '<div class="lpanel"><div class="lrow">'+
+      '<div class="lteam">'+crestImg(m.h)+'<span>'+esc(m.h.ar)+'</span></div>'+
+      '<div class="score">'+(m.st==='pre'?'<span style="font-size:30px">'+esc(t12(m.date))+'</span>':esc(m.hs==null?'0':m.hs)+'<i>:</i>'+esc(m.as==null?'0':m.as))+'</div>'+
+      '<div class="lteam">'+crestImg(m.a)+'<span>'+esc(m.a.ar)+'</span></div>'+
+    '</div></div></div>';
+}
+function renderToday(list){
+  const box=document.getElementById('todayList');
+  box.innerHTML=list.slice(0,4).map(m=>'<div class="row">'+crestImg(m.h)+
+    '<span class="t">'+(m.st==='in'?(m.clock?m.clock+"'":'مباشر'):(m.st==='post'?'انتهت':t12(m.date)))+'</span>'+
+    '<span class="nm"><b>'+esc(m.h.ar)+' VS '+esc(m.a.ar)+'</b><span>'+esc(m.venue||m.lgn)+'</span></span>'+
+    crestImg(m.a)+'</div>').join('');
+}
+const BALL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/><path d="M12 7.6l3.2 2.3-1.2 3.8h-4L8.8 9.9z" fill="rgba(255,255,255,.85)"/></svg>';
+function goalLine(goals,side){
+  const g=goals.filter(x=>x.side===side);if(!g.length)return '';
+  const by={};g.forEach(x=>{(by[x.who]=by[x.who]||[]).push((x.min||'').replace(/'/g,''))});
+  return Object.keys(by).map(w=>'<span class="gl">'+BALL+'<bdi>'+esc(pn(w))+'</bdi> <b>'+esc(by[w].join("'، "))+"'</b></span>").join(' ');
+}
+const fb2=(t)=>t.logo?'<img class="crfb" src="../'+esc(t.logo)+'" alt="">':'';
+function renderHero(m){
+  const box=document.getElementById('mHero');
+  if(!m){box.innerHTML='';return}
+  const ph1=starPhoto(m,'h'),ph2=starPhoto(m,'a');
+  const pill=m.st==='in'?('<span class="livepill"><i></i>مباشر '+esc(m.clock)+"'</span>"):'';
+  box.innerHTML='<div class="mhero">'+
+    '<div class="ph">'+(ph1?'<img src="'+esc(ph1)+'" alt="">':fb2(m.h))+(ph2?'<img src="'+esc(ph2)+'" alt="">':fb2(m.a))+'</div><div class="wash"></div>'+
+    '<div class="in"><div class="mtop"><span class="comp">'+esc(m.lgn)+'</span>'+pill+'</div>'+
+    '<div class="mrow2">'+
+      '<div class="mteam">'+crestImg(m.h)+'<b>'+esc(m.h.ar)+'</b></div>'+
+      '<div class="mscore">'+(m.st==='pre'?'<span style="font-size:34px">'+esc(t12(m.date))+'</span>':esc(m.hs==null?'0':m.hs)+'<i>:</i>'+esc(m.as==null?'0':m.as))+'</div>'+
+      '<div class="mteam">'+crestImg(m.a)+'<b>'+esc(m.a.ar)+'</b></div>'+
+    '</div><div class="half">'+esc(m.half||m.detail||'')+'</div>'+
+    '<div class="mgoals"><div>'+goalLine(m.goals||[],'h')+'</div><div style="text-align:left">'+goalLine(m.goals||[],'a')+'</div></div>'+
+    '</div></div>';
+}
+const KEEP=[['possessionPct','الاستحواذ','%'],['totalShots','التسديدات',''],['shotsOnTarget','على المرمى',''],['wonCorners','الركنيات',''],['foulsCommitted','الأخطاء','']];
+function statOf(sum,name,i){const t=((sum||{}).boxscore||{}).teams||[];if(!t[i])return null;
+  const s=(t[i].statistics||[]).find(x=>x.name===name);if(!s)return null;const v=parseFloat(s.displayValue);return isNaN(v)?null:v}
+function renderStats(sum){
+  const box=document.getElementById('statsCard');
+  const rows=KEEP.map(([n,lb,suf])=>{
+    const a=statOf(sum,n,0),b=statOf(sum,n,1);if(a==null||b==null)return '';
+    const tot=(a+b)||1;const pw=Math.max(3,Math.round(a/tot*100));
+    const f=v=>suf==='%'?Math.round(v)+'%':String(v);
+    return '<div class="stat"><div class="top"><u>'+f(a)+'</u><span class="lb">'+lb+'</span><u>'+f(b)+'</u></div>'+
+      '<div class="bar"><i class="h" style="width:'+pw+'%"></i><i class="a" style="width:'+(100-pw)+'%"></i></div></div>';
+  }).join('');
+  box.innerHTML='<div class="chead"><h3>إحصائيات الماتش</h3><a>كل الإحصائيات</a></div>'+
+    (rows||'<div class="stat" style="color:rgba(255,255,255,.55);font-size:12px">الإحصائيات مش متاحة للماتش ده دلوقتي</div>');
+}
+async function sumOf(m){
+  const slug=(LGS.find(l=>l[0]===m.lg)||[])[1];
+  if(slug){for(let i=0;i<2;i++){try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+    const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/summary?event='+m.id,{signal:ctl.signal});
+    clearTimeout(to);if(r.ok)return await r.json();
+  }catch(e){}}}
+  return (window.__STATS||{})[String(m.id)]||null;
+}
+async function boot(){
+  renderDays();
+  await loadData();
+  const today=ymd(new Date());
+  let list=[];
+  try{list=await dayMatches(today)}catch(e){list=fromData(today)}
+  if(!list.length)list=fromData(today);
+  const H=new URLSearchParams(location.hash.replace(/^#/,''));
+  const fid=H.get('m'),flg=H.get('lg');
+  const live=(fid&&list.find(m=>m.id===fid))||list.find(m=>m.st==='in')||list.filter(m=>m.st==='post').sort((a,b)=>(b.goals||[]).length-(a.goals||[]).length)[0]||list[0];
+  renderLive(live);
+  renderToday(list.filter(m=>m!==live));
+  renderHero(live);
+  const sum=live?await sumOf(live):null;
+  renderStats(sum);
+}
+boot();
+</script>
+</body>
+</html>
