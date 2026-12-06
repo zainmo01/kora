@@ -1,0 +1,50 @@
+name: p46
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          def die(m): raise SystemExit(m)
+          def rw(a,b,n=1):
+              global s
+              if s.count(a)!=n: die('needle %d: %s'%(s.count(a),a[:60]))
+              s=s.replace(a,b)
+          s=open('predictions.js',encoding='utf-8').read()
+          rw('\n  if(v==null){var e=espnRes(k);if(e){v=spt(preds[k],e.hs,e.as);t=new Date(e.date).getTime()}}','')
+          rw('if(ALLB[i].uid===u.id){pos=i+1;break}}',"if(ALLB[i].uid===u.id){pos=i+1;if(typeof ALLB[i].points==='number')pt=ALLB[i].points;break}}")
+          rw('\nfunction nextRank(p){','\nfunction ptUnit(n){n=Math.abs(n||0);var h=n%100;return (h>=3&&h<=10)?\'نقاط\':\'نقطة\'}\nfunction ptTxt(n){n=Math.abs(n||0);if(n===1)return \'نقطة واحدة\';if(n===2)return \'نقطتان\';return \'<b class="n">\'+n+\'</b> \'+ptUnit(n)}\nfunction ptNeed(n,name,pre){pre=pre||\'فاضل\';n=Math.abs(n||0);if(n===1)return pre+\' نقطة واحدة على \'+name;if(n===2)return pre+\' نقطتان على \'+name;return pre+\' \'+ptTxt(n)+\' على \'+name}\nfunction nextRank(p){')
+          rw('if(nr)s+=\'<br>فاضل <b class="n">\'+(nr[0]-p)+\'</b> نقاط على \'+nr[1];',"if(nr)s+='<br>'+ptNeed(nr[0]-p,nr[1]);")
+          rw('\'<div class="rkbf">\'+(nr?\'فاضل <b class="n">\'+(nr[0]-p)+\'</b> نقاط على \'+nr[1]:\'أعلى رتبة\')+\'</div>\'','\'<div class="rkbf">\'+(nr?ptNeed(nr[0]-p,nr[1]):\'أعلى رتبة\')+\'</div>\'')
+          rw('\'<span class="rkbp"><b class="n">\'+p+\'</b> نقطة</span></div>\'','\'<span class="rkbp">\'+ptTxt(p)+\'</span></div>\'')
+          rw("'+s.pts+'</b> نقطة</span></div>","'+s.pts+'</b> '+ptUnit(s.pts)+'</span></div>")
+          rw('(nx?\'باقي <b class="n">\'+(nx[0]-s.pts)+\'</b> نقطة على \'+nx[1]:\'وصلت لأعلى رتبة\')',"(nx?ptNeed(nx[0]-s.pts,nx[1],'باقي'):'وصلت لأعلى رتبة')")
+          rw("'+r.points+'</b> نقطة</span></div>","'+r.points+'</b> '+ptUnit(r.points)+'</span></div>")
+          open('predictions.js','w',encoding='utf-8').write(s)
+          h=open('index.html',encoding='utf-8').read()
+          if h.count('predictions.js?v=30')!=1: die('idx')
+          open('index.html','w',encoding='utf-8').write(h.replace('predictions.js?v=30','predictions.js?v=31'))
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: die('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check predictions.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add predictions.js index.html sw.js
+          git commit -m "one point total, arabic plurals" || echo "no changes"
+          git push
