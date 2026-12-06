@@ -330,6 +330,19 @@ var ORDER=['eng','egy','esp','ucl','uel','uecl','caf','ccaf','ita','ger','fra','
 var LF={eng:'الدوري الإنجليزي',egy:'الدوري المصري',esp:'الدوري الإسباني',ita:'الدوري الإيطالي',ger:'الدوري الألماني',fra:'الدوري الفرنسي',ksa:'الدوري السعودي',ucl:'دوري أبطال أوروبا',uel:'الدوري الأوروبي',uecl:'دوري المؤتمر',caf:'أبطال أفريقيا',ccaf:'الكونفدرالية'};
 function fxn(){var f=FX||{},l=(f.l&&f.l.length?f.l:DEFL).slice();['egy','eng'].forEach(function(k){if(l.indexOf(k)<0)l.push(k)});return{l:l,pin:f.pin||[],hide:f.hide||[]}}
 function isDef(x){var f=fxn();return f.hide.indexOf(x.mid)<0&&(f.pin.indexOf(x.mid)>=0||f.l.indexOf(x.lg)>=0)}
+/* ماتش خلص: مش يفضل في توقعاتي. 150 دقيقة بعد البداية = خلص حتى لو الداتا متأخرة */
+function isFin(x){if(x.m.status==='post')return true;var r=RM[x.mid];if(r&&r.status==='post')return true;return Date.now()>x.t+9e6}
+/* توقعاتي اللي خلصت: من الداتا + نتيجة السيرفر لو الداتا لسه متأخرة */
+function finList(){var out=[],DD=(typeof D!=='undefined')?D:null;if(!DD)return out;
+ Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){var mid=k+'_'+m.date+'_'+m.home,p=preds[mid];if(!p)return;
+  var t=new Date(m.date).getTime(),r=RM[mid],hs=m.home_score,as=m.away_score;
+  if(r&&r.status==='post'&&r.hs!=null){hs=r.hs;as=r.as_}
+  if(!(m.status==='post'||(r&&r.status==='post')||Date.now()>t+9e6))return;
+  var mm={};for(var kk in m)mm[kk]=m[kk];mm.home_score=hs;mm.away_score=as;mm.status='post';
+  out.push({mid:mid,lg:k,m:mm,p:p,t:t,r:(hs!=null&&as!=null)?pts(p,mm):null})})});
+ out.sort(function(a,b){return b.t-a.t});return out}
+
+
 function loadFx(){if(DEMO)return Promise.resolve();return api('/rest/v1/pred_cfg?select=v&k=eq.fixtures').then(function(r){FX=(r&&r[0]&&r[0].v)||null}).catch(function(){FX=null})}
 function saveFx(){FX=fxn();FXERR=false;return api('/rest/v1/pred_cfg?on_conflict=k',{m:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{k:'fixtures',v:FX}}).catch(function(){FXERR=true}).then(draw)}
 function togL(k){if(k==='eng'||k==='egy')return;var f=fxn(),i=f.l.indexOf(k);if(i>=0)f.l.splice(i,1);else f.l.push(k);FX=f;saveFx()}
@@ -339,14 +352,19 @@ function togDef(mid,lg){var f=fxn(),hi=f.hide.indexOf(mid),pi=f.pin.indexOf(mid)
  FX=f;saveFx()}
 function dfBtn(x){return '<button class="bt o" style="margin-top:8px;font-size:11px;padding:4px 10px" data-df="'+x.mid+'" data-lg="'+x.lg+'">'+(isDef(x)?'شيل من الأساسي':'ضيف للأساسي')+'</button>'}
 function nrm(t){return String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
+function safeList(){try{return listHtml()}catch(e){try{console.error('list',e)}catch(_){}
+ return '<div class="bx" style="padding:18px 14px;text-align:center"><p style="color:var(--mut)">مش لاقي الماتشات دلوقتي · جرّب تحديث الصفحة</p></div>'}}
 function listHtml(){var q=nrm(sq),h='';
- if(q){var R=ms(30).filter(function(x){return x.m.status!=='post'&&nrm(x.m.home_ar+' '+x.m.away_ar).indexOf(q)>=0}).slice(0,40);
+ if(q){var R=ms(30).filter(function(x){return !isFin(x)&&nrm(x.m.home_ar+' '+x.m.away_ar).indexOf(q)>=0}).slice(0,40);
   if(!R.length)return '<p style="color:var(--mut)">مفيش ماتش بالاسم ده</p>';
   return R.map(function(x){return '<div class="ct" style="margin:8px 0 2px"><span>'+(LF[x.lg]||x.lg)+'</span></div>'+card(x)}).join('')}
- var g={},nw=Date.now();ms().forEach(function(x){if(isDef(x)&&(x.m.status!=='post'||preds[x.mid]))(g[x.lg]=g[x.lg]||[]).push(x)});
+ var g={};ms().forEach(function(x){if(isDef(x)&&!isFin(x))(g[x.lg]=g[x.lg]||[]).push(x)});
  var ks=ORDER.filter(function(k){return g[k]});Object.keys(g).forEach(function(k){if(ks.indexOf(k)<0)ks.push(k)});
- ks.forEach(function(k){var c=g[k].map(card).join('');if(c)h+='<h3>'+(LF[k]||k)+'</h3>'+c});
- return h||'<p style="color:var(--mut)">مفيش ماتشات دلوقتي</p>'}
+ ks.forEach(function(k){var c='';g[k].forEach(function(x){try{c+=card(x)}catch(e){}});if(c)h+='<h3>'+(LF[k]||k)+'</h3>'+c});
+ if(h)return h;
+ var fn=0;try{fn=finList().length}catch(e){}
+ return '<div class="bx" style="padding:18px 14px;text-align:center"><p style="color:var(--mut);margin-bottom:10px">مفيش ماتشات جاية دلوقتي</p>'
+ +(fn?'<button class="bt" data-t="f">توقعاتك اللي خلصت <b class="n">('+fn+')</b></button>':'')+'</div>'}
 function wc(root){
  root.querySelectorAll('[data-tg]').forEach(function(x){x.onclick=function(){tg(x.dataset.tg,x)}});
  root.querySelectorAll('[data-rc]').forEach(function(x){x.onclick=function(){rc(x.dataset.rc,x)}});
@@ -388,16 +406,14 @@ function draw(){try{rkSync()}catch(e){}if(window.PRED_Q){sq=window.PRED_Q;window
   else if(R===undefined)h+='<p style="color:var(--mut)">...</p>';
   else if(R===null)h+='<p style="color:var(--mut)">محتاج تحديث القاعدة</p>';
   else h+=R.length?R.slice(0,100).map(function(x,i){return'<div class="lb'+(x.uid===u.id?' me':'')+'" data-u="'+x.uid+'"><b class="n">'+(i+1)+'</b><span>'+esc(x.name)+'<br><span style="font-size:11px;color:var(--mut)">'+rankOf(x.points)+'</span></span><span class="pts n">'+x.points+'</span></div>'}).join(''):'<p style="color:var(--mut)">لسه مفيش ترتيب</p>'}
- else if(tab==='f'){var FF=[];var DDx=(typeof D!=='undefined')?D:null;
-  if(DDx)Object.keys(DDx.leagues).forEach(function(k){(DDx.leagues[k].matches||[]).forEach(function(m){var mid=k+'_'+m.date+'_'+m.home;var p=preds[mid];
-   if(m.status==='post'&&m.home_score!=null&&p)FF.push({mid:mid,m:m,p:p,t:new Date(m.date).getTime(),r:pts(p,m)})})});
-  FF.sort(function(a,b){return b.t-a.t});
+ else if(tab==='f'){var FF=[];try{FF=finList()}catch(e){FF=[]}
   if(STATS&&STATS.todayN)h+='<div class="bx" style="display:flex;justify-content:space-between"><span>النهارده · <b class="n">'+STATS.todayN+'</b> ماتش</span><b class="n" style="color:var(--g)">'+(STATS.today>0?'+':'')+STATS.today+' نقطة</b></div>';
   if(!FF.length)h+='<p style="color:var(--mut)">لسه مفيش توقعات خلصت</p>';
-  FF.forEach(function(x){var m=x.m;
+  FF.slice(0,60).forEach(function(x){var m=x.m;
    h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span>'+msc(m)+'<span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
-   +'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span> · قفل <bdi dir="ltr">'+hm(x.t-900e3)+'</bdi></span></div>'+'<div class="mt"><span>توقعك '+pkc(x.m,x.p.h,x.p.a)+'</span><span>'+(x.r===3?'<b class="ok n">+3 دقيق</b>':x.r===1?'<b class="ok n">+1 فايز</b>':'<span class="n" style="color:var(--mut)">0</span>')+'</span></div>'+extra(x.mid,m,x.t)+'</div>'})}
-  else{h+=dash()+'<input class="pin" id="pq" placeholder="دوّر على ماتش أو فريق" value="'+esc(sq)+'"><div id="pdl">'+listHtml()+'</div>'}
+   +'<div class="mt"><span>'+esc(LF[x.lg]||LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span></span><span>'+(x.r==null?'<span class="n" style="color:var(--mut)">—</span>':x.r===3?'<b class="ok n">+3 دقيق</b>':x.r===1?'<b class="ok n">+1 فايز</b>':'<span class="n" style="color:var(--mut)">0</span>')+'</span></div>'
+   +'<div class="mt"><span>توقعك '+pkc(x.m,x.p.h,x.p.a)+'</span></div>'+extra(x.mid,m,x.t)+'</div>'})}
+  else{h+=dash()+'<input class="pin" id="pq" placeholder="دوّر على ماتش أو فريق" value="'+esc(sq)+'"><div id="pdl">'+safeList()+'</div>'}
  var foc=document.activeElement&&document.activeElement.id==='pq',focA=document.activeElement&&document.activeElement.id==='apq';
  el.innerHTML=h;var po=$('po');if(po)po.onclick=signOut;
  el.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;if(tab==='ad')ADM=undefined;draw();(tab==='l'?loadBoard():tab==='ad'?loadAdmin():Promise.resolve()).then(draw);fixScroll()}});
