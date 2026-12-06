@@ -386,6 +386,12 @@ html,body{background:#efe9df}
 .mgoals bdi{unicode-bidi:isolate}
 .mgoals b{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:800}
 .mgoals .glu{display:inline-block;white-space:nowrap}
+.mteam{width:104px}
+.mteam .mstar{margin-top:4px;display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(255,255,255,.13);border-radius:12px;padding:3px 7px 3px 3px;max-width:104px;direction:rtl}
+.mteam .mstar img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.9);filter:none;flex:none}
+.mstar span{display:flex;flex-direction:column;line-height:1.2;min-width:0;text-align:right}
+.mstar b{font-size:9.5px;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.mstar i{font-style:normal;font-size:8.5px;opacity:.88;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1582,6 +1588,18 @@ function tabBody(){
     return '<div class="evrow"><span class="min n">'+d.getFullYear()+'</span><span class="ic">•</span><span class="nm">'+esc(((h.team||{}).displayName)||'')+' '+esc(h.score||'')+' - '+esc(a.score||'')+' '+esc(((a.team||{}).displayName)||'')+'</span></div>';
   }).join('')+'</div>';
 }
+const HEADS={"304871": "https://a.espncdn.com/i/headshots/soccer/players/full/304871.png", "252747": "https://a.espncdn.com/i/headshots/soccer/players/full/252747.png", "282229": "https://a.espncdn.com/i/headshots/soccer/players/full/282229.png", "259481": "https://a.espncdn.com/i/headshots/soccer/players/full/259481.png", "262071": "https://a.espncdn.com/i/headshots/soccer/players/full/262071.png", "323113": "https://a.espncdn.com/i/headshots/soccer/players/full/323113.png", "180956": "https://a.espncdn.com/i/headshots/soccer/players/full/180956.png", "270817": "https://a.espncdn.com/i/headshots/soccer/players/full/270817.png", "272135": "https://a.espncdn.com/i/headshots/soccer/players/full/272135.png", "289114": "https://a.espncdn.com/i/headshots/soccer/players/full/289114.png", "297121": "https://a.espncdn.com/i/headshots/soccer/players/full/297121.png", "261328": "https://a.espncdn.com/i/headshots/soccer/players/full/261328.png", "207542": "https://a.espncdn.com/i/headshots/soccer/players/full/207542.png", "200986": "https://a.espncdn.com/i/headshots/soccer/players/full/200986.png", "336809": "https://a.espncdn.com/i/headshots/soccer/players/full/336809.png"};
+function starOf(m,side){
+  const t=(side==='h'?m.h:m.a)||{};const ar=t.ar||'';if(!ar)return '';
+  const key=((LGS.find(l=>l[0]===m.lg||l[1]===m.lg)||[])[0]);
+  const L=((window.D||D||{}).leagues||{})[key]||{};
+  let best=null;(L.scorers||[]).forEach(s=>{if(s.ta===ar&&(!best||s.g>best.g))best=s});
+  if(!best)return '';
+  const crestImg=best.lg?'<img src="../'+esc(best.lg)+'" alt="" width="26" height="26">':'';
+  const hs=HEADS[best.aid];
+  const ph=hs?'<img src="'+esc(hs)+'" alt="" width="26" height="26" loading="lazy" onerror="this.outerHTML=this.getAttribute(\'data-fb\')" data-fb="'+esc(crestImg)+'">':crestImg;
+  return '<div class="mstar">'+ph+'<span><b>'+esc(pn(best.n||''))+'</b><i><bdi>'+esc(best.g)+'</bdi> هدف</i></span></div>';
+}
 function matchView(){
   const m=S.m||{};const d=new Date(m.date||Date.now());const pre=m.st==='pre';
   const status=pre?('<span>'+t12(d)+'</span>'):(m.st==='in'?'<span class="liveTag"><span class="dot"></span>مباشر <em data-clk="'+esc(pkey(m))+'">'+esc(clockNow(m))+"'"+'</em></span>':'<span class="liveTag" style="background:rgba(30,23,18,.9)">انتهت</span>');
@@ -1591,9 +1609,9 @@ function matchView(){
    '<h2>تفاصيل الماتش</h2><button class="cbtn" data-act="tab" data-v="pred"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>'+
    '<div class="mscore"><div class="lines"></div><div class="mcomp">'+esc(m.lgn||'')+' '+status+'</div>'+
      '<div class="mrow">'+
-      '<div class="mteam">'+(m.h.logo?'<img src="../'+esc(m.h.logo)+'" alt="">':'')+'<b>'+esc(m.h.ar||'')+'</b></div>'+
+      '<div class="mteam">'+(m.h.logo?'<img src="../'+esc(m.h.logo)+'" alt="">':'')+'<b>'+esc(m.h.ar||'')+'</b>'+starOf(m,'h')+'</div>'+
       '<div class="msc">'+(pre?'<b style="font-size:40px">'+esc(hhmm(d))+'</b>':'<b>'+esc(m.hs)+'</b><i>:</i><b>'+esc(m.as)+'</b>')+'</div>'+
-      '<div class="mteam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="">':'')+'<b>'+esc(m.a.ar||'')+'</b></div>'+
+      '<div class="mteam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="">':'')+'<b>'+esc(m.a.ar||'')+'</b>'+starOf(m,'a')+'</div>'+
      '</div><div class="mhalf">'+esc(pre?('ملعب '+(m.venue||'')):(m.half||m.detail||''))+'</div>'+
      ((gh||ga)?'<div class="mgoals"><div>'+gh+'</div><div>'+ga+'</div></div>':'')+'</div>'+
    segHtml()+tabBody()+'<div class="cwrap">'+crowdRow(m)+'</div>'+'<div class="cta">ملخص الماتش</div>';
