@@ -23,12 +23,13 @@ body{font-family:var(--ar);color:var(--txt);-webkit-font-smoothing:antialiased;t
 img{display:block}
 .n{font-family:var(--disp);font-weight:400;letter-spacing:.4px;font-variant-numeric:tabular-nums}
 .frames{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;padding:26px 12px 40px}
-.phone{position:relative;width:390px;min-height:844px;border-radius:40px;overflow:hidden;
+.phone{position:relative;width:390px;height:844px;border-radius:40px;overflow:hidden;
   background:linear-gradient(180deg,#3d0e06 0%,#250805 30%,#160604 62%,#0b0302 100%);
   box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.06) inset}
 .phone::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(120% 60% at 50% -8%,rgba(226,85,45,.34) 0%,rgba(226,85,45,0) 62%)}
-.wrap{position:relative;z-index:1;padding:0 18px}
+.wrap{position:relative;z-index:1;padding:0 18px 116px;height:100%;overflow-y:auto;scrollbar-width:none}
+.wrap::-webkit-scrollbar{display:none}
 
 /* ---------- header ---------- */
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0}
@@ -62,12 +63,13 @@ h1.big em{font-style:normal;font-weight:900}
 
 /* ---------- live card ---------- */
 .live{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#4a1109,#260805);min-height:318px;display:flex;flex-direction:column;justify-content:flex-end}
-.live .ph{position:absolute;left:0;right:0;top:0;height:70%;display:flex;justify-content:space-between;overflow:hidden;align-items:flex-end}
-.live .ph img{width:50%;height:100%;object-fit:contain;object-position:center bottom;opacity:.8}
-.live .ph .phl{mask-image:linear-gradient(to left,#000 55%,transparent 100%)}
-.live .ph .phr{mask-image:linear-gradient(to right,#000 55%,transparent 100%)}
-.live .ph .crfb{width:40%;height:40%;object-fit:contain;opacity:.5;margin:auto 10px;filter:blur(1.2px);align-self:center}
-.live .wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(120,26,10,.18) 0%,rgba(90,18,7,.62) 58%,rgba(70,13,5,.92) 100%)}
+.live .ph{position:absolute;left:0;right:0;top:0;height:60%;display:flex;overflow:hidden}
+.live .ph .side{position:relative;width:50%;height:100%;overflow:hidden}
+.live .ph .side img{position:relative;z-index:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:.95;filter:saturate(.85) contrast(1.02)}
+.live .ph .side::before{content:"";position:absolute;inset:0;background:#b8331a;mix-blend-mode:multiply;opacity:.75;z-index:1}
+.live .ph .side::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(226,85,45,.25) 0%,rgba(150,35,14,.45) 50%,rgba(70,13,5,.95) 100%);z-index:2}
+.live .ph .side .crfb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:74%;height:auto;object-fit:contain;opacity:.5;filter:blur(1px)}
+.live .wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(226,85,45,.12) 0%,rgba(120,26,10,.35) 42%,rgba(70,13,5,.92) 100%)}
 .live .top-info{position:absolute;top:12px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px}
 .minpill{background:var(--r);color:#fff;font-size:11px;font-weight:800;padding:5px 13px;border-radius:999px;letter-spacing:.3px}
 .comp{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.94)}
@@ -96,9 +98,12 @@ h1.big em{font-style:normal;font-weight:900}
 
 /* ---------- match screen ---------- */
 .mhero{position:relative;margin:14px 0 0;border-radius:26px;overflow:hidden;background:linear-gradient(165deg,#5a1408,#2a0805 70%);padding:14px 14px 12px}
-.mhero .ph{position:absolute;left:0;right:0;top:0;height:66%;display:flex;justify-content:space-between;overflow:hidden;align-items:flex-end}
-.mhero .ph img{width:50%;height:100%;object-fit:contain;object-position:center bottom;opacity:.62;filter:saturate(.9)}
-.mhero .ph .crfb{width:38%;height:38%;object-fit:contain;opacity:.5;margin:auto 10px;filter:blur(1.2px);align-self:center}
+.mhero .ph{position:absolute;left:0;right:0;top:0;height:56%;display:flex;overflow:hidden}
+.mhero .ph .side{position:relative;width:50%;height:100%;overflow:hidden}
+.mhero .ph .side img{width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:.6;filter:saturate(.85)}
+.mhero .ph .side::before{content:"";position:absolute;inset:0;background:#b8331a;mix-blend-mode:multiply;opacity:.8;z-index:1}
+.mhero .ph .side::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(200,60,25,.4) 0%,rgba(150,35,14,.6) 50%,rgba(90,18,7,.95) 100%);z-index:2}
+.mhero .ph .side .crfb{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:70%;height:auto;object-fit:contain;opacity:.45;filter:blur(1px)}
 .mhero .wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(160,40,16,.42),rgba(120,26,10,.72) 60%,rgba(90,18,7,.9))}
 .mhero .in{position:relative;z-index:1}
 .mtop{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
@@ -260,13 +265,14 @@ async function dayMatches(dateStr){const m=await espnDay(dateStr);if(m.length)re
 /* ---------- player photos ---------- */
 function photoOf(teamAr,lg){
   const L=((D&&D.leagues)||{})[lg]||{};
-  let best=null;(L.scorers||[]).forEach(s=>{if(s.ta===teamAr&&(!best||s.g>best.g))best=s});
-  if(!best)return null;
-  const w=(window.__WIKI||{})[best.aid];
-  if(w&&w.u)return {u:w.u,src:'wiki',aid:best.aid};
-  const p=(window.__PLPH||{})[best.aid];
-  if(p)return {u:'https://resources.premierleague.com/premierleague/photos/players/250x250/p'+p+'.png',src:'pl',aid:best.aid};
-  return {u:'',src:'',aid:best.aid,n:best.n};
+  const list=(L.scorers||[]).filter(s=>s.ta===teamAr).sort((a,b)=>b.g-a.g);
+  for(const s of list){
+    const w=(window.__WIKI||{})[s.aid];
+    if(w&&w.u)return {u:w.u,src:'wiki',aid:s.aid,n:s.n};
+    const p=(window.__PLPH||{})[s.aid];
+    if(p)return {u:'https://resources.premierleague.com/premierleague/photos/players/250x250/p'+p+'.png',src:'pl',aid:s.aid,n:s.n};
+  }
+  return null;
 }
 function starPhoto(m,side){
   const t=side==='h'?m.h:m.a;
@@ -284,15 +290,16 @@ function renderDays(){
   }
   box.innerHTML=out.join('');
 }
+const side=(ph,t)=>'<div class="side">'+(ph?'<img src="'+esc(ph)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+(ph?'':(t.logo?'<img class="crfb" src="../'+esc(t.logo)+'" alt="">':''))+'</div>';
 function renderLive(m){
   const box=document.getElementById('liveCard');
   if(!m){box.innerHTML='';return}
   const ph1=starPhoto(m,'h'),ph2=starPhoto(m,'a');
-  const minute=m.st==='in'?(m.clock?m.clock+"'":'مباشر'):(m.st==='post'?'انتهت':t12(m.date));
+  const minute=m.st==='in'?(m.clock?m.clock+"'":'مباشر'):(m.st==='pre'?t12(m.date):'');
   box.innerHTML='<div class="live">'+
-    '<div class="ph">'+(ph1?'<img class="phl" src="'+esc(ph1)+'" alt="">':'')+(ph2?'<img class="phr" src="'+esc(ph2)+'" alt="">':'')+'</div>'+
+    '<div class="ph">'+side(ph1,m.h)+side(ph2,m.a)+'</div>'+
     '<div class="wash"></div>'+
-    '<div class="top-info"><span class="minpill">'+esc(minute)+'</span><span class="comp">'+esc(m.lgn)+'</span></div>'+
+    '<div class="top-info">'+(minute?'<span class="minpill">'+esc(minute)+'</span>':'')+'<span class="comp">'+esc(m.lgn)+'</span></div>'+
     '<div class="lpanel"><div class="lrow">'+
       '<div class="lteam">'+crestImg(m.h)+'<span>'+esc(m.h.ar)+'</span></div>'+
       '<div class="score">'+(m.st==='pre'?'<span style="font-size:30px">'+esc(t12(m.date))+'</span>':esc(m.hs==null?'0':m.hs)+'<i>:</i>'+esc(m.as==null?'0':m.as))+'</div>'+
@@ -312,14 +319,14 @@ function goalLine(goals,side){
   const by={};g.forEach(x=>{(by[x.who]=by[x.who]||[]).push((x.min||'').replace(/'/g,''))});
   return Object.keys(by).map(w=>'<span class="gl">'+BALL+'<bdi>'+esc(pn(w))+'</bdi> <b>'+esc(by[w].join("'، "))+"'</b></span>").join(' ');
 }
-const fb2=(t)=>t.logo?'<img class="crfb" src="../'+esc(t.logo)+'" alt="">':'';
+const side2=(ph,t)=>'<div class="side">'+(ph?'<img src="'+esc(ph)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+(ph?'':(t.logo?'<img class="crfb" src="../'+esc(t.logo)+'" alt="">':''))+'</div>';
 function renderHero(m){
   const box=document.getElementById('mHero');
   if(!m){box.innerHTML='';return}
   const ph1=starPhoto(m,'h'),ph2=starPhoto(m,'a');
   const pill=m.st==='in'?('<span class="livepill"><i></i>مباشر '+esc(m.clock)+"'</span>"):'';
   box.innerHTML='<div class="mhero">'+
-    '<div class="ph">'+(ph1?'<img src="'+esc(ph1)+'" alt="">':fb2(m.h))+(ph2?'<img src="'+esc(ph2)+'" alt="">':fb2(m.a))+'</div><div class="wash"></div>'+
+    '<div class="ph">'+side2(ph1,m.h)+side2(ph2,m.a)+'</div><div class="wash"></div>'+
     '<div class="in"><div class="mtop"><span class="comp">'+esc(m.lgn)+'</span>'+pill+'</div>'+
     '<div class="mrow2">'+
       '<div class="mteam">'+crestImg(m.h)+'<b>'+esc(m.h.ar)+'</b></div>'+
