@@ -332,8 +332,11 @@ h1.big em{font-style:normal;font-weight:900}
 .cbar i.d{background:rgba(255,255,255,.30)}
 .cbar i.a{background:rgba(255,255,255,.68)}
 .clg{display:flex;justify-content:space-between;gap:6px;margin-top:7px;font-size:10.5px;color:var(--mut)}
-.clg span{display:flex;align-items:center;gap:4px;max-width:34%;overflow:hidden;white-space:nowrap}
-.clg b{font-family:var(--disp);font-weight:400;color:#fff;font-size:12.5px;direction:ltr}
+.clg span{display:flex;align-items:center;gap:5px;flex:1;min-width:0;justify-content:center}
+.clg span:first-child{justify-content:flex-end}
+.clg span:last-child{justify-content:flex-start}
+.clg b{font-family:var(--disp);font-weight:400;color:#fff;font-size:12.5px;direction:ltr;flex:0 0 auto}
+.clg i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cplist{display:none;margin-top:6px}
 .cwd.open .cplist{display:block}
 .cprow{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}
@@ -1410,7 +1413,7 @@ function crowdRow(m){
   }else{
     const P=v=>Math.round(v*100/n)+'%';
     b+='<div class="cbar"><i class="h" style="flex:'+c.h+'"></i><i class="d" style="flex:'+c.d+'"></i><i class="a" style="flex:'+c.a+'"></i></div>'+
-      '<div class="clg"><span><b>'+P(c.h)+'</b>'+esc(m.h.ar)+'</span><span><b>'+P(c.d)+'</b>تعادل</span><span><b>'+P(c.a)+'</b>'+esc(m.a.ar)+'</span></div>';
+      '<div class="clg"><span><b>'+P(c.h)+'</b><i>'+esc(m.h.ar)+'</i></span><span><b>'+P(c.d)+'</b><i>تعادل</i></span><span><b>'+P(c.a)+'</b><i>'+esc(m.a.ar)+'</i></span></div>';
     const list=(p&&p.length)?p.map(x=>'<div class="cprow"><span>'+esc(x.name||'')+'</span><span class="sc">'+esc(x.h)+' : '+esc(x.a)+'</span></div>').join(''):
       '<div class="cwdnote">الأسماء لسه مش ظاهرة</div>';
     b+='<div class="cplist">'+list+'</div>';
@@ -1650,4 +1653,4 @@ function splash(){
 
 </script>
 </body>
-  </html>
+          </html>
