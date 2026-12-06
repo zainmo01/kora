@@ -151,24 +151,26 @@ function espnSync(){try{
 function calc(){var u=me();if(!u||!tok){STATS=null;return}
  var arr=[];Object.keys(preds).forEach(function(k){var r=RM[k],v=null,t=null;
   if(r){v=spt(preds[k],r.hs,r.as_);t=new Date(r.kickoff).getTime()}
-  if(v==null){var e=espnRes(k);if(e){v=spt(preds[k],e.hs,e.as);t=new Date(e.date).getTime()}}
   if(v==null)return;arr.push({mid:k,t:t,pt:v})});
  arr.sort(function(a,b){return b.t-a.t});
  var ex=0,ok=0,pt=0,i;arr.forEach(function(x){pt+=x.pt;if(x.pt===3)ex++;if(x.pt>0)ok++});
  var sk=0;for(i=0;i<arr.length&&arr[i].pt>0;i++)sk++;
  var tk=ck(Date.now()),tp=0,tn=0;arr.forEach(function(x){if(ck(x.t)===tk){tp+=x.pt;tn++}});
- var pos=null,tot=null;if(ALLB){tot=ALLB.length;for(i=0;i<ALLB.length;i++)if(ALLB[i].uid===u.id){pos=i+1;break}}
+ var pos=null,tot=null;if(ALLB){tot=ALLB.length;for(i=0;i<ALLB.length;i++)if(ALLB[i].uid===u.id){pos=i+1;if(typeof ALLB[i].points==='number')pt=ALLB[i].points;break}}
  STATS={n:arr.length,pts:pt,ex:ex,ok:ok,streak:sk,last:arr.slice(0,5),today:tp,todayN:tn,pos:pos,tot:tot};try{rkSync()}catch(e){}}
+function ptUnit(n){n=Math.abs(n||0);var h=n%100;return (h>=3&&h<=10)?'نقاط':'نقطة'}
+function ptTxt(n){n=Math.abs(n||0);if(n===1)return 'نقطة واحدة';if(n===2)return 'نقطتان';return '<b class="n">'+n+'</b> '+ptUnit(n)}
+function ptNeed(n,name,pre){pre=pre||'فاضل';n=Math.abs(n||0);if(n===1)return pre+' نقطة واحدة على '+name;if(n===2)return pre+' نقطتان على '+name;return pre+' '+ptTxt(n)+' على '+name}
 function nextRank(p){var a=RANKS.slice().reverse();for(var i=0;i<a.length;i++)if(a[i][0]>p)return a[i];return null}
 function pc(a,b){return b?Math.round(a*100/b)+'%':'-'}
 function cell(v,l){return '<div><b class="n"><bdi dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block">'+v+'</bdi></b><span>'+l+'</span></div>'}
 function chips(a){return '<div class="ch">'+a.map(function(x){return '<i class="n p'+x+'">'+x+'</i>'}).join('')+'</div>'}
 function dash(){if(DEMO)return '';var s=STATS;if(!s)return '<div class="bx db" style="color:var(--mut)">...</div>';
  var nx=nextRank(s.pts);
- return '<div class="bx db"><div class="dh"><b>'+rankOf(s.pts)+'</b><span><b class="n" style="color:var(--g);font-size:17px">'+s.pts+'</b> نقطة</span></div><div class="dg">'
+ return '<div class="bx db"><div class="dh"><b>'+rankOf(s.pts)+'</b><span><b class="n" style="color:var(--g);font-size:17px">'+s.pts+'</b> '+ptUnit(s.pts)+'</span></div><div class="dg">'
  +cell(s.pos?('#'+s.pos+' / '+s.tot):'-','المركز')+cell(pc(s.ex,s.n),'نتيجة دقيقة')+cell(pc(s.ok,s.n),'فايز صح')+cell(Object.keys(preds).length,'توقعات')+cell(s.streak,'سلسلة')+cell((s.today>0?'+':'')+s.today,'النهارده')+'</div>'
  +(s.last.length?'<div class="mt" style="margin-top:10px"><span>آخر '+s.last.length+' نتائج</span></div>'+chips(s.last.map(function(x){return x.pt})):'')
- +'<div class="mt"><span>'+(nx?'باقي <b class="n">'+(nx[0]-s.pts)+'</b> نقطة على '+nx[1]:'وصلت لأعلى رتبة')+'</span></div></div>'}
+ +'<div class="mt"><span>'+(nx?ptNeed(nx[0]-s.pts,nx[1],'باقي'):'وصلت لأعلى رتبة')+'</span></div></div>'}
 function crowd(mid){if(DEMO||CROWD[mid]!==undefined)return;CROWD[mid]=0;rpc('crowd',{p_mid:mid}).then(function(r){CROWD[mid]=r?r:null;draw();try{rebuildCrowd()}catch(e){}}).catch(function(){CROWD[mid]=null;try{rebuildCrowd()}catch(e){}})}
 function extra(mid,m,t){if(DEMO)return '';var now=Date.now();
  if(reop(mid,t))return '<div class="ct crdn"><span>توقعات الناس مخفية لحد ما يقفل</span></div>';
@@ -240,7 +242,7 @@ function admView(){var a=ADM,fv=fxView();if(a===undefined)return fv+'<p style="c
 function profView(){var u=me(),r=null,i;if(ALLB)for(i=0;i<ALLB.length;i++)if(ALLB[i].uid===prof.uid){r=ALLB[i];r.pos=i+1;break}
  var h='<button class="bt o" data-pb="1" style="margin-bottom:8px">رجوع</button>';
  if(!r)return h+'<p style="color:var(--mut)">'+(ALLB?'لسه معندوش نتايج':'...')+'</p>';
- h+='<div class="bx db"><div class="dh"><b>'+esc(r.name)+'</b><span><b class="n" style="color:var(--g);font-size:17px">'+r.points+'</b> نقطة</span></div><div class="dg">'
+ h+='<div class="bx db"><div class="dh"><b>'+esc(r.name)+'</b><span><b class="n" style="color:var(--g);font-size:17px">'+r.points+'</b> '+ptUnit(r.points)+'</span></div><div class="dg">'
  +cell(rankOf(r.points),'الرتبة')+cell('#'+r.pos+' / '+ALLB.length,'المركز')+(r.n?cell(pc(r.exact,r.n),'نتيجة دقيقة')+cell(pc(r.ok,r.n),'فايز صح')+cell(r.n,'ماتشات'):'')+'</div>';
  if(prof.form&&prof.form.length)h+='<div class="mt" style="margin-top:10px"><span>آخر '+prof.form.length+' نتائج</span></div>'+chips(prof.form.map(function(x){return x.pts}));
  return h+'</div>'}
@@ -279,7 +281,7 @@ function ordAr(n){var M={1:'الأول',2:'التاني',3:'التالت',4:'ا�
 function rankLine(){
  var p=myPts(),nr=nextRank(p),s='رتبتك: '+rankOf(p);
  if(STATS&&STATS.tot&&STATS.pos)s+=' · '+ordAr(STATS.pos)+' من '+STATS.tot;
- if(nr)s+='<br>فاضل <b class="n">'+(nr[0]-p)+'</b> نقاط على '+nr[1];
+ if(nr)s+='<br>'+ptNeed(nr[0]-p,nr[1]);
  else s+=' · أعلى رتبة';
  return s}
 function rankTrack(p){
@@ -292,9 +294,9 @@ function rkBlock(p){
  return '<div class="bx rkbar">'
   +'<div class="rkbt">'+rkSvg(t,false,26)
   +'<span class="rkbn">رتبتك: <b>'+rankOf(p)+'</b></span>'
-  +'<span class="rkbp"><b class="n">'+p+'</b> نقطة</span></div>'
+  +'<span class="rkbp">'+ptTxt(p)+'</span></div>'
   +rankTrack(p)
-  +'<div class="rkbf">'+(nr?'فاضل <b class="n">'+(nr[0]-p)+'</b> نقاط على '+nr[1]:'أعلى رتبة')+'</div>'
+  +'<div class="rkbf">'+(nr?ptNeed(nr[0]-p,nr[1]):'أعلى رتبة')+'</div>'
   +'</div>'}
 function rkSync(){
  var vm=document.getElementById('v-matches'),ex=document.getElementById('rkbar');
