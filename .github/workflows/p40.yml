@@ -1,0 +1,43 @@
+name: p40
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          def die(m): raise SystemExit(m)
+          def rw(a,b,n=1):
+              s=open('predictions.js',encoding='utf-8').read()
+              if s.count(a)!=n: die('needle %d: %s'%(s.count(a),a[:50]))
+              open('predictions.js','w',encoding='utf-8').write(s.replace(a,b))
+          rw("'<svg class=\"rk'","'<svg class=\"rkb'")
+          rw(".pmr .rk{flex:none}",".pmr .rkb{flex:none}")
+          rw(".pmr2 .rk{flex:none}",".pmr2 .rkb{flex:none}")
+          rw(".rk.dead{animation:rkdie",".rkb.dead{animation:rkdie")
+          rw("w2.querySelector('.rk')","w2.querySelector('.rkb')")
+          s=open('predictions.js',encoding='utf-8').read()
+          if 'class="rk"' in s: die('residual rk class')
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: die('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check predictions.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add predictions.js sw.js
+          git commit -m "rank badge class" || echo "no changes"
+          git push
