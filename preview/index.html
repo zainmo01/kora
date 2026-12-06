@@ -346,6 +346,10 @@ h1.big em{font-style:normal;font-weight:900}
 .cwdnote{font-size:11px;color:var(--dim);margin-top:7px}
 .cwrap{margin:12px 20px 0;padding:0 16px 6px;border-radius:var(--r);background:var(--s2);border:1px solid var(--hair)}
 .cwrap .cwd{margin-top:0;border-top:0;padding-top:12px}
+.cprow .nm2{color:rgba(255,255,255,.84);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:10px}
+.cprow .pk2{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.cprow .pk2 img{width:18px;height:18px;object-fit:contain}
+.cprow .pk2 i{font-style:normal;font-size:11.5px;color:var(--mut);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1108,10 +1112,22 @@ const hhmm=d=>{const h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).p
 let D=null, TEAMIDX={}, CACHE={}, LIVEJSON=null, SUMJSON=null;
 const ALIAS={'athleticclub':'أتلتيك بيلباو','fcbarcelona':'برشلونة','barcelona':'برشلونة','atleticomadrid':'أتلتيكو مدريد','sevillafc':'إشبيلية','realsociedad':'ريال سوسيداد','realbetis':'ريال بيتيس','manchestercity':'مانشستر سيتي','manchesterunited':'مانشستر يونايتد','tottenhamhotspur':'توتنهام','brightonhovealbion':'برايتون','nottinghamforest':'نوتنجهام فورست','newcastleunited':'نيوكاسل يونايتد','westhamunited':'وست هام','leedsunited':'ليدز يونايتد','leicestercity':'ليستر سيتي','ipswichtown':'إيبسويتش تاون','coventrycity':'كوفنتري سيتي','hullcity':'هال سيتي','bournemouth':'بورنموث','parissaintgermain':'باريس سان جيرمان','bayernmunich':'بايرن ميونخ','borussiadortmund':'بوروسيا دورتموند','bayerleverkusen':'باير ليفركوزن','internazionale':'إنتر ميلان','acmilan':'ميلان','juventus':'يوفنتوس','napoli':'نابولي','sslazio':'لاتسيو','asroma':'روما','atalanta':'أتالانتا','alhilal':'الهلال','alnassr':'النصر','alittihad':'الاتحاد','alahli':'الأهلي','alahly':'الأهلي','zamalek':'الزمالك','pyramidsfc':'بيراميدز','alahlycairo':'الأهلي'};
 
+const DKEY='hataf_data_v1',DTTL=10*60000;
+function dataIndex(){
+  const T=(D&&D.teams)||{};for(const ar in T){const v=T[ar]||{};if(v.en)TEAMIDX[norm(v.en)]={ar,logo:v.logo||'',en:v.en}}
+}
 async function loadData(){
-  try{const r=await fetch('../data.json',{cache:'no-cache'});D=await r.json();
-    const T=D.teams||{};for(const ar in T){const v=T[ar]||{};if(v.en)TEAMIDX[norm(v.en)]={ar,logo:v.logo||'',en:v.en}}
-  }catch(e){D={leagues:{},teams:{}}}
+  try{
+    const raw=localStorage.getItem(DKEY);
+    if(raw){const o=JSON.parse(raw);
+      if(o&&o.t&&o.j&&(Date.now()-o.t)<DTTL){D=o.j;dataIndex();return}}
+  }catch(e){}
+  try{const r=await fetch('../data.json');D=await r.json();dataIndex();
+    try{localStorage.setItem(DKEY,JSON.stringify({t:Date.now(),j:D}))}catch(e){}
+  }catch(e){
+    try{const raw=localStorage.getItem(DKEY);if(raw){D=JSON.parse(raw).j;dataIndex();return}}catch(x){}
+    D={leagues:{},teams:{}};
+  }
 }
 function teamOf(t){
   const en=t.displayName||t.name||t.shortDisplayName||'';
@@ -1239,14 +1255,14 @@ function heroCard(m){
   const pill=pre?'<b>'+hhmm(m.date)+'</b>':(m.st==='in'?'<span class="dot"></span><b data-clk="'+esc(pkey(m))+'">'+esc(clockNow(m))+"'"+'</b>':'<b>انتهت</b>');
   return '<article class="hero '+(m.st==='in'?'live':'')+(FLASH.has(pkey(m))?' flash':'')+'" data-act="open" data-id="'+esc(m.id)+'" data-lg="'+m.lg+'">'+
     '<div class="heroArt"><div class="glow"></div>'+
-      (m.h.logo?'<img class="bigcr r" src="../'+esc(m.h.logo)+'" alt="">':'')+
-      (m.a.logo?'<img class="bigcr l" src="../'+esc(m.a.logo)+'" alt="">':'')+
+      (m.h.logo?'<img class="bigcr r" src="../'+esc(m.h.logo)+'" alt="" loading="lazy" decoding="async" width="80" height="80">':'')+
+      (m.a.logo?'<img class="bigcr l" src="../'+esc(m.a.logo)+'" alt="" loading="lazy" decoding="async" width="80" height="80">':'')+
       '<div class="pillTop"><span class="tpill">'+pill+'</span></div>'+
       '<div class="compTag">'+esc(m.lgn)+'</div></div>'+
     '<div class="heroPanel"><div class="hpRow">'+
-      '<div class="hpTeam">'+(m.h.logo?'<img src="../'+esc(m.h.logo)+'" alt="">':'')+'<span>'+esc(m.h.ar)+'</span></div>'+
+      '<div class="hpTeam">'+(m.h.logo?'<img decoding="async" width="40" height="40" src="../'+esc(m.h.logo)+'" alt="">':'')+'<span>'+esc(m.h.ar)+'</span></div>'+
       '<div class="sc" data-k="'+esc(pkey(m))+'">'+(pre?'<b class="vs">VS</b>':'<b>'+esc(m.hs)+'</b><i>:</i><b>'+esc(m.as)+'</b>')+'</div>'+
-      '<div class="hpTeam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="">':'')+'<span>'+esc(m.a.ar)+'</span></div>'+
+      '<div class="hpTeam">'+(m.a.logo?'<img decoding="async" width="40" height="40" src="../'+esc(m.a.logo)+'" alt="">':'')+'<span>'+esc(m.a.ar)+'</span></div>'+
     '</div><div class="hpFoot"><span>'+esc(m.venue||m.lgn)+'</span></div></div></article>';
 }
 function fxRow(m){
@@ -1416,7 +1432,11 @@ function crowdRow(m){
     const P=v=>Math.round(v*100/n)+'%';
     b+='<div class="cbar"><i class="h" style="flex:'+c.h+'"></i><i class="d" style="flex:'+c.d+'"></i><i class="a" style="flex:'+c.a+'"></i></div>'+
       '<div class="clg"><span><b>'+P(c.h)+'</b><i>'+esc(m.h.ar)+'</i></span><span><b>'+P(c.d)+'</b><i>تعادل</i></span><span><b>'+P(c.a)+'</b><i>'+esc(m.a.ar)+'</i></span></div>';
-    const list=(p&&p.length)?p.map(x=>'<div class="cprow"><span>'+esc(x.name||'')+'</span><span class="sc">'+esc(x.h)+' : '+esc(x.a)+'</span></div>').join(''):
+    const side=(h,a)=>h>a?'h':(h<a?'a':'d');
+    const list=(p&&p.length)?p.map(x=>{const sd=side(x.h,x.a);const tm=sd==='h'?m.h:(sd==='a'?m.a:null);
+      return '<div class="cprow"><span class="nm2">'+esc(x.name||'')+'</span><span class="pk2">'+
+        (tm&&tm.logo?'<img class="cr" src="../'+esc(tm.logo)+'" alt="" loading="lazy" decoding="async" width="18" height="18">':'')+
+        '<i>'+esc(tm?tm.ar:'تعادل')+'</i><b class="sc">'+esc(x.h)+' : '+esc(x.a)+'</b></span></div>'}).join(''):
       '<div class="cwdnote">الأسماء لسه مش ظاهرة</div>';
     b+='<div class="cplist">'+list+'</div>';
   }
@@ -1543,9 +1563,9 @@ function matchView(){
    '<h2>تفاصيل الماتش</h2><button class="cbtn" data-act="tab" data-v="pred"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>'+
    '<div class="mscore"><div class="lines"></div><div class="mcomp">'+esc(m.lgn||'')+' '+status+'</div>'+
      '<div class="mrow">'+
-      '<div class="mteam">'+(m.h.logo?'<img src="../'+esc(m.h.logo)+'" alt="">':'')+'<b>'+esc(m.h.ar||'')+'</b></div>'+
+      '<div class="mteam">'+(m.h.logo?'<img src="../'+esc(m.h.logo)+'" alt="" loading="lazy" decoding="async" width="56" height="56">':'')+'<b>'+esc(m.h.ar||'')+'</b></div>'+
       '<div class="msc">'+(pre?'<b style="font-size:40px">'+esc(hhmm(d))+'</b>':'<b>'+esc(m.hs)+'</b><i>:</i><b>'+esc(m.as)+'</b>')+'</div>'+
-      '<div class="mteam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="">':'')+'<b>'+esc(m.a.ar||'')+'</b></div>'+
+      '<div class="mteam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="" loading="lazy" decoding="async" width="56" height="56">':'')+'<b>'+esc(m.a.ar||'')+'</b></div>'+
      '</div><div class="mhalf">'+esc(pre?('ملعب '+(m.venue||'')):(m.half||m.detail||''))+'</div>'+
      ((gh||ga)?'<div class="mgoals"><div>'+gh+'</div><div>'+ga+'</div></div>':'')+'</div>'+
    segHtml()+tabBody()+'<div class="cwrap">'+crowdRow(m)+'</div>'+'<div class="cta">ملخص الماتش</div>';
