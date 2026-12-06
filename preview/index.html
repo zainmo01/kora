@@ -1143,8 +1143,11 @@ async function dayMatches(dateStr){
 const crest=(t,cls)=>t.logo?'<img class="'+(cls||'cr')+'" src="../'+esc(t.logo)+'" alt="" loading="lazy">':'<div class="crx">'+esc((t.ar||'').slice(0,3))+'</div>';
 function clockNow(m){ /* الدقيقة بتتحرك بين التحديثات */
   if(m.st!=='in')return m.clock;
-  const base=parseInt(String(m.clock||'0').replace(/[^0-9]/g,''),10)||0;
+  const raw=String(m.clock||'0').replace(/[\u2019']/g,'');
   const add=Math.floor((Date.now()-(m.fetched||Date.now()))/60000);
+  const st=raw.match(/(\d+)\s*\+\s*(\d+)/);
+  if(st)return st[1]+'+'+(parseInt(st[2],10)+add);
+  const base=parseInt(raw.replace(/[^0-9]/g,''),10)||0;
   return String(base+add);
 }
 /* ---------- توقعات + نقاط + رتبة ---------- */
@@ -1232,7 +1235,7 @@ function matchesView(){
   if(!S.dayData)body='<div class="skel" style="margin-top:22px"></div><div class="skel"></div><div class="skel"></div>';
   else if(!ms.length)body='<div class="empty">مفيش ماتشات في اليوم ده.</div>';
   else{
-    body='<div class="sect"><h2>'+(live.length?'مباشر الآن':'أقرب ماتش')+'</h2><a data-act="tab" data-v="table">الترتيب</a></div>'+heroCard(hero);
+    body='<div class="sect"><h2>'+(live.length?'مباشر الآن':'أقرب ماتش')+'</h2><a data-act="day" data-d="'+S.day+'">الكل</a></div>'+heroCard(hero);
     const rest=ms.filter(m=>m!==hero).slice(0,7);
     if(rest.length)body+='<div class="sect"><h2>مباريات اليوم</h2><a data-act="day" data-d="'+S.day+'">الكل</a></div>'+rest.map(fxRow).join('');
   }
@@ -1341,11 +1344,11 @@ function predCard(m){
      '<div class="pcT">'+crest(m.h)+'<b>'+esc(m.h.ar)+'</b></div>'+
      '<div class="pcIn">'+
        '<button class="step" data-act="step" data-k="'+esc(pkey(m))+'" data-s="h" data-d="-1" '+(lk?'disabled':'')+'>−</button>'+
-       '<b class="n pv">'+(p.h===''?'-':p.h)+'</b>'+
+       '<b class="n pv">'+(p.h===''?0:p.h)+'</b>'+
        '<button class="step" data-act="step" data-k="'+esc(pkey(m))+'" data-s="h" data-d="1" '+(lk?'disabled':'')+'>+</button>'+
        '<i>:</i>'+
        '<button class="step" data-act="step" data-k="'+esc(pkey(m))+'" data-s="a" data-d="-1" '+(lk?'disabled':'')+'>−</button>'+
-       '<b class="n pv">'+(p.a===''?'-':p.a)+'</b>'+
+       '<b class="n pv">'+(p.a===''?0:p.a)+'</b>'+
        '<button class="step" data-act="step" data-k="'+esc(pkey(m))+'" data-s="a" data-d="1" '+(lk?'disabled':'')+'>+</button>'+
      '</div>'+
      '<div class="pcT">'+crest(m.a)+'<b>'+esc(m.a.ar)+'</b></div>'+
@@ -1564,4 +1567,4 @@ function splash(){
 
 </script>
 </body>
-  </html>
+</html>
