@@ -282,6 +282,11 @@ function rankLine(){
  if(nr)s+='<br>فاضل <b class="n">'+(nr[0]-p)+'</b> نقاط على '+nr[1];
  else s+=' · أعلى رتبة';
  return s}
+function rankTrack(p){
+ var cur=rkTier(p),i,em='',pc;
+ for(i=0;i<6;i++){pc=((i+0.5)/6*100).toFixed(3);em+='<i class="rkti'+(i===cur?' on':'')+'" style="right:'+pc+'%">'+rkSvg(i,false,i===cur?26:20)+'</i>'}
+ pc=((cur+0.5)/6*100).toFixed(3);
+ return '<span class="rkt"><i class="rktb"></i><i class="rktf" style="width:'+pc+'%"></i>'+em+'<i class="rkta" style="right:'+pc+'%"><em></em><b class="n">'+p+'</b></i></span>'}
 function myPts(){if(STATS)return STATS.pts;var DD=(typeof D!=='undefined')?D:null;if(!DD)return 0;var s=0;Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){if(m.status!=='post')return;var p=preds[k+'_'+m.date+'_'+m.home];if(!p)return;var v=pts(p,m);if(v)s+=v})});return s}
 function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=locked(x.mid,x.t),done=m.status==='post',r=p?pts(p,m):null;if(done)return '';
    h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><span class="mt" style="font-size:10px;color:var(--mut);margin:0 2px">توقعك</span><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
@@ -371,7 +376,7 @@ function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadF
 /* زرار «توقع وخد رتبة» في صفحة الماتش، بنفس شكل زرار «أين أشاهد» */
 var ctaSt=document.createElement('style');
 ctaSt.textContent='.pdcta{margin:12px 0 0}.pdcta>button{width:100%;padding:11px;border:1px solid var(--g);background:var(--g);color:#fff;font-weight:800;font-size:14px;border-radius:0;cursor:pointer}';
-ctaSt.textContent+='.pmr{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--mut);margin-top:7px}.pmr .rkb{flex:none}.pmr2{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.6}.pmr2 .rkb{flex:none}.pmr2 b{color:var(--text)}@keyframes rkdie{0%{transform:none;filter:none}12%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.35)}22%{transform:translateX(3px) rotate(2deg)}30%{transform:translateX(-3px)}70%{filter:grayscale(1) brightness(.9);opacity:.85}100%{filter:grayscale(1) brightness(.75);opacity:.5;transform:none}}.rkb.dead{animation:rkdie .9s ease-out 1 both}';
+ctaSt.textContent+='.pmr{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--mut);margin-top:7px}.pmr .rkb{flex:none}.pmr2{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.6}.pmr2 .rkb{flex:none}.pmr2 b{color:var(--text)}@keyframes rkdie{0%{transform:none;filter:none}12%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.35)}22%{transform:translateX(3px) rotate(2deg)}30%{transform:translateX(-3px)}70%{filter:grayscale(1) brightness(.9);opacity:.85}100%{filter:grayscale(1) brightness(.75);opacity:.5;transform:none}}.rkb.dead{animation:rkdie .9s ease-out 1 both}.pdmine{width:100%!important;box-sizing:border-box}.rkt{display:block;position:relative;height:48px;margin-top:10px}.rktb,.rktf{position:absolute;top:10px;height:3px;border-radius:2px}.rktb{right:0;left:0;background:var(--line)}.rktf{right:0;background:#39424F}.rkti{position:absolute;top:11px;transform:translate(50%,-50%);opacity:.45;filter:grayscale(1)}.rkti.on{opacity:1;filter:none}.rkta{position:absolute;top:26px;transform:translateX(50%);text-align:center;color:#39424F;font-style:normal}.rkta em{display:block;width:0;height:0;margin:0 auto;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:5px solid #39424F}.rkta b{display:block;font-size:11px;font-weight:800;line-height:1.3}.pmr2{flex-wrap:wrap}.pmr2 .rkt{flex-basis:100%}';
 document.head.appendChild(ctaSt);
 function rebuildCta(){
  var m;try{m=CURM}catch(e){return}
@@ -384,7 +389,7 @@ function rebuildCta(){
   var rr=null;try{rr=pts(p,m)}catch(e){}
   var dd=(rr===0);
   var w2=document.createElement('div');w2.className='pdcta';
-  w2.innerHTML='<div class="pmr2">'+rkSvg(rkTier(myPts()),dd,30)+'<span>توقعك <b class="n" dir="ltr">'+p.h+' : '+p.a+'</b>'+(rr===null?'':' · '+(rr===3?'نتيجة دقيقة':rr===1?'فايز صح':'خسرت'))+'<br>'+rankLine()+'</span></div>';
+  w2.innerHTML='<div class="pmr2">'+rkSvg(rkTier(myPts()),dd,30)+'<span>توقعك <b class="n" dir="ltr">'+p.h+' : '+p.a+'</b>'+(rr===null?'':' · '+(rr===3?'نتيجة دقيقة':rr===1?'فايز صح':'خسرت'))+'<br>'+rankLine()+'</span>'+rankTrack(myPts())+'</div>';
   if(dd){try{window.__rkdead=window.__rkdead||{};if(!window.__rkdead[m.mid]){window.__rkdead[m.mid]=1;var rk=w2.querySelector('.rkb');if(rk){rk.classList.remove('dead');void rk.offsetWidth;rk.classList.add('dead')}}}catch(e){}}
   var ww0=body.querySelector('.ww'),ch0=body.querySelector('.chips');
   if(ww0)ww0.insertAdjacentElement('afterend',w2);else if(ch0)ch0.insertAdjacentElement('afterend',w2);else body.insertBefore(w2,body.firstChild);
@@ -393,7 +398,7 @@ function rebuildCta(){
  if(!p&&locked(m.mid,new Date(m.date).getTime()))return;
  var w=document.createElement('div');w.className='pdcta';
  if(u&&p){
-  w.innerHTML='<button type="button" class="pdmine"><span class="pml">توقعك</span><span class="pmp"><span class="pmt">'+cr(CURM.home_ar)+'<em>'+esc(CURM.home_ar)+'</em></span><b class="n">'+p.h+'</b><i>:</i><b class="n">'+p.a+'</b><span class="pmt">'+cr(CURM.away_ar)+'<em>'+esc(CURM.away_ar)+'</em></span></span><span class="pmr">'+rkSvg(rkTier(myPts()),false,30)+'<span>'+rankLine()+'</span></span></button>'}
+  w.innerHTML='<button type="button" class="pdmine"><span class="pml">توقعك</span><span class="pmp"><span class="pmt">'+cr(CURM.home_ar)+'<em>'+esc(CURM.home_ar)+'</em></span><b class="n">'+p.h+'</b><i>:</i><b class="n">'+p.a+'</b><span class="pmt">'+cr(CURM.away_ar)+'<em>'+esc(CURM.away_ar)+'</em></span></span><span class="pmr">'+rkSvg(rkTier(myPts()),false,30)+'<span>'+rankLine()+'</span></span>'+rankTrack(myPts())+'</button>'}
  else w.innerHTML='<button type="button">توقع وخد رتبة</button>';
  w.querySelector('button').onclick=function(){window.PRED_Q=m.home_ar;b.click()};
  var ww=body.querySelector('.ww'),ch=body.querySelector('.chips');
