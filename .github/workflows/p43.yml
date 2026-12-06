@@ -1,0 +1,48 @@
+name: p43
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          def die(m): raise SystemExit(m)
+          def rw(a,b,n=1):
+              global s
+              if s.count(a)!=n: die('needle %d: %s'%(s.count(a),a[:60]))
+              s=s.replace(a,b)
+          s=open('predictions.js',encoding='utf-8').read()
+          NEWBLOCK='function rkTier(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS.length-1-i}return 0}\nvar RCOL=[[\'#DCE3EC\',\'#A9B6C6\',\'#6B7A8C\',\'#3E4A59\'],[\'#F3E3C6\',\'#D9B978\',\'#9A7635\',\'#6A4E1D\'],[\'#CFE8E2\',\'#8FC3B8\',\'#4C8378\',\'#2C5C53\'],[\'#D3E0F2\',\'#93AFD4\',\'#54749E\',\'#33506F\'],[\'#E3D6EE\',\'#B694CB\',\'#7B5590\',\'#543468\'],[\'#F6E3B4\',\'#DCB65E\',\'#9C7620\',\'#6B4E10\']];\nvar RDEAD=[\'#E9EDF2\',\'#C6CEDA\',\'#98A3B2\',\'#6B7686\'];\nfunction rkShape(t,c,b,d,a){\n  if(t===0)return \'<path d="M60 36 L104 78 L104 99 L60 57 L16 99 L16 78 Z" fill="\'+b+\'" stroke="\'+d+\'" stroke-width="2.6" stroke-linejoin="round"/><path d="M60 73 L104 115 L104 133 L60 91 L16 133 L16 115 Z" fill="\'+c+\'" stroke="\'+d+\'" stroke-width="2.6" stroke-linejoin="round"/>\';\n  if(t===1)return \'<path d="M60.0 25.0 L73.5 61.4 L112.3 63.0 L81.9 87.1 L92.3 124.5 L60.0 103.0 L27.7 124.5 L38.1 87.1 L7.7 63.0 L46.5 61.4 Z" fill="\'+b+\'" stroke="\'+d+\'" stroke-width="3.2" stroke-linejoin="round"/><path d="M60.0 37.0 L66.2 53.5 L83.8 54.3 L70.0 65.2 L74.7 82.2 L60.0 72.5 L45.3 82.2 L50.0 65.2 L36.2 54.3 L53.8 53.5 Z" fill="\'+c+\'" stroke="none"/>\';\n  if(t===2)return \'<g fill="\'+b+\'" stroke="\'+d+\'" stroke-width="2.6" stroke-linejoin="round"><path d="M74 56 L114 40 L110 60 L74 73 Z"/><path d="M74 71 L118 65 L114 86 L74 89 Z"/><path d="M74 88 L112 97 L106 114 L74 103 Z"/></g><g fill="\'+b+\'" stroke="\'+d+\'" stroke-width="2.6" stroke-linejoin="round" transform="translate(120,0) scale(-1,1)"><path d="M74 56 L114 40 L110 60 L74 73 Z"/><path d="M74 71 L118 65 L114 86 L74 89 Z"/><path d="M74 88 L112 97 L106 114 L74 103 Z"/></g><path d="M60 52 L78 80 L60 108 L42 80 Z" fill="\'+c+\'" stroke="\'+d+\'" stroke-width="2.6" stroke-linejoin="round"/><path d="M60 68 L68 80 L60 92 L52 80 Z" fill="\'+a+\'"/>\';\n  if(t===3)return \'<path d="M60 6 L106 24 V72 C106 104 84 126 60 138 C36 126 14 104 14 72 V24 Z" fill="\'+d+\'"/><path d="M60 14 L98 28 V72 C98 98 80 116 60 128 C40 116 22 98 22 72 V28 Z" fill="\'+b+\'"/><path d="M60 22 L90 33 V72 C90 92 76 107 60 118 C44 107 30 92 30 72 V33 Z" fill="\'+c+\'"/><path d="M60 40 L67 58 L86 58 L71 70 L77 89 L60 78 L43 89 L49 70 L34 58 L53 58 Z" fill="\'+a+\'"/>\';\n  if(t===4)return \'<path d="M45 96 L36 138 L60 124 L84 138 L75 96 Z" fill="\'+b+\'" stroke="\'+d+\'" stroke-width="2.6" stroke-linejoin="round"/><circle cx="60" cy="62" r="47" fill="\'+d+\'"/><circle cx="60" cy="62" r="40" fill="\'+b+\'"/><circle cx="60" cy="62" r="32" fill="\'+c+\'"/><path d="M60.0 36.0 L66.5 53.1 L84.7 54.0 L70.5 65.4 L75.3 83.0 L60.0 73.0 L44.7 83.0 L49.5 65.4 L35.3 54.0 L53.5 53.1 Z" fill="\'+a+\'"/>\';\n  if(t===5)return \'<path d="M24 100 L24 48 L43 74 L60 33 L77 74 L96 48 L96 100 Z" fill="\'+b+\'" stroke="\'+d+\'" stroke-width="2.6" stroke-linejoin="round"/><rect x="24" y="104" width="72" height="21" rx="4" fill="\'+c+\'" stroke="\'+d+\'" stroke-width="2.6"/><circle cx="24" cy="46" r="6.5" fill="\'+a+\'"/><circle cx="60" cy="31" r="6.5" fill="\'+a+\'"/><circle cx="96" cy="46" r="6.5" fill="\'+a+\'"/><circle cx="42" cy="114" r="4.2" fill="\'+a+\'"/><circle cx="60" cy="114" r="4.2" fill="\'+a+\'"/><circle cx="78" cy="114" r="4.2" fill="\'+a+\'"/>\';\n  return \'\'}\nfunction rkSvg(tier,dead,sz){\n var P=dead?RDEAD:RCOL[tier],c=P[0],b=P[1],d=P[2],a=P[3];\n var crack=dead?\'<path d="M52 34 L60 56 L50 68 L60 88" fill="none" stroke="#3A434F" stroke-width="3.4" stroke-linejoin="round"/>\':\'\';\n return \'<svg class="rkb\'+(dead?\' dead\':\'\')+\'" width="\'+sz+\'" height="\'+Math.round(sz*1.18)+\'" viewBox="0 0 120 142" aria-hidden="true">\'+rkShape(tier,c,b,d,a)+crack+\'</svg>\'}\n'
+          i=s.index('var RPAL=[')
+          j=s.index('function ordAr(')
+          s=s[:i]+NEWBLOCK+s[j:]
+          rw("i===cur?26:20", "i===cur?30:24")
+          rw(".rkti{position:absolute;top:11px;transform:translate(50%,-50%);opacity:.45;filter:grayscale(1)}", ".rkti{position:absolute;top:11px;transform:translate(50%,-50%);opacity:.85}")
+          if 'RPAL' in s: die('residual RPAL')
+          open('predictions.js','w',encoding='utf-8').write(s)
+          h=open('index.html',encoding='utf-8').read()
+          if h.count('predictions.js?v=27')!=1: die('idx')
+          open('index.html','w',encoding='utf-8').write(h.replace('predictions.js?v=27','predictions.js?v=28'))
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: die('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check predictions.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add predictions.js index.html sw.js
+          git commit -m "rank emblems per rank" || echo "no changes"
+          git push
