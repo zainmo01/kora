@@ -259,6 +259,29 @@ function msc(m){return '<span class="msc"><b dir="ltr">'+m.home_score+'</b><i>:<
 function pkc(m,h,a){if(!m)return '<span class="sc n">'+h+' - '+a+'</span>';return '<span class="pkx"><span class="pp">'+cr(m.home_ar)+'<b class="n">'+h+'</b></span><i class="n">:</i><span class="pp"><b class="n">'+a+'</b>'+cr(m.away_ar)+'</span></span>'}
 var RANKS=[[100,'حكيم الكورة'],[50,'خبير'],[30,'محلل'],[15,'ألتراس'],[5,'مشجع متحمس'],[0,'مشجع جديد']];
 function rankOf(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS[i][1]}return 'مشجع جديد'}
+var RPAL=[['#E9EDF2','#C6CEDA','#98A3B2'],['#E1E6EC','#BAC4D0','#8A96A6'],['#D8DFE7','#AEB9C7','#7C8798'],['#CFD7E0','#A1ACBB','#6C7787'],['#C2CBD8','#8D99A8','#4E5866'],['#B2BCCB','#78838F','#39424F']];
+function rkTier(p){for(var i=0;i<RANKS.length;i++){if(p>=RANKS[i][0])return RANKS.length-1-i}return 0}
+function rkSvg(tier,dead,sz){
+ var t=dead?RPAL[0]:RPAL[tier],c=t[0],b=t[1],d=t[2];
+ var acc=dead?'#9AA3AE':(tier>=2?'#D7FF46':t[1]);
+ var nch=tier>3?3:(tier>1?2:(tier>0?1:0)),ch='';
+ for(var i=0;i<nch;i++){var y=92+i*10;ch+='<path d="M42 '+y+' L60 '+(y+9)+' L78 '+y+' L78 '+(y+5)+' L60 '+(y+14)+' L42 '+(y+5)+'Z" fill="'+d+'"/>'}
+ var crack=dead?'<path d="M50 38 L57 52 L49 61 L60 78" fill="none" stroke="#3A434F" stroke-width="3.2" stroke-linejoin="round"/>':'';
+ return '<svg class="rk'+(dead?' dead':'')+'" width="'+sz+'" height="'+Math.round(sz*1.18)+'" viewBox="0 0 120 142" aria-hidden="true">'
+ +'<path d="M60 3 L108 21 V71 C108 104 85 125 60 139 C35 125 12 104 12 71 V21 Z" fill="'+d+'"/>'
+ +'<path d="M60 9 L102 25 V71 C102 100 81 119 60 132 C39 119 18 100 18 71 V25 Z" fill="'+b+'"/>'
+ +'<path d="M60 15 L96 28 V71 C96 96 78 112 60 124 C42 112 24 96 24 71 V28 Z" fill="'+c+'"/>'
+ +'<path d="M60 15 L96 28 V40 L60 27 L24 40 V28 Z" fill="#ffffff" opacity=".28"/>'
+ +'<path d="M4 46 L30 30 V46 L4 64 Z" fill="'+b+'"/><path d="M116 46 L90 30 V46 L116 64 Z" fill="'+b+'"/>'
+ +'<path d="M60 28 L66 47 L86 47 L70 59 L76 79 L60 68 L44 79 L50 59 L34 47 L54 47 Z" fill="'+acc+'" stroke="'+d+'" stroke-width="2.4" stroke-linejoin="round"/>'
+ +crack+ch+'</svg>'}
+function ordAr(n){var M={1:'الأول',2:'التاني',3:'التالت',4:'الرابع',5:'الخامس',6:'السادس',7:'السابع',8:'الثامن',9:'التاسع',10:'العاشر'};return M[n]||('المركز '+n)}
+function rankLine(){
+ var p=myPts(),nr=nextRank(p),s='رتبتك: '+rankOf(p);
+ if(STATS&&STATS.tot&&STATS.pos)s+=' · '+ordAr(STATS.pos)+' من '+STATS.tot;
+ if(nr)s+=' · فاضل <b class="n">'+(nr[0]-p)+'</b> نقاط على '+nr[1];
+ else s+=' · أعلى رتبة';
+ return s}
 function myPts(){if(STATS)return STATS.pts;var DD=(typeof D!=='undefined')?D:null;if(!DD)return 0;var s=0;Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){if(m.status!=='post')return;var p=preds[k+'_'+m.date+'_'+m.home];if(!p)return;var v=pts(p,m);if(v)s+=v})});return s}
 function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=locked(x.mid,x.t),done=m.status==='post',r=p?pts(p,m):null;if(done)return '';
    h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><span class="mt" style="font-size:10px;color:var(--mut);margin:0 2px">توقعك</span><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
@@ -348,17 +371,29 @@ function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadF
 /* زرار «توقع وخد رتبة» في صفحة الماتش، بنفس شكل زرار «أين أشاهد» */
 var ctaSt=document.createElement('style');
 ctaSt.textContent='.pdcta{margin:12px 0 0}.pdcta>button{width:100%;padding:11px;border:1px solid var(--g);background:var(--g);color:#fff;font-weight:800;font-size:14px;border-radius:0;cursor:pointer}';
+ctaSt.textContent+='.pmr{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--mut);margin-top:7px}.pmr .rk{flex:none}.pmr2{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.6}.pmr2 .rk{flex:none}.pmr2 b{color:var(--text)}@keyframes rkdie{0%{transform:none;filter:none}12%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.35)}22%{transform:translateX(3px) rotate(2deg)}30%{transform:translateX(-3px)}70%{filter:grayscale(1) brightness(.9);opacity:.85}100%{filter:grayscale(1) brightness(.75);opacity:.5;transform:none}}.rk.dead{animation:rkdie .9s ease-out 1 both}';
 document.head.appendChild(ctaSt);
 function rebuildCta(){
  var m;try{m=CURM}catch(e){return}
- if(!m||m.status==='post')return;
+ if(!m)return;
  var body=document.getElementById('sm-body');if(!body)return;
  var old=body.querySelector('.pdcta');if(old)old.remove();
  var u=me(),p=preds[m.mid];
+ if(m.status==='post'){
+  if(!u||!p)return;
+  var rr=null;try{rr=pts(p,m)}catch(e){}
+  var dd=(rr===0);
+  var w2=document.createElement('div');w2.className='pdcta';
+  w2.innerHTML='<div class="pmr2">'+rkSvg(rkTier(myPts()),dd,30)+'<span>توقعك <b class="n" dir="ltr">'+p.h+' : '+p.a+'</b>'+(rr===null?'':' · '+(rr===3?'نتيجة دقيقة':rr===1?'فايز صح':'خسرت'))+'<br>'+rankLine()+'</span></div>';
+  if(dd){try{window.__rkdead=window.__rkdead||{};if(!window.__rkdead[m.mid]){window.__rkdead[m.mid]=1;var rk=w2.querySelector('.rk');if(rk){rk.classList.remove('dead');void rk.offsetWidth;rk.classList.add('dead')}}}catch(e){}}
+  var ww0=body.querySelector('.ww'),ch0=body.querySelector('.chips');
+  if(ww0)ww0.insertAdjacentElement('afterend',w2);else if(ch0)ch0.insertAdjacentElement('afterend',w2);else body.insertBefore(w2,body.firstChild);
+  return}
+ 
  if(!p&&locked(m.mid,new Date(m.date).getTime()))return;
  var w=document.createElement('div');w.className='pdcta';
- if(u&&p){var pos=(STATS&&STATS.pos)?' · <bdi dir="ltr">#'+STATS.pos+' / '+STATS.tot+'</bdi>':'';
-  w.innerHTML='<button type="button" class="pdmine"><span class="pml">توقعك</span><span class="pmp"><span class="pmt">'+cr(CURM.home_ar)+'<em>'+esc(CURM.home_ar)+'</em></span><b class="n">'+p.h+'</b><i>:</i><b class="n">'+p.a+'</b><span class="pmt">'+cr(CURM.away_ar)+'<em>'+esc(CURM.away_ar)+'</em></span></span><span class="pmr">رتبتك: '+rankOf(myPts())+pos+'</span></button>'}
+ if(u&&p){
+  w.innerHTML='<button type="button" class="pdmine"><span class="pml">توقعك</span><span class="pmp"><span class="pmt">'+cr(CURM.home_ar)+'<em>'+esc(CURM.home_ar)+'</em></span><b class="n">'+p.h+'</b><i>:</i><b class="n">'+p.a+'</b><span class="pmt">'+cr(CURM.away_ar)+'<em>'+esc(CURM.away_ar)+'</em></span></span><span class="pmr">'+rkSvg(rkTier(myPts()),false,30)+'<span>'+rankLine()+'</span></span></button>'}
  else w.innerHTML='<button type="button">توقع وخد رتبة</button>';
  w.querySelector('button').onclick=function(){window.PRED_Q=m.home_ar;b.click()};
  var ww=body.querySelector('.ww'),ch=body.querySelector('.chips');
