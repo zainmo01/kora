@@ -158,7 +158,7 @@ function calc(){var u=me();if(!u||!tok){STATS=null;return}
  var sk=0;for(i=0;i<arr.length&&arr[i].pt>0;i++)sk++;
  var tk=ck(Date.now()),tp=0,tn=0;arr.forEach(function(x){if(ck(x.t)===tk){tp+=x.pt;tn++}});
  var pos=null,tot=null;if(ALLB){tot=ALLB.length;for(i=0;i<ALLB.length;i++)if(ALLB[i].uid===u.id){pos=i+1;break}}
- STATS={n:arr.length,pts:pt,ex:ex,ok:ok,streak:sk,last:arr.slice(0,5),today:tp,todayN:tn,pos:pos,tot:tot}}
+ STATS={n:arr.length,pts:pt,ex:ex,ok:ok,streak:sk,last:arr.slice(0,5),today:tp,todayN:tn,pos:pos,tot:tot};try{rkSync()}catch(e){}}
 function nextRank(p){var a=RANKS.slice().reverse();for(var i=0;i<a.length;i++)if(a[i][0]>p)return a[i];return null}
 function pc(a,b){return b?Math.round(a*100/b)+'%':'-'}
 function cell(v,l){return '<div><b class="n"><bdi dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block">'+v+'</bdi></b><span>'+l+'</span></div>'}
@@ -287,6 +287,26 @@ function rankTrack(p){
  for(i=0;i<6;i++){pc=((i+0.5)/6*100).toFixed(3);var lk=i>cur;em+='<i class="rkti'+(i===cur?' on':'')+(lk?' lk':'')+'" style="right:'+pc+'%">'+rkSvg(i,false,i===cur?30:24,lk)+'</i>'}
  pc=((cur+0.5)/6*100).toFixed(3);
  return '<span class="rkt"><i class="rktb"></i><i class="rktf" style="width:'+pc+'%"></i>'+em+'<i class="rkta" style="right:'+pc+'%"><em></em><b class="n">'+p+'</b></i></span>'}
+function rkBlock(p){
+ var t=rkTier(p),nr=nextRank(p);
+ return '<div class="bx rkbar">'
+  +'<div class="rkbt">'+rkSvg(t,false,26)
+  +'<span class="rkbn">رتبتك: <b>'+rankOf(p)+'</b></span>'
+  +'<span class="rkbp"><b class="n">'+p+'</b> نقطة</span></div>'
+  +rankTrack(p)
+  +'<div class="rkbf">'+(nr?'فاضل <b class="n">'+(nr[0]-p)+'</b> نقاط على '+nr[1]:'أعلى رتبة')+'</div>'
+  +'</div>'}
+function rkSync(){
+ var vm=document.getElementById('v-matches'),ex=document.getElementById('rkbar');
+ if(!vm)return;
+ if(!me()){if(ex)ex.remove();return}
+ var hr=document.getElementById('hero');if(!hr)return;
+ if(!ex){ex=document.createElement('div');ex.id='rkbar';vm.insertBefore(ex,hr)}
+ var h=rkBlock(myPts());if(ex.innerHTML!==h)ex.innerHTML=h}
+try{new MutationObserver(function(){try{rkSync()}catch(e){}}).observe(document.getElementById('v-matches'),{childList:true})}catch(e){}
+setTimeout(function(){try{rkSync()}catch(e){}},900);
+setTimeout(function(){try{rkSync()}catch(e){}},2600);
+document.addEventListener('visibilitychange',function(){try{rkSync()}catch(e){}});
 function myPts(){if(STATS)return STATS.pts;var DD=(typeof D!=='undefined')?D:null;if(!DD)return 0;var s=0;Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){if(m.status!=='post')return;var p=preds[k+'_'+m.date+'_'+m.home];if(!p)return;var v=pts(p,m);if(v)s+=v})});return s}
 function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=locked(x.mid,x.t),done=m.status==='post',r=p?pts(p,m):null;if(done)return '';
    h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><span class="mt" style="font-size:10px;color:var(--mut);margin:0 2px">توقعك</span><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
@@ -333,14 +353,14 @@ function fxView(){var f=fxn();
   return '<button class="fxr'+(on?' on':'')+'" data-fl="'+k+'"'+(fx?' disabled':'')+'><span>'+LF[k]+'</span>'+(fx?'<i class="tag">ثابت</i>':'<i class="ck">'+(on?'✓':'+')+'</i>')+'</button>'}).join('');
  return '<h3>الدوريات الأساسية في توقعاتي</h3><div class="fxl">'+rows+'</div><div class="ct"><span>الإنجليزي والمصري ثابتين وأول حاجة · الماتشات المثبتة: <b class="n">'+f.pin.length+'</b> · المخفية: <b class="n">'+f.hide.length+'</b></span></div>'+(FXERR?'<div class="ct" style="color:var(--g)"><span>تحتاج تحديث القاعدة</span></div>':'')}
 function fixScroll(){try{var p=document.getElementById('pd');if(!p)return;var hd=document.querySelector('header');var off=(hd?hd.offsetHeight:0)+14;var y=p.getBoundingClientRect().top+window.pageYOffset-off;if(window.pageYOffset>y)window.scrollTo(0,y)}catch(e){}}
-function draw(){if(window.PRED_Q){sq=window.PRED_Q;window.PRED_Q='';tab='m'}
+function draw(){try{rkSync()}catch(e){}if(window.PRED_Q){sq=window.PRED_Q;window.PRED_Q='';tab='m'}
  var el=$('pd');if(!el)return;var u=me(),adm=isAdmin();try{hdrDraw(u)}catch(e){}
  try{rebuildCta()}catch(e){}
  if(tab==='ad'&&!adm)tab='m';
  if(!u){el.innerHTML='<div class="bx" style="text-align:center;padding:24px"><p style="margin-bottom:6px;font-weight:700">توقّع نتائج الماتشات واكسب نقاط</p><p style="color:var(--mut);margin-bottom:14px">النتيجة بالظبط = 3 نقاط، الفايز بس = نقطة</p><button class="bt" id="pg" style="width:100%">دخول بحساب جوجل</button></div>';
   $('pg').onclick=signIn;
   return}
- var h='<div class="top"><span>'+esc(u.name)+' · <b style="color:var(--gold)">'+rankOf(myPts())+'</b>'+(DEMO?' (تجربة)':'')+(adm?' · مدير':'')+'</span>'+(DEMO?'':'<button class="bt o" id="po">خروج</button>')+'</div><div class="tabs"><button data-t="m" class="'+(tab==='m'?'on':'')+'">توقعاتي</button><button data-t="f" class="'+(tab==='f'?'on':'')+'">انتهت</button><button data-t="l" class="'+(tab==='l'||tab==='p'?'on':'')+'">الترتيب</button>'+(adm?'<button data-t="ad" class="'+(tab==='ad'?'on':'')+'">الأدمن</button>':'')+'</div>';
+ var h='<div class="top"><span>'+esc(u.name)+(DEMO?' (تجربة)':'')+(adm?' · مدير':'')+'</span>'+(DEMO?'':'<button class="bt o" id="po">خروج</button>')+'</div>'+rkBlock(myPts())+'<div class="tabs"><button data-t="m" class="'+(tab==='m'?'on':'')+'">توقعاتي</button><button data-t="f" class="'+(tab==='f'?'on':'')+'">انتهت</button><button data-t="l" class="'+(tab==='l'||tab==='p'?'on':'')+'">الترتيب</button>'+(adm?'<button data-t="ad" class="'+(tab==='ad'?'on':'')+'">الأدمن</button>':'')+'</div>';
  if(tab==='p'&&prof)h+=profView();
  else if(tab==='ad'&&adm)h+=admView();
  else if(tab==='l'){var k=per+'|'+lgf,R=DEMO?null:LBC[k];
@@ -376,7 +396,7 @@ function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadF
 /* زرار «توقع وخد رتبة» في صفحة الماتش، بنفس شكل زرار «أين أشاهد» */
 var ctaSt=document.createElement('style');
 ctaSt.textContent='.pdcta{margin:12px 0 0}.pdcta>button{width:100%;padding:11px;border:1px solid var(--g);background:var(--g);color:#fff;font-weight:800;font-size:14px;border-radius:0;cursor:pointer}';
-ctaSt.textContent+='.pmr{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--mut);margin-top:7px}.pmr .rkb{flex:none}.pmr2{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.6}.pmr2 .rkb{flex:none}.pmr2 b{color:var(--text)}@keyframes rkdie{0%{transform:none;filter:none}12%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.35)}22%{transform:translateX(3px) rotate(2deg)}30%{transform:translateX(-3px)}70%{filter:grayscale(1) brightness(.9);opacity:.85}100%{filter:grayscale(1) brightness(.75);opacity:.5;transform:none}}.rkb.dead{animation:rkdie .9s ease-out 1 both}.pdmine{width:100%!important;box-sizing:border-box}.rkt{display:block;position:relative;height:48px;margin-top:10px}.rktb,.rktf{position:absolute;top:10px;height:3px;border-radius:2px}.rktb{right:0;left:0;background:var(--line)}.rktf{right:0;background:#39424F}.rkti{position:absolute;top:11px;transform:translate(50%,-50%);opacity:.85}.rkti.on{opacity:1;filter:none}.rkti.lk{opacity:.6}.rkti .rklk{position:absolute;bottom:-1px;left:-1px;line-height:0;display:block}.rkta{position:absolute;top:26px;transform:translateX(50%);text-align:center;color:#39424F;font-style:normal}.rkta em{display:block;width:0;height:0;margin:0 auto;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:5px solid #39424F}.rkta b{display:block;font-size:11px;font-weight:800;line-height:1.3}.pmr2{flex-wrap:wrap}.pmr2 .rkt{flex-basis:100%}';
+ctaSt.textContent+='.pmr{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--mut);margin-top:7px}.pmr .rkb{flex:none}.pmr2{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.6}.pmr2 .rkb{flex:none}.pmr2 b{color:var(--text)}@keyframes rkdie{0%{transform:none;filter:none}12%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.35)}22%{transform:translateX(3px) rotate(2deg)}30%{transform:translateX(-3px)}70%{filter:grayscale(1) brightness(.9);opacity:.85}100%{filter:grayscale(1) brightness(.75);opacity:.5;transform:none}}.rkb.dead{animation:rkdie .9s ease-out 1 both}.pdmine{width:100%!important;box-sizing:border-box}.rkt{display:block;position:relative;height:48px;margin-top:10px}.rktb,.rktf{position:absolute;top:10px;height:3px;border-radius:2px}.rktb{right:0;left:0;background:var(--line)}.rktf{right:0;background:#39424F}.rkti{position:absolute;top:11px;transform:translate(50%,-50%);opacity:.85}.rkti.on{opacity:1;filter:none}.rkti.lk{opacity:.6}.rkti .rklk{position:absolute;bottom:-1px;left:-1px;line-height:0;display:block}.rkta{position:absolute;top:26px;transform:translateX(50%);text-align:center;color:#39424F;font-style:normal}.rkta em{display:block;width:0;height:0;margin:0 auto;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:5px solid #39424F}.rkta b{display:block;font-size:11px;font-weight:800;line-height:1.3}.pmr2{flex-wrap:wrap}.pmr2 .rkt{flex-basis:100%}.rkbar{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:8px;padding:11px 12px 4px}.rkbar .rkbt{display:flex;align-items:center;gap:8px}.rkbar .rkbn{font-size:12px;font-weight:700;color:var(--mut)}.rkbar .rkbn b{color:var(--text);font-size:13px}.rkbar .rkbp{margin-inline-start:auto;font-size:11.5px;font-weight:700;color:var(--mut)}.rkbar .rkbp b{color:var(--text);font-size:14px}.rkbar .rkt{height:46px;margin-top:6px}.rkbar .rkbf{font-size:11px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:4px}#rkbar{margin-bottom:8px}';
 document.head.appendChild(ctaSt);
 function rebuildCta(){
  var m;try{m=CURM}catch(e){return}
