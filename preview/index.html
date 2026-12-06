@@ -344,6 +344,8 @@ h1.big em{font-style:normal;font-weight:900}
 .cprow>span:first-child{color:rgba(255,255,255,.84);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:10px}
 .cprow .sc{font-family:var(--disp);font-size:13px;letter-spacing:.5px;direction:ltr;unicode-bidi:isolate;color:#fff}
 .cwdnote{font-size:11px;color:var(--dim);margin-top:7px}
+.cwrap{margin:12px 20px 0;padding:0 16px 6px;border-radius:var(--r);background:var(--s2);border:1px solid var(--hair)}
+.cwrap .cwd{margin-top:0;border-top:0;padding-top:12px}
 </style>
 </head>
 <body>
@@ -1546,7 +1548,7 @@ function matchView(){
       '<div class="mteam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="">':'')+'<b>'+esc(m.a.ar||'')+'</b></div>'+
      '</div><div class="mhalf">'+esc(pre?('ملعب '+(m.venue||'')):(m.half||m.detail||''))+'</div>'+
      ((gh||ga)?'<div class="mgoals"><div>'+gh+'</div><div>'+ga+'</div></div>':'')+'</div>'+
-   segHtml()+tabBody()+crowdRow(m)+'<div class="cta">ملخص الماتش</div>';
+   segHtml()+tabBody()+'<div class="cwrap">'+crowdRow(m)+'</div>'+'<div class="cta">ملخص الماتش</div>';
 }
 /* ---------- سبلاش: هداف البريميرليج ---------- */
 function splashHtml(){
@@ -1653,4 +1655,4 @@ function splash(){
 
 </script>
 </body>
-          </html>
+  </html>
