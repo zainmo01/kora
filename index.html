@@ -416,6 +416,10 @@ nav button{font-size:12px;font-weight:600;letter-spacing:0}
   .pill:hover,.dt:hover,.mtab:hover,.chip:hover{border-color:#d8c4a8}
 }
 :focus-visible{outline:2px solid var(--g);outline-offset:2px}
+/* fit all five match tabs on a phone without a cut-off sixth edge */
+.mtabs{scroll-snap-type:x proximity}
+.mtab{flex:0 0 auto;padding:8px 11px;font-size:12.5px;scroll-snap-align:start}
+@media(max-width:400px){.mtab{padding:7px 9px;font-size:12px}.mtabs{gap:5px;margin:0 -12px 12px;padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 header{box-shadow:0 1px 0 rgba(30,23,18,.04)}
 
