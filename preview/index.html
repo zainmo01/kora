@@ -1565,6 +1565,8 @@ function tabBody(){
   }).join('')+'</div>';
 }
 const HEADS={"304871": "https://a.espncdn.com/i/headshots/soccer/players/full/304871.png", "252747": "https://a.espncdn.com/i/headshots/soccer/players/full/252747.png", "282229": "https://a.espncdn.com/i/headshots/soccer/players/full/282229.png", "259481": "https://a.espncdn.com/i/headshots/soccer/players/full/259481.png", "262071": "https://a.espncdn.com/i/headshots/soccer/players/full/262071.png", "323113": "https://a.espncdn.com/i/headshots/soccer/players/full/323113.png", "180956": "https://a.espncdn.com/i/headshots/soccer/players/full/180956.png", "270817": "https://a.espncdn.com/i/headshots/soccer/players/full/270817.png", "272135": "https://a.espncdn.com/i/headshots/soccer/players/full/272135.png", "289114": "https://a.espncdn.com/i/headshots/soccer/players/full/289114.png", "297121": "https://a.espncdn.com/i/headshots/soccer/players/full/297121.png", "261328": "https://a.espncdn.com/i/headshots/soccer/players/full/261328.png", "207542": "https://a.espncdn.com/i/headshots/soccer/players/full/207542.png", "200986": "https://a.espncdn.com/i/headshots/soccer/players/full/200986.png", "336809": "https://a.espncdn.com/i/headshots/soccer/players/full/336809.png"};
+function arGoalWord(n){n=+n||0;return n===1?'هدف واحد':n===2?'هدفين':(n>=3&&n<=10?'أهداف':'هدف')}
+function arGoalNum(n){n=+n||0;return n<=2?'':'<bdi>'+n+'</bdi> '}
 function starOf(m,side){
   const t=(side==='h'?m.h:m.a)||{};const ar=t.ar||'';if(!ar)return '';
   const key=((LGS.find(l=>l[0]===m.lg||l[1]===m.lg)||[])[0]);
@@ -1574,7 +1576,7 @@ function starOf(m,side){
   const crestImg=best.lg?'<img src="../'+esc(best.lg)+'" alt="" width="26" height="26">':'';
   const hs=HEADS[best.aid];
   const ph=hs?'<img src="'+esc(hs)+'" alt="" width="26" height="26" loading="lazy" onerror="this.outerHTML=this.getAttribute(\'data-fb\')" data-fb="'+esc(crestImg)+'">':crestImg;
-  return '<div class="mstar">'+ph+'<span><b>'+esc(pn(best.n||''))+'</b><i><bdi>'+esc(best.g)+'</bdi> هدف</i></span></div>';
+  return '<div class="mstar">'+ph+'<span><b>'+esc(pn(best.n||''))+'</b><i>'+arGoalNum(best.g)+arGoalWord(best.g)+'</i></span></div>';
 }
 function matchView(){
   const m=S.m||{};const d=new Date(m.date||Date.now());const pre=m.st==='pre';
@@ -1601,7 +1603,7 @@ function splashHtml(){
     '<div class="sphoto"><img src="https://resources.premierleague.com/premierleague/photos/players/250x250/p'+((window.__PHOTOS||{})['253989']||'223094')+'.png" alt="" onerror="this.parentNode.classList.add(\'nophoto\');this.remove()">'+
       (sc.lg?'<img class="screst" src="../'+esc(sc.lg)+'" alt="">':'')+'</div>'+
     '<div class="sname">'+esc(pn(sc.n||''))+'</div>'+
-    '<div class="smeta"><span class="n">'+esc(sc.g||0)+'</span> هدف · '+esc(sc.ta||'')+'</div>'+
+    '<div class="smeta">'+(+sc.g<=2?'':'<span class="n">'+esc(sc.g)+'</span> ')+arGoalWord(sc.g)+' · '+esc(sc.ta||'')+'</div>'+
     '<div class="sbar"><span></span></div></div>';
 }
 /* ---------- رسم + تنقل ---------- */
