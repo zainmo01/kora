@@ -267,7 +267,7 @@ function rkSvg(tier,dead,sz){
  var nch=tier>3?3:(tier>1?2:(tier>0?1:0)),ch='';
  for(var i=0;i<nch;i++){var y=92+i*10;ch+='<path d="M42 '+y+' L60 '+(y+9)+' L78 '+y+' L78 '+(y+5)+' L60 '+(y+14)+' L42 '+(y+5)+'Z" fill="'+d+'"/>'}
  var crack=dead?'<path d="M50 38 L57 52 L49 61 L60 78" fill="none" stroke="#3A434F" stroke-width="3.2" stroke-linejoin="round"/>':'';
- return '<svg class="rk'+(dead?' dead':'')+'" width="'+sz+'" height="'+Math.round(sz*1.18)+'" viewBox="0 0 120 142" aria-hidden="true">'
+ return '<svg class="rkb'+(dead?' dead':'')+'" width="'+sz+'" height="'+Math.round(sz*1.18)+'" viewBox="0 0 120 142" aria-hidden="true">'
  +'<path d="M60 3 L108 21 V71 C108 104 85 125 60 139 C35 125 12 104 12 71 V21 Z" fill="'+d+'"/>'
  +'<path d="M60 9 L102 25 V71 C102 100 81 119 60 132 C39 119 18 100 18 71 V25 Z" fill="'+b+'"/>'
  +'<path d="M60 15 L96 28 V71 C96 96 78 112 60 124 C42 112 24 96 24 71 V28 Z" fill="'+c+'"/>'
@@ -371,7 +371,7 @@ function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadF
 /* زرار «توقع وخد رتبة» في صفحة الماتش، بنفس شكل زرار «أين أشاهد» */
 var ctaSt=document.createElement('style');
 ctaSt.textContent='.pdcta{margin:12px 0 0}.pdcta>button{width:100%;padding:11px;border:1px solid var(--g);background:var(--g);color:#fff;font-weight:800;font-size:14px;border-radius:0;cursor:pointer}';
-ctaSt.textContent+='.pmr{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--mut);margin-top:7px}.pmr .rk{flex:none}.pmr2{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.6}.pmr2 .rk{flex:none}.pmr2 b{color:var(--text)}@keyframes rkdie{0%{transform:none;filter:none}12%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.35)}22%{transform:translateX(3px) rotate(2deg)}30%{transform:translateX(-3px)}70%{filter:grayscale(1) brightness(.9);opacity:.85}100%{filter:grayscale(1) brightness(.75);opacity:.5;transform:none}}.rk.dead{animation:rkdie .9s ease-out 1 both}';
+ctaSt.textContent+='.pmr{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--mut);margin-top:7px}.pmr .rkb{flex:none}.pmr2{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.6}.pmr2 .rkb{flex:none}.pmr2 b{color:var(--text)}@keyframes rkdie{0%{transform:none;filter:none}12%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.35)}22%{transform:translateX(3px) rotate(2deg)}30%{transform:translateX(-3px)}70%{filter:grayscale(1) brightness(.9);opacity:.85}100%{filter:grayscale(1) brightness(.75);opacity:.5;transform:none}}.rkb.dead{animation:rkdie .9s ease-out 1 both}';
 document.head.appendChild(ctaSt);
 function rebuildCta(){
  var m;try{m=CURM}catch(e){return}
@@ -385,7 +385,7 @@ function rebuildCta(){
   var dd=(rr===0);
   var w2=document.createElement('div');w2.className='pdcta';
   w2.innerHTML='<div class="pmr2">'+rkSvg(rkTier(myPts()),dd,30)+'<span>توقعك <b class="n" dir="ltr">'+p.h+' : '+p.a+'</b>'+(rr===null?'':' · '+(rr===3?'نتيجة دقيقة':rr===1?'فايز صح':'خسرت'))+'<br>'+rankLine()+'</span></div>';
-  if(dd){try{window.__rkdead=window.__rkdead||{};if(!window.__rkdead[m.mid]){window.__rkdead[m.mid]=1;var rk=w2.querySelector('.rk');if(rk){rk.classList.remove('dead');void rk.offsetWidth;rk.classList.add('dead')}}}catch(e){}}
+  if(dd){try{window.__rkdead=window.__rkdead||{};if(!window.__rkdead[m.mid]){window.__rkdead[m.mid]=1;var rk=w2.querySelector('.rkb');if(rk){rk.classList.remove('dead');void rk.offsetWidth;rk.classList.add('dead')}}}catch(e){}}
   var ww0=body.querySelector('.ww'),ch0=body.querySelector('.chips');
   if(ww0)ww0.insertAdjacentElement('afterend',w2);else if(ch0)ch0.insertAdjacentElement('afterend',w2);else body.insertBefore(w2,body.firstChild);
   return}
