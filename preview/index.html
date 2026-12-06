@@ -1543,7 +1543,7 @@ function matchView(){
       '<div class="mteam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="">':'')+'<b>'+esc(m.a.ar||'')+'</b></div>'+
      '</div><div class="mhalf">'+esc(pre?('ملعب '+(m.venue||'')):(m.half||m.detail||''))+'</div>'+
      ((gh||ga)?'<div class="mgoals"><div>'+gh+'</div><div>'+ga+'</div></div>':'')+'</div>'+
-   segHtml()+tabBody()+'<div class="cta">ملخص الماتش</div>';
+   segHtml()+tabBody()+crowdRow(m)+'<div class="cta">ملخص الماتش</div>';
 }
 /* ---------- سبلاش: هداف البريميرليج ---------- */
 function splashHtml(){
