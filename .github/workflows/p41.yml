@@ -1,0 +1,40 @@
+name: p41
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > rep.py <<'PEOF'
+          import re
+          def die(m): raise SystemExit(m)
+          s=open('predictions.js',encoding='utf-8').read()
+          a="if(nr)s+=' \u00b7 \u0641\u0627\u0636\u0644 <b class=\"n\">'"
+          b="if(nr)s+='<br>\u0641\u0627\u0636\u0644 <b class=\"n\">'"
+          if s.count(a)!=1: die('needle %d'%s.count(a))
+          open('predictions.js','w',encoding='utf-8').write(s.replace(a,b))
+          h=open('index.html',encoding='utf-8').read()
+          if h.count('predictions.js?v=25')!=1: die('idx')
+          open('index.html','w',encoding='utf-8').write(h.replace('predictions.js?v=25','predictions.js?v=26'))
+          t=open('sw.js',encoding='utf-8').read()
+          v=int(re.search(r'hatef-v(\d+)',t).group(1))
+          t2,k=re.subn(r'hatef-v\d+','hatef-v%d'%(v+1),t)
+          if k!=1: die('sw')
+          open('sw.js','w',encoding='utf-8').write(t2)
+          print('ok')
+          PEOF
+          python3 rep.py
+          rm -f rep.py
+          node --check predictions.js
+      - name: commit
+        run: |
+          git config user.name kora-bot
+          git config user.email bot@users.noreply.github.com
+          git add predictions.js index.html sw.js
+          git commit -m "rank line break" || echo "no changes"
+          git push
