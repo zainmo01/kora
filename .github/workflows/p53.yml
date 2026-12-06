@@ -1,0 +1,35 @@
+name: p53
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          cat > patch.py <<'PEOF'
+          import sys
+          def rw(p,a,b,n=1):
+              s=open(p,encoding='utf-8').read()
+              if s.count(a)!=n: sys.exit(p+' needle')
+              open(p,'w',encoding='utf-8').write(s.replace(a,b))
+          rw('index.html','skin.css?v=26','skin.css?v=27',2)
+          rw('sw.js','hatef-v110','hatef-v111')
+          c=open('skin.css',encoding='utf-8').read()
+          c=c+"\n/* header stays visible on every screen */\n"
+          c=c+":root{--hdr-h:62px}\n"
+          c=c+"@media(min-width:900px){:root{--hdr-h:82px}}\n"
+          c=c+"body:has(.screen.on) header{z-index:100}\n"
+          c=c+"body:has(.screen.on) .screen{top:var(--hdr-h)}\n"
+          open('skin.css','w',encoding='utf-8').write(c)
+          print('patched ok')
+          PEOF
+          python3 patch.py
+          git config user.name "hataf-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "p53: header stays on every screen"
+          git push
