@@ -279,7 +279,7 @@ function ordAr(n){var M={1:'الأول',2:'التاني',3:'التالت',4:'ا�
 function rankLine(){
  var p=myPts(),nr=nextRank(p),s='رتبتك: '+rankOf(p);
  if(STATS&&STATS.tot&&STATS.pos)s+=' · '+ordAr(STATS.pos)+' من '+STATS.tot;
- if(nr)s+=' · فاضل <b class="n">'+(nr[0]-p)+'</b> نقاط على '+nr[1];
+ if(nr)s+='<br>فاضل <b class="n">'+(nr[0]-p)+'</b> نقاط على '+nr[1];
  else s+=' · أعلى رتبة';
  return s}
 function myPts(){if(STATS)return STATS.pts;var DD=(typeof D!=='undefined')?D:null;if(!DD)return 0;var s=0;Object.keys(DD.leagues).forEach(function(k){(DD.leagues[k].matches||[]).forEach(function(m){if(m.status!=='post')return;var p=preds[k+'_'+m.date+'_'+m.home];if(!p)return;var v=pts(p,m);if(v)s+=v})});return s}
