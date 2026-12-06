@@ -385,6 +385,7 @@ html,body{background:#efe9df}
 .mscore .lines{opacity:.10}
 .mgoals bdi{unicode-bidi:isolate}
 .mgoals b{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:800}
+.mgoals .glu{display:inline-block;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1584,8 +1585,8 @@ function tabBody(){
 function matchView(){
   const m=S.m||{};const d=new Date(m.date||Date.now());const pre=m.st==='pre';
   const status=pre?('<span>'+t12(d)+'</span>'):(m.st==='in'?'<span class="liveTag"><span class="dot"></span>مباشر <em data-clk="'+esc(pkey(m))+'">'+esc(clockNow(m))+"'"+'</em></span>':'<span class="liveTag" style="background:rgba(30,23,18,.9)">انتهت</span>');
-  const gl=(m.goals||[]);const gh=gl.filter(g=>g.side==='h').map(g=>'<bdi>'+esc(g.who)+'</bdi> <b dir="ltr">'+esc(g.min)+'</b>').join('، ');
-  const ga=gl.filter(g=>g.side==='a').map(g=>'<bdi>'+esc(g.who)+'</bdi> <b dir="ltr">'+esc(g.min)+'</b>').join('، ');
+  const gl=(m.goals||[]);const gh=gl.filter(g=>g.side==='h').map(g=>'<span class="glu"><bdi>'+esc(g.who)+'</bdi> <b dir="ltr">'+esc(g.min)+'</b></span>').join('، ');
+  const ga=gl.filter(g=>g.side==='a').map(g=>'<span class="glu"><bdi>'+esc(g.who)+'</bdi> <b dir="ltr">'+esc(g.min)+'</b></span>').join('، ');
   return '<div class="mhead"><button class="cbtn" data-act="back"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>'+
    '<h2>تفاصيل الماتش</h2><button class="cbtn" data-act="tab" data-v="pred"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>'+
    '<div class="mscore"><div class="lines"></div><div class="mcomp">'+esc(m.lgn||'')+' '+status+'</div>'+
