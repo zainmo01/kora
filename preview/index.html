@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>هتاف · معاينة التصميم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E30A03; --red-dk:#B00803; --red-wash:rgba(227,10,3,.55);
+  --bg:#101010; --s1:#1A1A1A; --s2:#262626; --s3:#2C2729;
+  --hair:rgba(255,255,255,.07); --hair2:rgba(255,255,255,.12);
+  --txt:#fff; --mut:rgba(255,255,255,.56); --dim:rgba(255,255,255,.38);
+  --r:22px; --r-lg:24px;
+  --disp:'Anton','Cairo',sans-serif; --ar:'Cairo',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#080808}
+body{font-family:var(--ar);color:var(--txt);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.app{position:relative;max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg);overflow-x:hidden;padding-bottom:112px}
+img{display:block}
+button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.n{font-family:var(--disp);font-weight:400;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.top{position:relative;padding:14px 20px 0;background:linear-gradient(180deg,#3C0C09 0%,#240807 46%,rgba(16,16,16,0) 100%)}
+.top .brow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-size:19px;font-weight:900;letter-spacing:.2px}
+.brand span{font-size:8.5px;font-weight:800;letter-spacing:2.4px;color:rgba(255,255,255,.62);margin-top:2px}
+.icobtns{display:flex;gap:10px}
+.cbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.08)}
+.cbtn svg{width:19px;height:19px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+h1.big{font-size:26px;line-height:1.32;font-weight:600;margin:22px 0 0;letter-spacing:-.2px}
+h1.big em{font-style:normal;font-weight:900}
+
+/* ---------- date strip ---------- */
+.dates{display:flex;gap:7px;overflow-x:auto;margin:20px -20px 0;padding:0 20px 16px;scrollbar-width:none}
+.dates::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;width:44px;height:70px;border-radius:23px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:background .15s}
+.day i{font-style:normal;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.5px}
+.day b{font-family:var(--disp);font-size:19px;font-weight:400;color:#fff}
+.day.on{background:#fff;border-color:#fff}
+.day.on i,.day.on b{color:#0C0C0C}
+.day.on i{color:rgba(0,0,0,.55)}
+
+/* ---------- sections ---------- */
+.sect{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 12px}
+.sect h2{font-size:15.5px;font-weight:800;margin:0;letter-spacing:-.1px}
+.sect a{font-size:12px;font-weight:600;color:var(--mut)}
+.pad{padding:0 20px}
+
+/* ---------- hero card ---------- */
+.hero{position:relative;margin:0 20px;border-radius:var(--r-lg);overflow:hidden;background:#1D0705;border:1px solid rgba(255,255,255,.06)}
+.heroArt{position:relative;height:168px;background:radial-gradient(120% 130% at 50% 0%,#C00904 0%,#7C0603 42%,#2A0806 100%);overflow:hidden}
+.heroArt .glow{position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 120%,rgba(227,10,3,.85),rgba(227,10,3,0) 70%)}
+.heroArt .bigcr{position:absolute;top:44px;width:80px;height:80px;object-fit:contain;opacity:.34;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.heroArt .bigcr.r{right:16px;transform:rotate(-7deg)}
+.heroArt .bigcr.l{left:16px;transform:rotate(7deg)}
+.pillTop{position:absolute;top:12px;right:0;left:0;display:flex;justify-content:center;gap:8px}
+.tpill{background:var(--red);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:6px;box-shadow:0 6px 16px rgba(227,10,3,.35)}
+.tpill b{font-family:var(--disp);font-size:13px;font-weight:400;letter-spacing:.6px}
+.dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.compTag{position:absolute;top:44px;right:0;left:0;text-align:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.2px}
+.heroPanel{position:relative;margin:-46px 10px 10px;border-radius:20px;background:rgba(227,10,3,.42);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);padding:14px 12px 12px}
+.heroPanel:before{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 60%);pointer-events:none}
+.hpRow{display:flex;direction:rtl;align-items:center;justify-content:space-between;gap:6px}
+.hpTeam{display:flex;flex-direction:column;align-items:center;gap:7px;width:92px}
+.hpTeam img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.hpTeam span{font-size:11.5px;font-weight:700;text-align:center;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px}
+.sc{display:flex;align-items:center;gap:4px;direction:rtl;flex:1;justify-content:center}
+.sc b.vs{font-size:26px;letter-spacing:3px;opacity:.9}
+.sc b{font-family:var(--disp);font-weight:400;font-size:44px;line-height:1;letter-spacing:1px;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.sc i{font-style:normal;font-size:22px;font-weight:800;opacity:.85;margin:0 1px;position:relative;top:-2px}
+.hpFoot{display:flex;justify-content:center;margin-top:10px}
+.hpFoot span{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.72);letter-spacing:.3px}
+
+/* ---------- fixture rows ---------- */
+.fx{display:flex;align-items:center;gap:12px;margin:0 20px 10px;padding:13px 14px;background:var(--s2);border-radius:18px;border:1px solid var(--hair)}
+.fx .cr{width:34px;height:34px;object-fit:contain;flex:0 0 auto}
+.fx .crx{width:34px;height:34px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:9.5px;font-weight:800;color:var(--mut);flex:0 0 auto}
+.fxm{flex:1;min-width:0;text-align:center}
+.fxt{font-family:var(--disp);font-size:14px;letter-spacing:.8px;color:#fff;display:flex;align-items:center;justify-content:center;gap:4px}
+.fxt s{text-decoration:none;font-family:var(--ar);font-size:9px;font-weight:700;color:var(--dim);letter-spacing:0}
+.fxt.live{color:#FF6A63}
+.fxn{font-size:12.5px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxn i{font-style:normal;font-size:9.5px;color:var(--dim);margin:0 5px;position:relative;top:-1px}
+.fxv{font-size:10px;color:var(--dim);margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxRes{display:flex;align-items:center;gap:3px;direction:rtl}
+.fxRes b{font-family:var(--disp);font-size:15px;font-weight:400}
+.fxRes i{font-style:normal;font-size:10px;opacity:.5}
+
+/* ---------- floating nav ---------- */
+.nav{position:fixed;bottom:14px;right:16px;left:16px;max-width:448px;margin:0 auto;height:62px;border-radius:26px;background:rgba(38,38,38,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:40;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+.nav button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:background .18s,transform .18s}
+.nav svg{width:20px;height:20px;stroke:rgba(255,255,255,.62);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{background:#fff}
+.nav button.on svg{stroke:#0C0C0C}
+
+/* ---------- discover ---------- */
+.search{display:flex;align-items:center;gap:10px;margin:18px 20px 0;padding:13px 16px;background:rgba(255,255,255,.07);border-radius:999px;border:1px solid rgba(255,255,255,.06)}
+.search svg{width:17px;height:17px;stroke:rgba(255,255,255,.55);stroke-width:1.9;fill:none;stroke-linecap:round}
+.search input{flex:1;background:none;border:0;outline:0;color:#fff;font-family:var(--ar);font-size:12.5px;font-weight:600}
+.search input::placeholder{color:rgba(255,255,255,.4)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 20px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07);font-size:11.5px;font-weight:700;color:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.05)}
+.chip.on{background:#fff;color:#0C0C0C;border-color:#fff}
+.trend{position:relative;margin:16px 20px 0;border-radius:var(--r-lg);overflow:hidden;min-height:172px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;background:radial-gradient(120% 120% at 85% 20%,#E30A03 0%,#8C0603 45%,#2A0806 100%)}
+.trend .tg{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.92);color:#B00803;font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px}
+.trend h3{font-family:var(--ar);font-size:21px;font-weight:900;line-height:1.28;margin:0 0 6px;max-width:76%}
+.trend p{margin:0;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.72)}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.lcard{background:var(--s2);border-radius:18px;border:1px solid var(--hair);padding:14px}
+.lbadge{width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-family:var(--disp);font-size:12px;letter-spacing:.5px}
+.lcard b{display:block;font-size:13px;font-weight:800;margin-top:12px}
+.lcard span{display:block;font-size:10.5px;color:var(--dim);margin-top:3px;font-weight:600}
+.news{display:flex;gap:12px;padding:0 20px;margin-bottom:10px;align-items:center}
+.news .thumb{width:58px;height:58px;border-radius:16px;background:linear-gradient(140deg,#B00803,#3A0A08);flex:0 0 auto;display:grid;place-items:center;font-family:var(--disp);font-size:16px;color:rgba(255,255,255,.85)}
+.news .tx{min-width:0}
+.news .tx b{display:block;font-size:12.5px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news .tx span{font-size:10px;color:var(--dim);font-weight:600;margin-top:4px;display:block}
+
+/* ---------- match details ---------- */
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px;background:linear-gradient(180deg,#3C0C09 0%,#200706 70%,rgba(16,16,16,0) 100%)}
+.mhead h2{font-size:14.5px;font-weight:700;margin:0}
+.mscore{margin:8px 20px 0;border-radius:var(--r-lg);padding:16px 14px 14px;background:radial-gradient(120% 120% at 50% 0%,#D50A03 0%,#8E0603 48%,#4A0A07 100%);border:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden}
+.mscore .lines{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px);pointer-events:none}
+.mcomp{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:700;color:rgba(255,255,255,.85)}
+.liveTag{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#B00803;font-size:9.5px;font-weight:800;padding:4px 8px;border-radius:999px}
+.liveTag .dot{background:#B00803}
+.mrow{display:flex;direction:rtl;align-items:center;justify-content:space-between;margin-top:14px;position:relative}
+.mteam{width:96px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mteam img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.mteam b{font-size:12px;font-weight:800;text-align:center;line-height:1.25}
+.msc{flex:1;display:flex;align-items:center;justify-content:center;direction:rtl;gap:3px}
+.msc b{font-family:var(--disp);font-weight:400;font-size:52px;line-height:1;letter-spacing:1px;text-shadow:0 6px 22px rgba(0,0,0,.35)}
+.msc i{font-style:normal;font-size:26px;font-weight:800;opacity:.85;position:relative;top:-3px}
+.mhalf{text-align:center;font-size:10px;font-weight:700;color:rgba(255,255,255,.7);margin-top:8px}
+.mgoals{display:flex;direction:rtl;justify-content:space-between;gap:10px;margin-top:12px;font-size:10px;font-weight:600;color:rgba(255,255,255,.86);line-height:1.6}
+.mgoals div{max-width:48%}
+.mgoals div:last-child{text-align:left}
+.mgoals b{font-family:var(--disp);font-weight:400;letter-spacing:.5px}
+
+.seg{display:flex;gap:4px;margin:16px 20px 0;padding:5px;background:var(--s2);border-radius:999px;border:1px solid var(--hair)}
+.seg button{flex:1;padding:10px 0;border-radius:999px;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.6);white-space:nowrap}
+.seg button.on{background:#fff;color:#0C0C0C}
+.card{margin:14px 20px 0;background:var(--s2);border-radius:var(--r);border:1px solid var(--hair);padding:16px}
+.cardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cardHead b{font-size:14px;font-weight:800}
+.cardHead span{font-size:10.5px;color:var(--dim);font-weight:600}
+.stat{padding:11px 0 0}
+.stat .top{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800}
+.stat .top u{text-decoration:none;font-family:var(--disp);font-weight:400;font-size:14px;letter-spacing:.5px}
+.stat .lb{text-align:center;font-size:10.5px;font-weight:600;color:var(--dim);margin:2px 0 7px}
+.bar{display:flex;gap:3px;height:5px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08)}
+.bar i{display:block;height:100%;border-radius:99px}
+.bar .h{background:#fff}
+.bar .a{background:var(--red)}
+.evrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:12px}
+.evrow:last-child{border-bottom:0}
+.evrow .min{font-family:var(--disp);font-size:12px;color:var(--mut);width:34px;letter-spacing:.4px;flex:0 0 auto}
+.evrow .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;flex:0 0 auto;background:rgba(255,255,255,.09)}
+.evrow .ic.g{background:var(--red)}
+.evrow .nm{font-weight:700}
+.evrow .sd{font-size:9.5px;color:var(--dim);font-weight:600;margin-inline-start:auto}
+.cta{display:block;width:calc(100% - 40px);margin:18px 20px 0;padding:16px;border-radius:999px;background:#fff;color:#0C0C0C;font-size:13px;font-weight:800;text-align:center}
+
+/* ---------- schedule ---------- */
+.month{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 10px}
+.month b{font-size:15px;font-weight:800}
+.month .arrs{display:flex;gap:8px}
+.lgh{display:flex;align-items:center;gap:9px;padding:18px 20px 10px}
+.lgh .lb{width:22px;height:22px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-family:var(--disp);font-size:8.5px;letter-spacing:.3px}
+.lgh b{font-size:13.5px;font-weight:800}
+.lgh span{margin-inline-start:auto;font-size:10.5px;color:var(--dim);font-weight:600}
+
+/* ---------- profile / settings ---------- */
+.pcard{margin:18px 20px 0;border-radius:var(--r-lg);padding:20px;background:radial-gradient(120% 130% at 80% 0%,#3C0C09 0%,#1E0807 60%,#191919 100%);border:1px solid rgba(255,255,255,.08)}
+.pcard h3{margin:0;font-size:17px;font-weight:900}
+.pcard p{margin:7px 0 16px;font-size:11.5px;color:var(--mut);font-weight:600;line-height:1.6}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;color:#0C0C0C;border-radius:999px;padding:13px;font-size:12.5px;font-weight:800}
+.rankrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.rankrow:last-child{border-bottom:0}
+.rankrow .rk{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:var(--disp);font-size:12px}
+.rankrow b{font-size:12.5px;font-weight:800}
+.rankrow span{margin-inline-start:auto;font-family:var(--disp);font-size:12px;color:var(--mut);letter-spacing:.5px}
+.srow{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--hair);font-size:12.5px;font-weight:700}
+.srow:last-child{border-bottom:0}
+.srow span{margin-inline-start:auto;font-size:11px;color:var(--dim);font-weight:600}
+.tgl{width:40px;height:23px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:background .18s;flex:0 0 auto;margin-inline-start:auto}
+.tgl:after{content:"";position:absolute;top:3px;right:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .18s}
+.tgl.on{background:var(--red)}
+.tgl.on:after{transform:translateX(-17px)}
+
+/* ---------- misc ---------- */
+.load{padding:60px 20px;text-align:center;color:var(--dim);font-size:12px;font-weight:600}
+.skel{height:96px;margin:0 20px 10px;border-radius:18px;background:linear-gradient(90deg,#1c1c1c,#262626,#1c1c1c);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.empty{padding:34px 20px;text-align:center;font-size:12px;font-weight:600;color:var(--dim)}
+.note{padding:26px 20px 8px;text-align:center;font-size:9.5px;font-weight:600;color:rgba(255,255,255,.22);letter-spacing:.2px}
+@media (min-width:520px){.nav{right:auto;left:auto;width:448px;transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>window.__LIVE={"generated_at":"2026-12-06T15:51:45.079039Z","days":{"20261205":{"eng.1":[{"id":"401879213","date":"2026-12-05T12:30Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T12:30Z","venue":{"fullName":"Stamford Bridge"},"competitors":[{"homeAway":"home","score":"3","team":{"id":"363","displayName":"Chelsea","name":"Chelsea","shortDisplayName":"Chelsea","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/363.png"}},{"homeAway":"away","score":"0","team":{"id":"364","displayName":"Liverpool","name":"Liverpool","shortDisplayName":"Liverpool","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/364.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"17'"},"team":{"id":"363"},"athletesInvolved":[{"displayName":"Moisés Caicedo"}]},{"scoringPlay":true,"clock":{"displayValue":"82'"},"team":{"id":"363"},"athletesInvolved":[{"displayName":"Emmanuel Emegha"}]},{"scoringPlay":true,"clock":{"displayValue":"87'"},"team":{"id":"363"},"athletesInvolved":[{"displayName":"Estêvão"}]}]}]},{"id":"401879216","date":"2026-12-05T15:00Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T15:00Z","venue":{"fullName":"Vitality Stadium"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"349","displayName":"AFC Bournemouth","name":"AFC Bournemouth","shortDisplayName":"Bournemouth","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/349.png"}},{"homeAway":"away","score":"2","team":{"id":"306","displayName":"Hull City","name":"Hull City","shortDisplayName":"Hull","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/306.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"29'"},"team":{"id":"306"},"athletesInvolved":[{"displayName":"Lucas Gourna-Douath"}]},{"scoringPlay":true,"clock":{"displayValue":"67'"},"team":{"id":"306"},"athletesInvolved":[{"displayName":"Mohamed Belloumi"}]}]}]},{"id":"401879215","date":"2026-12-05T15:00Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T15:00Z","venue":{"fullName":"Villa Park"},"competitors":[{"homeAway":"home","score":"3","team":{"id":"362","displayName":"Aston Villa","name":"Aston Villa","shortDisplayName":"Aston Villa","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/362.png"}},{"homeAway":"away","score":"3","team":{"id":"384","displayName":"Crystal Palace","name":"Crystal Palace","shortDisplayName":"C Palace","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/384.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"13'"},"team":{"id":"384"},"athletesInvolved":[{"displayName":"Jean-Philippe Mateta"}]},{"scoringPlay":true,"clock":{"displayValue":"35'"},"team":{"id":"384"},"athletesInvolved":[{"displayName":"Yéremy Pino"}]},{"scoringPlay":true,"clock":{"displayValue":"42'"},"team":{"id":"384"},"athletesInvolved":[{"displayName":"Jean-Philippe Mateta"}]},{"scoringPlay":true,"clock":{"displayValue":"79'"},"team":{"id":"362"},"athletesInvolved":[{"displayName":"Alysson"}]},{"scoringPlay":true,"clock":{"displayValue":"84'"},"team":{"id":"362"},"athletesInvolved":[{"displayName":"Brian Madjo"}]},{"scoringPlay":true,"clock":{"displayValue":"90'+5'"},"team":{"id":"362"},"athletesInvolved":[{"displayName":"Ibrahim Mbaye"}]}]}]},{"id":"401879211","date":"2026-12-05T15:00Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T15:00Z","venue":{"fullName":"Elland Road"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"357","displayName":"Leeds United","name":"Leeds United","shortDisplayName":"Leeds","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/357.png"}},{"homeAway":"away","score":"1","team":{"id":"373","displayName":"Ipswich Town","name":"Ipswich Town","shortDisplayName":"Ipswich","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/373.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"4'"},"team":{"id":"357"},"athletesInvolved":[{"displayName":"Dominic Calvert-Lewin"}]},{"scoringPlay":true,"clock":{"displayValue":"68'"},"team":{"id":"373"},"athletesInvolved":[{"displayName":"Florentino"}]},{"scoringPlay":true,"clock":{"displayValue":"90'+1'"},"team":{"id":"357"},"athletesInvolved":[{"displayName":"Dominic Calvert-Lewin"}]}]}]},{"id":"401879210","date":"2026-12-05T16:35Z","status":{"displayClock":"90'+5'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T16:35Z","venue":{"fullName":"Old Trafford"},"competitors":[{"homeAway":"home","score":"3","team":{"id":"360","displayName":"Manchester United","name":"Manchester United","shortDisplayName":"Man Utd","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/360.png"}},{"homeAway":"away","score":"1","team":{"id":"388","displayName":"Coventry City","name":"Coventry City","shortDisplayName":"Coventry","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"8'"},"team":{"id":"360"},"athletesInvolved":[{"displayName":"Matheus Cunha"}]},{"scoringPlay":true,"clock":{"displayValue":"10'"},"team":{"id":"360"},"athletesInvolved":[{"displayName":"Matheus Cunha"}]},{"scoringPlay":true,"clock":{"displayValue":"30'"},"team":{"id":"360"},"athletesInvolved":[{"displayName":"Bruno Fernandes"}]},{"scoringPlay":true,"clock":{"displayValue":"53'"},"team":{"id":"388"},"athletesInvolved":[{"displayName":"Jack Rudoni"}]}]}]},{"id":"401878747","date":"2026-12-05T17:30Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T17:30Z","venue":{"fullName":"The City Ground"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"393","displayName":"Nottingham Forest","name":"Nottingham Forest","shortDisplayName":"Nottm Forest","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/393.png"}},{"homeAway":"away","score":"0","team":{"id":"331","displayName":"Brighton & Hove Albion","name":"Brighton & Hove Albion","shortDisplayName":"Brighton","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/331.png"}}],"details":[]}]},{"id":"401879214","date":"2026-12-05T20:00Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T20:00Z","venue":{"fullName":"Gtech Community Stadium"},"competitors":[{"homeAway":"home","score":"1","team":{"id":"337","displayName":"Brentford","name":"Brentford","shortDisplayName":"Brentford","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/337.png"}},{"homeAway":"away","score":"1","team":{"id":"382","displayName":"Manchester City","name":"Manchester City","shortDisplayName":"Man City","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/382.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"45'"},"team":{"id":"382"},"athletesInvolved":[{"displayName":"Erling Haaland"}]},{"scoringPlay":true,"clock":{"displayValue":"88'"},"team":{"id":"337"},"athletesInvolved":[{"displayName":"Igor Thiago"}]}]}]}],"esp.1":[{"id":"401882780","date":"2026-12-05T13:00Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T13:00Z","venue":{"fullName":"El Sardineros"},"competitors":[{"homeAway":"home","score":"1","team":{"id":"87","displayName":"Racing Santander","name":"Racing Santander","shortDisplayName":"Racing","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/87.png"}},{"homeAway":"away","score":"2","team":{"id":"90","displayName":"Deportivo","name":"Deportivo","shortDisplayName":"Deportivo","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/90.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"26'"},"team":{"id":"87"},"athletesInvolved":[{"displayName":"Sergio Canales"}]},{"scoringPlay":true,"clock":{"displayValue":"38'"},"team":{"id":"90"},"athletesInvolved":[{"displayName":"Giacomo Quagliata"}]},{"scoringPlay":true,"clock":{"displayValue":"47'"},"team":{"id":"90"},"athletesInvolved":[{"displayName":"Pierre-Emerick Aubameyang"}]}]}]},{"id":"401882779","date":"2026-12-05T15:15Z","status":{"displayClock":"90'+8'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T15:15Z","venue":{"fullName":"Estadio de Vallecas"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"101","displayName":"Rayo Vallecano","name":"Rayo Vallecano","shortDisplayName":"Rayo","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/101.png"}},{"homeAway":"away","score":"1","team":{"id":"1538","displayName":"Levante","name":"Levante","shortDisplayName":"Levante","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/1538.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"24'"},"team":{"id":"101"},"athletesInvolved":[{"displayName":"Jorge de Frutos"}]},{"scoringPlay":true,"clock":{"displayValue":"57'"},"team":{"id":"101"},"athletesInvolved":[{"displayName":"Álvaro García"}]},{"scoringPlay":true,"clock":{"displayValue":"79'"},"team":{"id":"1538"},"athletesInvolved":[{"displayName":"Etta Eyong"}]}]}]},{"id":"401882777","date":"2026-12-05T17:30Z","status":{"displayClock":"90'+5'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T17:30Z","venue":{"fullName":"Estadio de la Cerámica"},"competitors":[{"homeAway":"home","score":"3","team":{"id":"102","displayName":"Villarreal","name":"Villarreal","shortDisplayName":"Villarreal","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/102.png"}},{"homeAway":"away","score":"1","team":{"id":"89","displayName":"Real Sociedad","name":"Real Sociedad","shortDisplayName":"Real Sociedad","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/89.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"57'"},"team":{"id":"102"},"athletesInvolved":[{"displayName":"Carlos Romero"}]},{"scoringPlay":true,"clock":{"displayValue":"67'"},"team":{"id":"102"},"athletesInvolved":[{"displayName":"Georges Mikautadze"}]},{"scoringPlay":true,"clock":{"displayValue":"78'"},"team":{"id":"89"},"athletesInvolved":[{"displayName":"Luka Sucic"}]},{"scoringPlay":true,"clock":{"displayValue":"89'"},"team":{"id":"102"},"athletesInvolved":[{"displayName":"Ayoze Pérez"}]}]}]},{"id":"401882783","date":"2026-12-05T20:00Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T20:00Z","venue":{"fullName":"Spotify Camp Nou"},"competitors":[{"homeAway":"home","score":"4","team":{"id":"83","displayName":"Barcelona","name":"Barcelona","shortDisplayName":"Barcelona","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/83.png"}},{"homeAway":"away","score":"1","team":{"id":"85","displayName":"Celta Vigo","name":"Celta Vigo","shortDisplayName":"Celta Vigo","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/85.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"42'"},"team":{"id":"83"},"athletesInvolved":[{"displayName":"Gavi"}]},{"scoringPlay":true,"clock":{"displayValue":"57'"},"team":{"id":"83"},"athletesInvolved":[{"displayName":"Anthony Gordon"}]},{"scoringPlay":true,"clock":{"displayValue":"68'"},"team":{"id":"83"},"athletesInvolved":[{"displayName":"Raphinha"}]},{"scoringPlay":true,"clock":{"displayValue":"81'"},"team":{"id":"83"},"athletesInvolved":[{"displayName":"Raphinha"}]},{"scoringPlay":true,"clock":{"displayValue":"89'"},"team":{"id":"85"},"athletesInvolved":[{"displayName":"Williot Swedberg"}]}]}]}],"ita.1":[{"id":"401874975","date":"2026-12-05T14:00Z","status":{"displayClock":"90'+5'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T14:00Z","venue":{"fullName":"U-Power Stadium"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"4007","displayName":"Monza","name":"Monza","shortDisplayName":"Monza","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/4007.png"}},{"homeAway":"away","score":"0","team":{"id":"2572","displayName":"Como","name":"Como","shortDisplayName":"Como","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/2572.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"29'"},"team":{"id":"4007"},"athletesInvolved":[{"displayName":"Gustavo Varela"}]},{"scoringPlay":true,"clock":{"displayValue":"56'"},"team":{"id":"4007"},"athletesInvolved":[{"displayName":"Ricardo Mangas"}]}]}]},{"id":"401875023","date":"2026-12-05T17:00Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T17:00Z","venue":{"fullName":"Stadio Benito Stirpe"},"competitors":[{"homeAway":"home","score":"4","team":{"id":"4057","displayName":"Frosinone","name":"Frosinone","shortDisplayName":"Frosinone","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/4057.png"}},{"homeAway":"away","score":"4","team":{"id":"110","displayName":"Internazionale","name":"Internazionale","shortDisplayName":"Inter Milan","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/110.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"2'"},"team":{"id":"4057"},"athletesInvolved":[{"displayName":"Farès Ghedjemis"}]},{"scoringPlay":true,"clock":{"displayValue":"9'"},"team":{"id":"110"},"athletesInvolved":[{"displayName":"Marcus Thuram"}]},{"scoringPlay":true,"clock":{"displayValue":"23'"},"team":{"id":"4057"},"athletesInvolved":[{"displayName":"Anthony Oyono"}]},{"scoringPlay":true,"clock":{"displayValue":"30'"},"team":{"id":"4057"},"athletesInvolved":[{"displayName":"Tomas Bobcek"}]},{"scoringPlay":true,"clock":{"displayValue":"45'+2'"},"team":{"id":"4057"},"athletesInvolved":[{"displayName":"Alessio Zerbin"}]},{"scoringPlay":true,"clock":{"displayValue":"73'"},"team":{"id":"110"},"athletesInvolved":[{"displayName":"Pio Esposito"}]},{"scoringPlay":true,"clock":{"displayValue":"90'"},"team":{"id":"110"},"athletesInvolved":[{"displayName":"Luis Henrique"}]},{"scoringPlay":true,"clock":{"displayValue":"90'+1'"},"team":{"id":"110"},"athletesInvolved":[{"displayName":"Pio Esposito"}]}]}]},{"id":"401874788","date":"2026-12-05T19:45Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T19:45Z","venue":{"fullName":"Stadio Diego Armando Maradona"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"114","displayName":"Napoli","name":"Napoli","shortDisplayName":"Napoli","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/114.png"}},{"homeAway":"away","score":"1","team":{"id":"113","displayName":"Lecce","name":"Lecce","shortDisplayName":"Lecce","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/113.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"10'"},"team":{"id":"113"},"athletesInvolved":[{"displayName":"Willem Geubbels"}]}]}]}],"ger.1":[{"id":"401884712","date":"2026-12-05T14:30Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T14:30Z","venue":{"fullName":"Stadion An der Alten Försterei"},"competitors":[{"homeAway":"home","score":"1","team":{"id":"598","displayName":"1. FC Union Berlin","name":"1. FC Union Berlin","shortDisplayName":"Union Berlin","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/598.png"}},{"homeAway":"away","score":"2","team":{"id":"127","displayName":"Hamburg SV","name":"Hamburg SV","shortDisplayName":"Hamburg","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/127.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"17'"},"team":{"id":"127"},"athletesInvolved":[{"displayName":"Fabio Vieira"}]},{"scoringPlay":true,"clock":{"displayValue":"20'"},"team":{"id":"598"},"athletesInvolved":[{"displayName":"Andrej Ilić"}]},{"scoringPlay":true,"clock":{"displayValue":"90'+2'"},"team":{"id":"127"},"athletesInvolved":[{"displayName":"Nicolás Capaldo"}]}]}]},{"id":"401884716","date":"2026-12-05T14:30Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T14:30Z","venue":{"fullName":"BayArena"},"competitors":[{"homeAway":"home","score":"3","team":{"id":"131","displayName":"Bayer Leverkusen","name":"Bayer Leverkusen","shortDisplayName":"Leverkusen","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/131.png"}},{"homeAway":"away","score":"1","team":{"id":"268","displayName":"Borussia Mönchengladbach","name":"Borussia Mönchengladbach","shortDisplayName":"Gladbach","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/268.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"4'"},"team":{"id":"268"},"athletesInvolved":[{"displayName":"Wael Mohya"}]},{"scoringPlay":true,"clock":{"displayValue":"80'"},"team":{"id":"131"},"athletesInvolved":[{"displayName":"Patrik Schick"}]},{"scoringPlay":true,"clock":{"displayValue":"89'"},"team":{"id":"131"},"athletesInvolved":[{"displayName":"Patrik Schick"}]},{"scoringPlay":true,"clock":{"displayValue":"90'+6'"},"team":{"id":"131"},"athletesInvolved":[{"displayName":"Patrik Schick"}]}]}]},{"id":"401884713","date":"2026-12-05T14:30Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T14:30Z","venue":{"fullName":"WWK Arena"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"3841","displayName":"FC Augsburg","name":"FC Augsburg","shortDisplayName":"Augsburg","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/3841.png"}},{"homeAway":"away","score":"0","team":{"id":"122","displayName":"FC Cologne","name":"FC Cologne","shortDisplayName":"Cologne","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/122.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"75'"},"team":{"id":"3841"},"athletesInvolved":[{"displayName":"Borna Sosa"}]},{"scoringPlay":true,"clock":{"displayValue":"90'+1'"},"team":{"id":"3841"},"athletesInvolved":[{"displayName":"Jahmai Simpson-Pusey"}]}]}]},{"id":"401884717","date":"2026-12-05T14:30Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T14:30Z","venue":{"fullName":"Red Bull Arena"},"competitors":[{"homeAway":"home","score":"1","team":{"id":"11420","displayName":"RB Leipzig","name":"RB Leipzig","shortDisplayName":"RB Leipzig","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/11420.png"}},{"homeAway":"away","score":"3","team":{"id":"2950","displayName":"Mainz","name":"Mainz","shortDisplayName":"Mainz","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/2950.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"2'"},"team":{"id":"2950"},"athletesInvolved":[{"displayName":"Phillip Tietz"}]},{"scoringPlay":true,"clock":{"displayValue":"10'"},"team":{"id":"11420"},"athletesInvolved":[{"displayName":"Rocco Reitz"}]},{"scoringPlay":true,"clock":{"displayValue":"82'"},"team":{"id":"2950"},"athletesInvolved":[{"displayName":"Lee Jae-Sung"}]},{"scoringPlay":true,"clock":{"displayValue":"85'"},"team":{"id":"2950"},"athletesInvolved":[{"displayName":"Max Finkgrafe"}]}]}]},{"id":"401884715","date":"2026-12-05T14:30Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T14:30Z","venue":{"fullName":"Europa-Park Stadion"},"competitors":[{"homeAway":"home","score":"1","team":{"id":"126","displayName":"SC Freiburg","name":"SC Freiburg","shortDisplayName":"Freiburg","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/126.png"}},{"homeAway":"away","score":"1","team":{"id":"7911","displayName":"TSG Hoffenheim","name":"TSG Hoffenheim","shortDisplayName":"Hoffenheim","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/7911.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"26'"},"team":{"id":"126"},"athletesInvolved":[{"displayName":"Vincenzo Grifo"}]},{"scoringPlay":true,"clock":{"displayValue":"37'"},"team":{"id":"7911"},"athletesInvolved":[{"displayName":"Adam Daghim"}]}]}]},{"id":"401884714","date":"2026-12-05T17:30Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T17:30Z","venue":{"fullName":"Deutsche Bank Park"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"125","displayName":"Eintracht Frankfurt","name":"Eintracht Frankfurt","shortDisplayName":"Frankfurt","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/125.png"}},{"homeAway":"away","score":"1","team":{"id":"137","displayName":"Werder Bremen","name":"Werder Bremen","shortDisplayName":"Bremen","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/137.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"20'"},"team":{"id":"137"},"athletesInvolved":[{"displayName":"Mick Schmetgens"}]},{"scoringPlay":true,"clock":{"displayValue":"29'"},"team":{"id":"125"},"athletesInvolved":[{"displayName":"Marco Friedl"}]},{"scoringPlay":true,"clock":{"displayValue":"64'"},"team":{"id":"125"},"athletesInvolved":[{"displayName":"Farès Chaïbi"}]}]}]}],"fra.1":[{"id":"401876384","date":"2026-12-05T16:15Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T16:15Z","venue":{"fullName":"Decathlon Arena - Stade Pierre-Mauroy"},"competitors":[{"homeAway":"home","score":"1","team":{"id":"166","displayName":"Lille","name":"Lille","shortDisplayName":"Lille","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/166.png"}},{"homeAway":"away","score":"1","team":{"id":"172","displayName":"AJ Auxerre","name":"AJ Auxerre","shortDisplayName":"Auxerre","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/172.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"11'"},"team":{"id":"172"},"athletesInvolved":[{"displayName":"Cameron Archer"}]},{"scoringPlay":true,"clock":{"displayValue":"67'"},"team":{"id":"166"},"athletesInvolved":[{"displayName":"Ayase Ueda"}]}]}]},{"id":"401876382","date":"2026-12-05T19:45Z","status":{"displayClock":"90'+5'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T19:45Z","venue":{"fullName":"Stade Louis II"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"174","displayName":"AS Monaco","name":"AS Monaco","shortDisplayName":"Monaco","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/174.png"}},{"homeAway":"away","score":"1","team":{"id":"7868","displayName":"Angers","name":"Angers","shortDisplayName":"Angers","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/7868.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"6'"},"team":{"id":"7868"},"athletesInvolved":[{"displayName":"Amine El Ouazzani"}]},{"scoringPlay":true,"clock":{"displayValue":"25'"},"team":{"id":"174"},"athletesInvolved":[{"displayName":"Matthis Abline"}]},{"scoringPlay":true,"clock":{"displayValue":"89'"},"team":{"id":"174"},"athletesInvolved":[{"displayName":"Matthis Abline"}]}]}]},{"id":"401876385","date":"2026-12-05T19:45Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T19:45Z","venue":{"fullName":"Stade Bollaert-Delelis"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"175","displayName":"Lens","name":"Lens","shortDisplayName":"Lens","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/175.png"}},{"homeAway":"away","score":"1","team":{"id":"3236","displayName":"Le Havre AC","name":"Le Havre AC","shortDisplayName":"Le Havre AC","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/3236.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"10'"},"team":{"id":"3236"},"athletesInvolved":[{"displayName":"Vincent Sasso"}]}]}]},{"id":"401876381","date":"2026-12-05T19:45Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T19:45Z","venue":{"fullName":"Stade Jean Bouin"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"6851","displayName":"Paris FC","name":"Paris FC","shortDisplayName":"Paris FC","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/6851.png"}},{"homeAway":"away","score":"0","team":{"id":"2697","displayName":"Le Mans","name":"Le Mans","shortDisplayName":"Le Mans","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/2697.png"}}],"details":[]}]},{"id":"401876379","date":"2026-12-05T19:45Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T19:45Z","venue":{"fullName":"Stade de la Meinau"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"180","displayName":"Strasbourg","name":"Strasbourg","shortDisplayName":"Strasbourg","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/180.png"}},{"homeAway":"away","score":"2","team":{"id":"273","displayName":"Lorient","name":"Lorient","shortDisplayName":"Lorient","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/273.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"49'"},"team":{"id":"273"},"athletesInvolved":[{"displayName":"Mamadou Koné"}]},{"scoringPlay":true,"clock":{"displayValue":"58'"},"team":{"id":"273"},"athletesInvolved":[{"displayName":"Mamadou Koné"}]}]}]}],"ksa.1":[{"id":"401900868","date":"2026-12-05T12:15Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T12:15Z","venue":{"fullName":"King Abdullah Sport City Stadium"},"competitors":[{"homeAway":"home","score":"3","team":{"id":"21827","displayName":"Al Fayha","name":"Al Fayha","shortDisplayName":"Al Fayha","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/21827.png"}},{"homeAway":"away","score":"1","team":{"id":"13033","displayName":"Al Fateh","name":"Al Fateh","shortDisplayName":"Al Fateh","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/13033.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"6'"},"team":{"id":"13033"},"athletesInvolved":[{"displayName":"Lukás Haraslín"}]},{"scoringPlay":true,"clock":{"displayValue":"48'"},"team":{"id":"21827"},"athletesInvolved":[{"displayName":"Yago Souza"}]},{"scoringPlay":true,"clock":{"displayValue":"65'"},"team":{"id":"21827"},"athletesInvolved":[{"displayName":"Lázaro"}]},{"scoringPlay":true,"clock":{"displayValue":"77'"},"team":{"id":"21827"},"athletesInvolved":[{"displayName":"Nawaf Al-Harthi"}]}]}]},{"id":"401900865","date":"2026-12-05T14:40Z","status":{"displayClock":"90'+3'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T14:40Z","venue":{"fullName":"Prince Faisal bin Fahd Stadium"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"21965","displayName":"Al Riyadh","name":"Al Riyadh","shortDisplayName":"Al Riyadh","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/21965.png"}},{"homeAway":"away","score":"6","team":{"id":"21964","displayName":"Al Hazem","name":"Al Hazem","shortDisplayName":"Al Hazem","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/21964.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"5'"},"team":{"id":"21964"},"athletesInvolved":[{"displayName":"Afimico Pululu"}]},{"scoringPlay":true,"clock":{"displayValue":"17'"},"team":{"id":"21964"},"athletesInvolved":[{"displayName":"Afimico Pululu"}]},{"scoringPlay":true,"clock":{"displayValue":"30'"},"team":{"id":"21964"},"athletesInvolved":[{"displayName":"Afimico Pululu"}]},{"scoringPlay":true,"clock":{"displayValue":"42'"},"team":{"id":"21965"},"athletesInvolved":[{"displayName":"Trézéguet"}]},{"scoringPlay":true,"clock":{"displayValue":"45'+2'"},"team":{"id":"21965"},"athletesInvolved":[{"displayName":"Leandro Antunes"}]},{"scoringPlay":true,"clock":{"displayValue":"51'"},"team":{"id":"21964"},"athletesInvolved":[{"displayName":"Elton Acolatse"}]},{"scoringPlay":true,"clock":{"displayValue":"78'"},"team":{"id":"21964"},"athletesInvolved":[{"displayName":"Aboubacar Diakite"}]},{"scoringPlay":true,"clock":{"displayValue":"88'"},"team":{"id":"21964"},"athletesInvolved":[{"displayName":"Hussain Salem"}]}]}]}],"caf.champions":[{"id":"401932177","date":"2026-12-05T13:00Z","status":{"displayClock":"90'+7'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T13:00Z","venue":{"fullName":"Orlando Stadium"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"7085","displayName":"Orlando Pirates","name":"Orlando Pirates","shortDisplayName":"O Pirates","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/7085.png"}},{"homeAway":"away","score":"0","team":{"id":"19221","displayName":"RSB Berkane","name":"RSB Berkane","shortDisplayName":"RSB Berkane","logo":""}}],"details":[]}]},{"id":"401932178","date":"2026-12-05T16:00Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T16:00Z","venue":{"fullName":"Stade Olympique de Radès"},"competitors":[{"homeAway":"home","score":"1","team":{"id":"18816","displayName":"Club Africain","name":"Club Africain","shortDisplayName":"C. Africain","logo":""}},{"homeAway":"away","score":"0","team":{"id":"19223","displayName":"Young Africans","name":"Young Africans","shortDisplayName":"Young Africans","logo":""}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"72'"},"team":{"id":"18816"},"athletesInvolved":[{"displayName":"Ghaith Zaalouni"}]}]}]},{"id":"401932175","date":"2026-12-05T19:00Z","status":{"displayClock":"90'+6'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-05T19:00Z","venue":{"fullName":"Stade d'honneur de Meknès"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"132912","displayName":"Maghreb As De Fès","name":"Maghreb As De Fès","shortDisplayName":"Maghreb","logo":""}},{"homeAway":"away","score":"2","team":{"id":"18832","displayName":"Al Hilal Omdurman","name":"Al Hilal Omdurman","shortDisplayName":"Omdurman","logo":""}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"12'"},"team":{"id":"18832"},"athletesInvolved":[{"displayName":"Ivan Jordan Nana"}]},{"scoringPlay":true,"clock":{"displayValue":"16'"},"team":{"id":"132912"},"athletesInvolved":[{"displayName":"Anas El Mahraoui"}]},{"scoringPlay":true,"clock":{"displayValue":"37'"},"team":{"id":"132912"},"athletesInvolved":[{"displayName":"Adil Rhaili"}]},{"scoringPlay":true,"clock":{"displayValue":"59'"},"team":{"id":"18832"},"athletesInvolved":[{"displayName":"Ivan Jordan Nana"}]}]}]}]},"20261206":{"eng.1":[{"id":"401879212","date":"2026-12-06T14:00Z","status":{"displayClock":"90'+2'","type":{"name":"STATUS_SECOND_HALF","detail":"90'+2'"}},"competitions":[{"date":"2026-12-06T14:00Z","venue":{"fullName":"Hill Dickinson Stadium"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"368","displayName":"Everton","name":"Everton","shortDisplayName":"Everton","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png"}},{"homeAway":"away","score":"2","team":{"id":"370","displayName":"Fulham","name":"Fulham","shortDisplayName":"Fulham","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/370.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"19'"},"team":{"id":"368"},"athletesInvolved":[{"displayName":"Thierno Barry"}]},{"scoringPlay":true,"clock":{"displayValue":"22'"},"team":{"id":"370"},"athletesInvolved":[{"displayName":"Hugo Larsson"}]},{"scoringPlay":true,"clock":{"displayValue":"68'"},"team":{"id":"368"},"athletesInvolved":[{"displayName":"Kiernan Dewsbury-Hall"}]},{"scoringPlay":true,"clock":{"displayValue":"82'"},"team":{"id":"370"},"athletesInvolved":[{"displayName":"Kenny Tete"}]}]}]},{"id":"401878748","date":"2026-12-06T14:00Z","status":{"displayClock":"87'","type":{"name":"STATUS_SECOND_HALF","detail":"87'"}},"competitions":[{"date":"2026-12-06T14:00Z","venue":{"fullName":"St. James' Park"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"361","displayName":"Newcastle United","name":"Newcastle United","shortDisplayName":"Newcastle","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/361.png"}},{"homeAway":"away","score":"1","team":{"id":"366","displayName":"Sunderland","name":"Sunderland","shortDisplayName":"Sunderland","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/366.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"45'+5'"},"team":{"id":"366"},"athletesInvolved":[{"displayName":"Trai Hume"}]}]}]},{"id":"401879209","date":"2026-12-06T16:30Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 11:30 AM EST"}},"competitions":[{"date":"2026-12-06T16:30Z","venue":{"fullName":"Tottenham Hotspur Stadium"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"367","displayName":"Tottenham Hotspur","name":"Tottenham Hotspur","shortDisplayName":"Spurs","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/367.png"}},{"homeAway":"away","score":"0","team":{"id":"359","displayName":"Arsenal","name":"Arsenal","shortDisplayName":"Arsenal","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/359.png"}}],"details":[]}]}],"esp.1":[{"id":"401882781","date":"2026-12-06T13:00Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-06T13:00Z","venue":{"fullName":"El Sadar"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"97","displayName":"Osasuna","name":"Osasuna","shortDisplayName":"Osasuna","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/97.png"}},{"homeAway":"away","score":"0","team":{"id":"3751","displayName":"Elche","name":"Elche","shortDisplayName":"Elche","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/3751.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"3'"},"team":{"id":"97"},"athletesInvolved":[{"displayName":"Aimar Oroz"}]},{"scoringPlay":true,"clock":{"displayValue":"50'"},"team":{"id":"97"},"athletesInvolved":[{"displayName":"Ante Budimir"}]}]}]},{"id":"401882785","date":"2026-12-06T15:15Z","status":{"displayClock":"35'","type":{"name":"STATUS_FIRST_HALF","detail":"35'"}},"competitions":[{"date":"2026-12-06T15:15Z","venue":{"fullName":"San Mamés"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"93","displayName":"Athletic Club","name":"Athletic Club","shortDisplayName":"Athletic","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/93.png"}},{"homeAway":"away","score":"0","team":{"id":"86","displayName":"Real Madrid","name":"Real Madrid","shortDisplayName":"Real Madrid","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/86.png"}}],"details":[]}]},{"id":"401882782","date":"2026-12-06T17:30Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 12:30 PM EST"}},"competitions":[{"date":"2026-12-06T17:30Z","venue":{"fullName":"Estadio Coliseum"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"2922","displayName":"Getafe","name":"Getafe","shortDisplayName":"Getafe","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/2922.png"}},{"homeAway":"away","score":"0","team":{"id":"94","displayName":"Valencia","name":"Valencia","shortDisplayName":"Valencia","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/94.png"}}],"details":[]}]},{"id":"401882784","date":"2026-12-06T20:00Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 3:00 PM EST"}},"competitions":[{"date":"2026-12-06T20:00Z","venue":{"fullName":"Riyadh Air Metropolitano"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"1068","displayName":"Atlético Madrid","name":"Atlético Madrid","shortDisplayName":"Atlético","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/1068.png"}},{"homeAway":"away","score":"0","team":{"id":"244","displayName":"Real Betis","name":"Real Betis","shortDisplayName":"Betis","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/244.png"}}],"details":[]}]}],"ita.1":[{"id":"401875017","date":"2026-12-06T11:30Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_FULL_TIME","detail":"FT"}},"competitions":[{"date":"2026-12-06T11:30Z","venue":{"fullName":"Stadio Luigi Ferraris"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"3263","displayName":"Genoa","name":"Genoa","shortDisplayName":"Genoa","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/3263.png"}},{"homeAway":"away","score":"2","team":{"id":"239","displayName":"Torino","name":"Torino","shortDisplayName":"Torino","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/239.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"13'"},"team":{"id":"239"},"athletesInvolved":[{"displayName":"Cesare Casadei"}]},{"scoringPlay":true,"clock":{"displayValue":"35'"},"team":{"id":"3263"},"athletesInvolved":[{"displayName":"Hamed Traoré"}]},{"scoringPlay":true,"clock":{"displayValue":"61'"},"team":{"id":"3263"},"athletesInvolved":[{"displayName":"Junior Messias"}]},{"scoringPlay":true,"clock":{"displayValue":"89'"},"team":{"id":"239"},"athletesInvolved":[{"displayName":"Pietro Pellegri"}]}]}]},{"id":"401875029","date":"2026-12-06T14:00Z","status":{"displayClock":"90'+4'","type":{"name":"STATUS_SECOND_HALF","detail":"90'+4'"}},"competitions":[{"date":"2026-12-06T14:00Z","venue":{"fullName":"Olimpico"},"competitors":[{"homeAway":"home","score":"2","team":{"id":"112","displayName":"Lazio","name":"Lazio","shortDisplayName":"Lazio","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/112.png"}},{"homeAway":"away","score":"2","team":{"id":"105","displayName":"Atalanta","name":"Atalanta","shortDisplayName":"Atalanta","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/105.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"20'"},"team":{"id":"105"},"athletesInvolved":[{"displayName":"Franck Kessié"}]},{"scoringPlay":true,"clock":{"displayValue":"27'"},"team":{"id":"105"},"athletesInvolved":[{"displayName":"Nikola Krstovic"}]},{"scoringPlay":true,"clock":{"displayValue":"35'"},"team":{"id":"112"},"athletesInvolved":[{"displayName":"Romano Floriani"}]},{"scoringPlay":true,"clock":{"displayValue":"46'"},"team":{"id":"112"},"athletesInvolved":[{"displayName":"Mattia Zaccagni"}]}]}]},{"id":"401875006","date":"2026-12-06T17:00Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 12:00 PM EST"}},"competitions":[{"date":"2026-12-06T17:00Z","venue":{"fullName":"Allianz Stadium"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"111","displayName":"Juventus","name":"Juventus","shortDisplayName":"Juventus","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/111.png"}},{"homeAway":"away","score":"0","team":{"id":"118","displayName":"Udinese","name":"Udinese","shortDisplayName":"Udinese","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/118.png"}}],"details":[]}]},{"id":"401874995","date":"2026-12-06T19:45Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 2:45 PM EST"}},"competitions":[{"date":"2026-12-06T19:45Z","venue":{"fullName":"San Siro"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"103","displayName":"AC Milan","name":"AC Milan","shortDisplayName":"Milan","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/103.png"}},{"homeAway":"away","score":"0","team":{"id":"115","displayName":"Parma","name":"Parma","shortDisplayName":"Parma","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/115.png"}}],"details":[]}]}],"ger.1":[{"id":"401884711","date":"2026-12-06T14:30Z","status":{"displayClock":"62'","type":{"name":"STATUS_SECOND_HALF","detail":"62'"}},"competitions":[{"date":"2026-12-06T14:30Z","venue":{"fullName":"Veltins Arena"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"133","displayName":"Schalke 04","name":"Schalke 04","shortDisplayName":"Schalke","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/133.png"}},{"homeAway":"away","score":"1","team":{"id":"124","displayName":"Borussia Dortmund","name":"Borussia Dortmund","shortDisplayName":"Dortmund","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/124.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"19'"},"team":{"id":"124"},"athletesInvolved":[{"displayName":"Serhou Guirassy"}]}]}]},{"id":"401884710","date":"2026-12-06T16:30Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 11:30 AM EST"}},"competitions":[{"date":"2026-12-06T16:30Z","venue":{"fullName":"URSAPHARM-Arena an der Kaiserlinde"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"10388","displayName":"SV Elversberg","name":"SV Elversberg","shortDisplayName":"Elversberg","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/10388.png"}},{"homeAway":"away","score":"0","team":{"id":"134","displayName":"VfB Stuttgart","name":"VfB Stuttgart","shortDisplayName":"Stuttgart","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/134.png"}}],"details":[]}]}],"fra.1":[{"id":"401876377","date":"2026-12-06T14:00Z","status":{"displayClock":"90'+1'","type":{"name":"STATUS_SECOND_HALF","detail":"90'+1'"}},"competitions":[{"date":"2026-12-06T14:00Z","venue":{"fullName":"Stade de l'Aube"},"competitors":[{"homeAway":"home","score":"1","team":{"id":"170","displayName":"Troyes","name":"Troyes","shortDisplayName":"Troyes","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/170.png"}},{"homeAway":"away","score":"2","team":{"id":"167","displayName":"Lyon","name":"Lyon","shortDisplayName":"Lyon","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/167.png"}}],"details":[{"scoringPlay":true,"clock":{"displayValue":"23'"},"team":{"id":"167"},"athletesInvolved":[{"displayName":"Alejandro Rodríguez"}]},{"scoringPlay":true,"clock":{"displayValue":"49'"},"team":{"id":"167"},"athletesInvolved":[{"displayName":"Rémi Himbert"}]},{"scoringPlay":true,"clock":{"displayValue":"71'"},"team":{"id":"170"},"athletesInvolved":[{"displayName":"Lucas Maronnier"}]}]}]},{"id":"401876380","date":"2026-12-06T16:15Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 11:15 AM EST"}},"competitions":[{"date":"2026-12-06T16:15Z","venue":{"fullName":"Roazhon Park"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"169","displayName":"Stade Rennais","name":"Stade Rennais","shortDisplayName":"Rennes","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/169.png"}},{"homeAway":"away","score":"0","team":{"id":"6997","displayName":"Brest","name":"Brest","shortDisplayName":"Brest","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/6997.png"}}],"details":[]}]},{"id":"401876383","date":"2026-12-06T19:45Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 2:45 PM EST"}},"competitions":[{"date":"2026-12-06T19:45Z","venue":{"fullName":"Stade Vélodrome"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"176","displayName":"Marseille","name":"Marseille","shortDisplayName":"Marseille","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/176.png"}},{"homeAway":"away","score":"0","team":{"id":"2502","displayName":"Nice","name":"Nice","shortDisplayName":"Nice","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/2502.png"}}],"details":[]}]}],"caf.champions":[{"id":"401932176","date":"2026-12-06T16:00Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 11:00 AM EST"}},"competitions":[{"date":"2026-12-06T16:00Z","venue":{"fullName":"Stade Omnisport Ahmadou Ahidjo"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"132911","displayName":"Colombe Sportiv Du Dja Et Lobo","name":"Colombe Sportiv Du Dja Et Lobo","shortDisplayName":"Colombe","logo":""}},{"homeAway":"away","score":"0","team":{"id":"19414","displayName":"Simba SC","name":"Simba SC","shortDisplayName":"Simba","logo":""}}],"details":[]}]},{"id":"401932156","date":"2026-12-06T16:00Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 11:00 AM EST"}},"competitions":[{"date":"2026-12-06T16:00Z","venue":{"fullName":"Stade du 28 Septembre"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"18822","displayName":"Horoya","name":"Horoya","shortDisplayName":"Horoya","logo":""}},{"homeAway":"away","score":"0","team":{"id":"20220","displayName":"Pyramids FC","name":"Pyramids FC","shortDisplayName":"Pyramids FC","logo":""}}],"details":[]}]},{"id":"401932158","date":"2026-12-06T16:00Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 11:00 AM EST"}},"competitions":[{"date":"2026-12-06T16:00Z","venue":{"fullName":"Estádio 11 de Novembro"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"132914","displayName":"Wiliete SC","name":"Wiliete SC","shortDisplayName":"Wiliete","logo":""}},{"homeAway":"away","score":"0","team":{"id":"19436","displayName":"Petro de Luanda","name":"Petro de Luanda","shortDisplayName":"Petro de Luanda","logo":""}}],"details":[]}]},{"id":"401932159","date":"2026-12-06T19:00Z","status":{"displayClock":"0'","type":{"name":"STATUS_SCHEDULED","detail":"Sun, December 6th at 2:00 PM EST"}},"competitions":[{"date":"2026-12-06T19:00Z","venue":{"fullName":"Stade Olympique Nouakchott"},"competitors":[{"homeAway":"home","score":"0","team":{"id":"20219","displayName":"FC Nouadhibou","name":"FC Nouadhibou","shortDisplayName":"FC Nouadhibo","logo":""}},{"homeAway":"away","score":"0","team":{"id":"8377","displayName":"Esperance Sportive de Tunis","name":"Esperance Sportive de Tunis","shortDisplayName":"ES Tunis","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/8377.png"}}],"details":[]}]}]}}};
+window.__SUM={"401882781":{"boxscore":{"teams":[{"team":{"id":"97","displayName":"Osasuna"},"statistics":[{"name":"foulsCommitted","displayValue":"15"},{"name":"wonCorners","displayValue":"1"},{"name":"possessionPct","displayValue":"28.6"},{"name":"totalShots","displayValue":"11"},{"name":"shotsOnTarget","displayValue":"4"}]},{"team":{"id":"3751","displayName":"Elche"},"statistics":[{"name":"foulsCommitted","displayValue":"12"},{"name":"wonCorners","displayValue":"11"},{"name":"possessionPct","displayValue":"71.4"},{"name":"totalShots","displayValue":"15"},{"name":"shotsOnTarget","displayValue":"4"}]}]},"keyEvents":[{"clock":{"displayValue":""},"type":{"text":"Kickoff"},"text":"","participants":[]},{"clock":{"displayValue":"3'"},"type":{"text":"Goal"},"text":"Goal! Osasuna 1, Elche 0. Aimar Oroz (Osasuna) right footed shot from the left side of the six yard box to the centre of the goal. Assisted by Raúl Moro.Goal awarded following VAR Review.","participants":[{"athlete":{"displayName":"Aimar Oroz"}}]},{"clock":{"displayValue":"5'"},"type":{"text":"Start Delay"},"text":"","participants":[]},{"clock":{"displayValue":"5'"},"type":{"text":"End Delay"},"text":"","participants":[]},{"clock":{"displayValue":"20'"},"type":{"text":"Yellow Card"},"text":"Javi Morcillo (Elche) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Javier Morcillo"}}]},{"clock":{"displayValue":"33'"},"type":{"text":"Yellow Card"},"text":"Lucas Torró (Osasuna) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Lucas Torró"}}]},{"clock":{"displayValue":"45'+2'"},"type":{"text":"Halftime"},"text":"First Half ends, Osasuna 1, Elche 0.","participants":[]},{"clock":{"displayValue":"45'"},"type":{"text":"Substitution"},"text":"Substitution, Osasuna. Iker Muñoz replaces Lucas Torró.","participants":[{"athlete":{"displayName":"Iker Muñoz"}}]},{"clock":{"displayValue":"45'"},"type":{"text":"Start 2nd Half"},"text":"","participants":[]},{"clock":{"displayValue":"48'"},"type":{"text":"Start Delay"},"text":"","participants":[]},{"clock":{"displayValue":"50'"},"type":{"text":"End Delay"},"text":"","participants":[]},{"clock":{"displayValue":"50'"},"type":{"text":"Penalty - Scored"},"text":"Goal! Osasuna 2, Elche 0. Ante Budimir (Osasuna) converts the penalty with a left footed shot to the bottom right corner.","participants":[{"athlete":{"displayName":"Ante Budimir"}}]},{"clock":{"displayValue":"54'"},"type":{"text":"Start Delay"},"text":"Delay in match because of an injury Jon Moncayola (Osasuna).","participants":[]},{"clock":{"displayValue":"54'"},"type":{"text":"Start Delay"},"text":"","participants":[]},{"clock":{"displayValue":"55'"},"type":{"text":"End Delay"},"text":"Delay over. They are ready to continue.","participants":[]},{"clock":{"displayValue":"55'"},"type":{"text":"End Delay"},"text":"","participants":[]},{"clock":{"displayValue":"59'"},"type":{"text":"Substitution"},"text":"Substitution, Elche. Thomas Lemar replaces Javi Morcillo.","participants":[{"athlete":{"displayName":"Thomas Lemar"}}]},{"clock":{"displayValue":"59'"},"type":{"text":"Substitution"},"text":"Substitution, Elche. Grady Diangana replaces Lucas Cepeda.","participants":[{"athlete":{"displayName":"Grady Diangana"}}]},{"clock":{"displayValue":"60'"},"type":{"text":"Start Delay"},"text":"Delay in match because of an injury Thomas Lemar (Elche).","participants":[]},{"clock":{"displayValue":"60'"},"type":{"text":"Start Delay"},"text":"","participants":[]},{"clock":{"displayValue":"61'"},"type":{"text":"End Delay"},"text":"Delay over. They are ready to continue.","participants":[]},{"clock":{"displayValue":"61'"},"type":{"text":"End Delay"},"text":"","participants":[]},{"clock":{"displayValue":"73'"},"type":{"text":"Substitution"},"text":"Substitution, Osasuna. Romain Del Castillo replaces Rubén García.","participants":[{"athlete":{"displayName":"Romain Del Castillo"}}]},{"clock":{"displayValue":"73'"},"type":{"text":"Substitution"},"text":"Substitution, Elche. Ezequiel Ponce replaces Martim Neto.","participants":[{"athlete":{"displayName":"Ezequiel Ponce"}}]},{"clock":{"displayValue":"73'"},"type":{"text":"Substitution"},"text":"Substitution, Osasuna. Raúl García replaces Ante Budimir.","participants":[{"athlete":{"displayName":"Raúl García"}}]},{"clock":{"displayValue":"80'"},"type":{"text":"Substitution"},"text":"Substitution, Osasuna. Kike Barja replaces Raúl Moro.","participants":[{"athlete":{"displayName":"Enrique Barja"}}]},{"clock":{"displayValue":"83'"},"type":{"text":"Substitution"},"text":"Substitution, Elche. Marc Aguado replaces Gonzalo Villar.","participants":[{"athlete":{"displayName":"Marc Aguado"}}]},{"clock":{"displayValue":"83'"},"type":{"text":"Substitution"},"text":"Substitution, Elche. Josan replaces Federico Redondo.","participants":[{"athlete":{"displayName":"Josan"}}]},{"clock":{"displayValue":"86'"},"type":{"text":"Substitution"},"text":"Substitution, Osasuna. Asier Osambela replaces Aimar Oroz.","participants":[{"athlete":{"displayName":"Asier Osambela"}}]},{"clock":{"displayValue":"90'+5'"},"type":{"text":"End Regular Time"},"text":"Second Half ends, Osasuna 2, Elche 0.","participants":[]}],"rosters":[{"team":{"displayName":"Osasuna"},"formation":"4-2-3-1","roster":[{"starter":true,"jersey":"1","athlete":{"displayName":"Sergio Herrera"},"position":{"abbreviation":"G"}},{"starter":true,"jersey":"24","athlete":{"displayName":"Alejandro Catena"},"position":{"abbreviation":"CD-L"}},{"starter":true,"jersey":"22","athlete":{"displayName":"Enzo Boyomo"},"position":{"abbreviation":"CD-R"}},{"starter":true,"jersey":"15","athlete":{"displayName":"Diego Rico"},"position":{"abbreviation":"LB"}},{"starter":true,"jersey":"19","athlete":{"displayName":"Valentin Rosier"},"position":{"abbreviation":"RB"}},{"starter":true,"jersey":"10","athlete":{"displayName":"Aimar Oroz"},"position":{"abbreviation":"AM"}},{"starter":true,"jersey":"6","athlete":{"displayName":"Lucas Torró"},"position":{"abbreviation":"LM"}},{"starter":true,"jersey":"7","athlete":{"displayName":"Jon Moncayola"},"position":{"abbreviation":"RM"}},{"starter":true,"jersey":"17","athlete":{"displayName":"Ante Budimir"},"position":{"abbreviation":"F"}},{"starter":true,"jersey":"18","athlete":{"displayName":"Raúl Moro"},"position":{"abbreviation":"AM-L"}},{"starter":true,"jersey":"14","athlete":{"displayName":"Rubén García"},"position":{"abbreviation":"AM-R"}}]},{"team":{"displayName":"Elche"},"formation":"4-3-3","roster":[{"starter":true,"jersey":"1","athlete":{"displayName":"Matías Dituro"},"position":{"abbreviation":"G"}},{"starter":true,"jersey":"23","athlete":{"displayName":"Víctor Chust"},"position":{"abbreviation":"CD-L"}},{"starter":true,"jersey":"5","athlete":{"displayName":"Federico Redondo"},"position":{"abbreviation":"CD-R"}},{"starter":true,"jersey":"3","athlete":{"displayName":"Roy Revivo"},"position":{"abbreviation":"LB"}},{"starter":true,"jersey":"2","athlete":{"displayName":"Buba Sangaré"},"position":{"abbreviation":"RB"}},{"starter":true,"jersey":"47","athlete":{"displayName":"Javier Morcillo"},"position":{"abbreviation":"CM"}},{"starter":true,"jersey":"16","athlete":{"displayName":"Martim Neto"},"position":{"abbreviation":"LM"}},{"starter":true,"jersey":"12","athlete":{"displayName":"Gonzalo Villar"},"position":{"abbreviation":"RM"}},{"starter":true,"jersey":"14","athlete":{"displayName":"Fer Niño"},"position":{"abbreviation":"F"}},{"starter":true,"jersey":"11","athlete":{"displayName":"Germán Valera"},"position":{"abbreviation":"LF"}},{"starter":true,"jersey":"21","athlete":{"displayName":"Lucas Cepeda"},"position":{"abbreviation":"RF"}}]}],"lastFiveGames":[{"date":null,"competitions":[{"date":null,"competitors":[]}]},{"date":null,"competitions":[{"date":null,"competitors":[]}]}]},"401882785":{"boxscore":{"teams":[{"team":{"id":"93","displayName":"Athletic Club"},"statistics":[{"name":"foulsCommitted","displayValue":"10"},{"name":"wonCorners","displayValue":"2"},{"name":"possessionPct","displayValue":"51.5"},{"name":"totalShots","displayValue":"4"},{"name":"shotsOnTarget","displayValue":"1"}]},{"team":{"id":"86","displayName":"Real Madrid"},"statistics":[{"name":"foulsCommitted","displayValue":"3"},{"name":"wonCorners","displayValue":"1"},{"name":"possessionPct","displayValue":"48.5"},{"name":"totalShots","displayValue":"2"},{"name":"shotsOnTarget","displayValue":"1"}]}]},"keyEvents":[{"clock":{"displayValue":""},"type":{"text":"Kickoff"},"text":"First Half begins.","participants":[]},{"clock":{"displayValue":"20'"},"type":{"text":"Yellow Card"},"text":"Eduardo Camavinga (Real Madrid) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Eduardo Camavinga"}}]},{"clock":{"displayValue":"23'"},"type":{"text":"Start Delay"},"text":"Delay in match because of an injury Aymeric Laporte (Athletic Club).","participants":[]},{"clock":{"displayValue":"23'"},"type":{"text":"Start Delay"},"text":"Delay in match because of an injury Vinícius Júnior (Real Madrid).","participants":[]},{"clock":{"displayValue":"24'"},"type":{"text":"End Delay"},"text":"Delay over. They are ready to continue.","participants":[]},{"clock":{"displayValue":"24'"},"type":{"text":"End Delay"},"text":"","participants":[]},{"clock":{"displayValue":"27'"},"type":{"text":"Yellow Card"},"text":"Nico Williams (Athletic Club) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Nico Williams"}}]},{"clock":{"displayValue":"30'"},"type":{"text":"Start Delay"},"text":"Delay in match because of an injury Beñat Gerenabarrena (Athletic Club).","participants":[]},{"clock":{"displayValue":"30'"},"type":{"text":"Start Delay"},"text":"","participants":[]},{"clock":{"displayValue":"31'"},"type":{"text":"End Delay"},"text":"Delay over. They are ready to continue.","participants":[]},{"clock":{"displayValue":"31'"},"type":{"text":"End Delay"},"text":"","participants":[]},{"clock":{"displayValue":"31'"},"type":{"text":"Start Delay"},"text":"","participants":[]},{"clock":{"displayValue":"33'"},"type":{"text":"End Delay"},"text":"","participants":[]},{"clock":{"displayValue":"33'"},"type":{"text":"Red Card"},"text":"Aurélien Tchouaméni (Real Madrid) Red Card at 33'","participants":[{"athlete":{"displayName":"Aurélien Tchouaméni"}}]}],"rosters":[{"team":{"displayName":"Athletic Club"},"formation":"4-2-3-1","roster":[{"starter":true,"jersey":"1","athlete":{"displayName":"Unai Simón"},"position":{"abbreviation":"G"}},{"starter":true,"jersey":"14","athlete":{"displayName":"Aymeric Laporte"},"position":{"abbreviation":"CD-L"}},{"starter":true,"jersey":"4","athlete":{"displayName":"Aitor Paredes"},"position":{"abbreviation":"CD-R"}},{"starter":true,"jersey":"17","athlete":{"displayName":"Yuri Berchiche"},"position":{"abbreviation":"LB"}},{"starter":true,"jersey":"15","athlete":{"displayName":"Hugo Rincón"},"position":{"abbreviation":"RB"}},{"starter":true,"jersey":"8","athlete":{"displayName":"Oihan Sancet"},"position":{"abbreviation":"AM"}},{"starter":true,"jersey":"24","athlete":{"displayName":"Beñat Gerenabarrena"},"position":{"abbreviation":"LM"}},{"starter":true,"jersey":"28","athlete":{"displayName":"Peio Canales"},"position":{"abbreviation":"RM"}},{"starter":true,"jersey":"9","athlete":{"displayName":"Iñaki Williams"},"position":{"abbreviation":"F"}},{"starter":true,"jersey":"10","athlete":{"displayName":"Nico Williams"},"position":{"abbreviation":"AM-L"}},{"starter":true,"jersey":"7","athlete":{"displayName":"Álex Berenguer"},"position":{"abbreviation":"AM-R"}}]},{"team":{"displayName":"Real Madrid"},"formation":"4-2-3-1","roster":[{"starter":true,"jersey":"1","athlete":{"displayName":"Thibaut Courtois"},"position":{"abbreviation":"G"}},{"starter":true,"jersey":"4","athlete":{"displayName":"Dean Huijsen"},"position":{"abbreviation":"CD-L"}},{"starter":true,"jersey":"22","athlete":{"displayName":"Antonio Rüdiger"},"position":{"abbreviation":"CD-R"}},{"starter":true,"jersey":"17","athlete":{"displayName":"Marc Cucurella"},"position":{"abbreviation":"LB"}},{"starter":true,"jersey":"8","athlete":{"displayName":"Federico Valverde"},"position":{"abbreviation":"RB"}},{"starter":true,"jersey":"5","athlete":{"displayName":"Jude Bellingham"},"position":{"abbreviation":"AM"}},{"starter":true,"jersey":"14","athlete":{"displayName":"Aurélien Tchouaméni"},"position":{"abbreviation":"LM"}},{"starter":true,"jersey":"6","athlete":{"displayName":"Eduardo Camavinga"},"position":{"abbreviation":"RM"}},{"starter":true,"jersey":"7","athlete":{"displayName":"Vinícius Júnior"},"position":{"abbreviation":"F"}},{"starter":true,"jersey":"25","athlete":{"displayName":"Yan Diomande"},"position":{"abbreviation":"AM-L"}},{"starter":true,"jersey":"15","athlete":{"displayName":"Arda Güler"},"position":{"abbreviation":"AM-R"}}]}],"lastFiveGames":[{"date":null,"competitions":[{"date":null,"competitors":[]}]},{"date":null,"competitions":[{"date":null,"competitors":[]}]}]},"401882782":{"boxscore":{"teams":[{"team":{"id":"2922","displayName":"Getafe"},"statistics":[]},{"team":{"id":"94","displayName":"Valencia"},"statistics":[]}]},"keyEvents":[],"rosters":[{"team":{"displayName":"Getafe"},"formation":null,"roster":[]},{"team":{"displayName":"Valencia"},"formation":null,"roster":[]}],"lastFiveGames":[{"date":null,"competitions":[{"date":null,"competitors":[]}]},{"date":null,"competitions":[{"date":null,"competitors":[]}]}]},"401875029":{"boxscore":{"teams":[{"team":{"id":"112","displayName":"Lazio"},"statistics":[{"name":"foulsCommitted","displayValue":"9"},{"name":"wonCorners","displayValue":"8"},{"name":"possessionPct","displayValue":"56.9"},{"name":"totalShots","displayValue":"15"},{"name":"shotsOnTarget","displayValue":"5"}]},{"team":{"id":"105","displayName":"Atalanta"},"statistics":[{"name":"foulsCommitted","displayValue":"12"},{"name":"wonCorners","displayValue":"1"},{"name":"possessionPct","displayValue":"43.1"},{"name":"totalShots","displayValue":"12"},{"name":"shotsOnTarget","displayValue":"7"}]}]},"keyEvents":[{"clock":{"displayValue":""},"type":{"text":"Kickoff"},"text":"First Half begins.","participants":[]},{"clock":{"displayValue":"15'"},"type":{"text":"Yellow Card"},"text":"Franck Kessie (Atalanta) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Franck Kessié"}}]},{"clock":{"displayValue":"20'"},"type":{"text":"Penalty - Scored"},"text":"Goal! Lazio 0, Atalanta 1. Franck Kessie (Atalanta) converts the penalty with a right footed shot to the high centre of the goal.","participants":[{"athlete":{"displayName":"Franck Kessié"}}]},{"clock":{"displayValue":"27'"},"type":{"text":"Goal - Header"},"text":"Goal! Lazio 0, Atalanta 2. Nikola Krstovic (Atalanta) header from very close range to the top right corner. Assisted by Raoul Bellanova with a cross.","participants":[{"athlete":{"displayName":"Nikola Krstovic"}}]},{"clock":{"displayValue":"35'"},"type":{"text":"Goal"},"text":"Goal! Lazio 1, Atalanta 2. Romano Floriani Mussolini (Lazio) right footed shot from the right side of the box to the bottom left corner. Assisted by Fisayo Dele-Bashiru.","participants":[{"athlete":{"displayName":"Romano Floriani"}}]},{"clock":{"displayValue":"45'+1'"},"type":{"text":"Halftime"},"text":"","participants":[]},{"clock":{"displayValue":"45'"},"type":{"text":"Start 2nd Half"},"text":"","participants":[]},{"clock":{"displayValue":"46'"},"type":{"text":"Goal"},"text":"Goal! Lazio 2, Atalanta 2. Mattia Zaccagni (Lazio) right footed shot from very close range to the bottom left corner. Assisted by Tijjani Noslin with a cross.","participants":[{"athlete":{"displayName":"Mattia Zaccagni"}}]},{"clock":{"displayValue":"59'"},"type":{"text":"Substitution"},"text":"Substitution, Atalanta. Jonathan Rowe replaces Charles De Ketelaere.","participants":[{"athlete":{"displayName":"Jon Rowe"}}]},{"clock":{"displayValue":"62'"},"type":{"text":"Yellow Card"},"text":"Jonathan Rowe (Atalanta) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Jon Rowe"}}]},{"clock":{"displayValue":"66'"},"type":{"text":"Substitution"},"text":"Substitution, Lazio. Diogo Leite replaces Danilho Doekhi.","participants":[{"athlete":{"displayName":"Diogo Leite"}}]},{"clock":{"displayValue":"66'"},"type":{"text":"Substitution"},"text":"Substitution, Lazio. Andrea Pinamonti replaces Tijjani Noslin.","participants":[{"athlete":{"displayName":"Andrea Pinamonti"}}]},{"clock":{"displayValue":"68'"},"type":{"text":"Substitution"},"text":"Substitution, Atalanta. Éderson replaces Nicola Zalewski because of an injury.","participants":[{"athlete":{"displayName":"Éderson"}}]},{"clock":{"displayValue":"73'"},"type":{"text":"Start Delay"},"text":"","participants":[]},{"clock":{"displayValue":"74'"},"type":{"text":"End Delay"},"text":"","participants":[]},{"clock":{"displayValue":"74'"},"type":{"text":"Red Card"},"text":"Fisayo Dele-Bashiru (Lazio) is shown the red card.","participants":[{"athlete":{"displayName":"Fisayo Dele-Bashiru"}}]},{"clock":{"displayValue":"76'"},"type":{"text":"Substitution"},"text":"Substitution, Lazio. Nicolò Rovella replaces Mattia Zaccagni.","participants":[{"athlete":{"displayName":"Nicolò Rovella"}}]},{"clock":{"displayValue":"76'"},"type":{"text":"Substitution"},"text":"Substitution, Lazio. Matteo Cancellieri replaces Gustav Isaksen.","participants":[{"athlete":{"displayName":"Matteo Cancellieri"}}]},{"clock":{"displayValue":"80'"},"type":{"text":"Yellow Card"},"text":"Thomas Kristensen (Atalanta) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Thomas Kristensen"}}]},{"clock":{"displayValue":"83'"},"type":{"text":"Start Delay"},"text":"Delay in match (Lazio).","participants":[]},{"clock":{"displayValue":"83'"},"type":{"text":"Start Delay"},"text":"Delay in match (Atalanta).","participants":[]},{"clock":{"displayValue":"83'"},"type":{"text":"Substitution"},"text":"Substitution, Lazio. Manuel Lazzari replaces Romano Floriani Mussolini.","participants":[{"athlete":{"displayName":"Manuel Lazzari"}}]},{"clock":{"displayValue":"83'"},"type":{"text":"Substitution"},"text":"Substitution, Atalanta. Kamaldeen Sulemana replaces Eljif Elmas.","participants":[{"athlete":{"displayName":"Kamaldeen Sulemana"}}]},{"clock":{"displayValue":"83'"},"type":{"text":"Substitution"},"text":"Substitution, Atalanta. Gianluca Gaetano replaces Franck Kessie.","participants":[{"athlete":{"displayName":"Gianluca Gaetano"}}]},{"clock":{"displayValue":"84'"},"type":{"text":"End Delay"},"text":"Delay over. They are ready to continue.","participants":[]},{"clock":{"displayValue":"84'"},"type":{"text":"End Delay"},"text":"Delay over. They are ready to continue.","participants":[]},{"clock":{"displayValue":"85'"},"type":{"text":"Yellow Card"},"text":"Davide Zappacosta (Atalanta) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Davide Zappacosta"}}]},{"clock":{"displayValue":"90'"},"type":{"text":"Yellow Card"},"text":"Alfonso Pedraza (Lazio) is shown the yellow card for a bad foul.","participants":[{"athlete":{"displayName":"Alfonso Pedraza"}}]},{"clock":{"displayValue":"90'"},"type":{"text":"Start Delay"},"text":"","participants":[]},{"clock":{"displayValue":"90'+2'"},"type":{"text":"End Delay"},"text":"","participants":[]}],"rosters":[{"team":{"displayName":"Lazio"},"formation":"4-3-3","roster":[{"starter":true,"jersey":"35","athlete":{"displayName":"Christos Mandas"},"position":{"abbreviation":"G"}},{"starter":true,"jersey":"25","athlete":{"displayName":"Oliver Provstgaard"},"position":{"abbreviation":"CD-L"}},{"starter":true,"jersey":"5","athlete":{"displayName":"Danilho Doekhi"},"position":{"abbreviation":"CD-R"}},{"starter":true,"jersey":"23","athlete":{"displayName":"Alfonso Pedraza"},"position":{"abbreviation":"LB"}},{"starter":true,"jersey":"15","athlete":{"displayName":"Romano Floriani"},"position":{"abbreviation":"RB"}},{"starter":true,"jersey":"21","athlete":{"displayName":"Reda Belahyane"},"position":{"abbreviation":"CM"}},{"starter":true,"jersey":"7","athlete":{"displayName":"Fisayo Dele-Bashiru"},"position":{"abbreviation":"LM"}},{"starter":true,"jersey":"16","athlete":{"displayName":"Davide Frattesi"},"position":{"abbreviation":"RM"}},{"starter":true,"jersey":"14","athlete":{"displayName":"Tijjani Noslin"},"position":{"abbreviation":"F"}},{"starter":true,"jersey":"10","athlete":{"displayName":"Mattia Zaccagni"},"position":{"abbreviation":"LF"}},{"starter":true,"jersey":"11","athlete":{"displayName":"Gustav Isaksen"},"position":{"abbreviation":"RF"}}]},{"team":{"displayName":"Atalanta"},"formation":"4-2-3-1","roster":[{"starter":true,"jersey":"57","athlete":{"displayName":"Marco Sportiello"},"position":{"abbreviation":"G"}},{"starter":true,"jersey":"42","athlete":{"displayName":"Giorgio Scalvini"},"position":{"abbreviation":"CD-L"}},{"starter":true,"jersey":"31","athlete":{"displayName":"Thomas Kristensen"},"position":{"abbreviation":"CD-R"}},{"starter":true,"jersey":"77","athlete":{"displayName":"Davide Zappacosta"},"position":{"abbreviation":"LB"}},{"starter":true,"jersey":"16","athlete":{"displayName":"Raoul Bellanova"},"position":{"abbreviation":"RB"}},{"starter":true,"jersey":"17","athlete":{"displayName":"Charles De Ketelaere"},"position":{"abbreviation":"AM"}},{"starter":true,"jersey":"8","athlete":{"displayName":"Mario Pasalic"},"position":{"abbreviation":"LM"}},{"starter":true,"jersey":"19","athlete":{"displayName":"Franck Kessié"},"position":{"abbreviation":"RM"}},{"starter":true,"jersey":"90","athlete":{"displayName":"Nikola Krstovic"},"position":{"abbreviation":"F"}},{"starter":true,"jersey":"59","athlete":{"displayName":"Nicola Zalewski"},"position":{"abbreviation":"AM-L"}},{"starter":true,"jersey":"99","athlete":{"displayName":"Eljif Elmas"},"position":{"abbreviation":"AM-R"}}]}],"lastFiveGames":[{"date":null,"competitions":[{"date":null,"competitors":[]}]},{"date":null,"competitions":[{"date":null,"competitors":[]}]}]}};
+</script>
+<script>
+/* ===== هتاف · معاينة تصميم (نسخة منفصلة، الموقع الأصلي زي ما هو) ===== */
+const LGS=[
+ ['eng','eng.1','الدوري الإنجليزي','PL'],
+ ['esp','esp.1','الدوري الإسباني','LL'],
+ ['ita','ita.1','الدوري الإيطالي','SA'],
+ ['ger','ger.1','الدوري الألماني','BL'],
+ ['fra','fra.1','الدوري الفرنسي','L1'],
+ ['ksa','ksa.1','الدوري السعودي','RSL'],
+ ['ucl','uefa.champions','دوري أبطال أوروبا','UCL'],
+ ['caf','caf.champions','دوري أبطال أفريقيا','CAF']
+];
+const WD=['ح','ن','ث','ر','خ','ج','س'];
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function ymd(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function t12(iso){const d=new Date(iso);let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0');const p=h>=12?'م':'ص';h=h%12||12;return h+':'+m+'<s>'+p+'</s>'}
+function dayLabel(d){const t=new Date();const a=new Date(t.getFullYear(),t.getMonth(),t.getDate());const b=new Date(d.getFullYear(),d.getMonth(),d.getDate());const n=Math.round((b-a)/864e5);if(n===0)return 'النهاردة';if(n===1)return 'بكرة';if(n===-1)return 'امبارح';return WD[d.getDay()]}
+
+let TEAMIDX={}, LOADED=false, CACHE={};
+const ALIAS={'athleticclub':'أتلتيك بيلباو','athleticbilbao':'أتلتيك بيلباو','fcbarcelona':'برشلونة','barcelona':'برشلونة','atleticomadrid':'أتلتيكو مدريد','sevillafc':'إشبيلية','realsociedad':'ريال سوسيداد','realbetis':'ريال بيتيس','manchestercity':'مانشستر سيتي','manchesterunited':'مانشستر يونايتد','manchesterunitedfc':'مانشستر يونايتد','tottenhamhotspur':'توتنهام','wolverhamptonwanderers':'وولفرهامبتون','brightonhovealbion':'برايتون','nottinghamforest':'نوتنجهام فورست','newcastleunited':'نيوكاسل يونايتد','westhamunited':'وست هام','leedsunited':'ليدز يونايتد','leicestercity':'ليستر سيتي','ipswichtown':'إيبسويتش تاون','coventrycity':'كوفنتري سيتي','hullcity':'هال سيتي','bournemouth':'بورنموث','afcb':'بورنموث','parissaintgermain':'باريس سان جيرمان','psg':'باريس سان جيرمان','bayernmunich':'بايرن ميونخ','borussiadortmund':'بوروسيا دورتموند','bayerleverkusen':'باير ليفركوزن','internazionale':'إنتر ميلان','intermilan':'إنتر ميلان','acmilan':'ميلان','juventus':'يوفنتوس','napoli':'نابولي','sslazio':'لاتسيو','asroma':'روما','atalanta':'أتالانتا','fiorentina':'فيورنتينا','alhilal':'الهلال','alnassr':'النصر','alittihad':'الاتحاد','alittifaq':'الاتفاق','alahli':'الأهلي','alahly':'الأهلي','zamalek':'الزمالك','pyramidsfc':'بيراميدز'};
+
+async function loadTeams(){
+  try{
+    const r=await fetch('../data.json',{cache:'no-cache'});
+    const d=await r.json();
+    const T=d.teams||{};
+    for(const ar in T){const v=T[ar]||{};if(v.en){TEAMIDX[norm(v.en)]={ar,logo:v.logo||'',en:v.en}}}
+    window.__DATA=d;
+  }catch(e){}
+  LOADED=true;
+}
+function teamOf(t){
+  const en=t.displayName||t.name||t.shortDisplayName||'';
+  const k=TEAMIDX[norm(en)]||(ALIAS[norm(en)]?TEAMIDX[norm(ALIAS[norm(en)])]||{ar:ALIAS[norm(en)]}:null);
+  return {en, ar:(k&&k.ar)||ALIAS[norm(en)]||en, logo:(k&&k.logo)||''};
+}
+function nm(e,lg,lgn,abbr){
+  const c=(e.competitions||[])[0]||{}; const st=c.status||e.status||{}; const tn=((st.type||{}).name)||'';
+  const comps=c.competitors||[];
+  const home=comps.find(x=>x.homeAway==='home')||comps[0]||{team:{}};
+  const away=comps.find(x=>x.homeAway==='away')||comps[1]||{team:{}};
+  const live=/FIRST_HALF|SECOND_HALF|HALF_TIME|EXTRA_TIME|PENALTY_SHOOTOUT|END_PERIOD/.test(tn)&&!/FULL/.test(tn);
+  const post=/FULL_TIME/.test(tn);
+  const sc=x=>(live||post)?(x.score!=null?String(x.score):'0'):null;
+  return {lg,lgn,abbr,id:e.id,date:new Date(c.date||e.date),
+    st:live?'in':(post?'post':'pre'),
+    clock:(st.displayClock||'').replace(/'/g,''),
+    detail:(st.type||{}).detail||'',
+    half:(/FIRST_HALF/.test(tn)?'الشوط الأول':(/SECOND_HALF/.test(tn)?'الشوط التاني':(/HALF_TIME/.test(tn)?'بين الشوطين':(/FULL_TIME/.test(tn)?'انتهت':(st.type||{}).detail||'')))),
+    hs:sc(home), as:sc(away),
+    h:teamOf(home.team||{}), a:teamOf(away.team||{}),
+    venue:((c.venue||{}).fullName)||'',
+    goals:(c.details||[]).filter(d=>d.scoringPlay).map(d=>({min:(d.clock||{}).displayValue||'',side:(d.team&&home.team&&d.team.id===home.team.id)?'h':'a',who:((d.athletesInvolved||[])[0]||{}).displayName||''}))};
+}
+async function espnDay(dateStr){
+  if(CACHE[dateStr])return CACHE[dateStr];
+  const jobs=LGS.map(async ([lg,slug,lgn,abbr])=>{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),2500);
+    try{
+      const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/scoreboard?dates='+dateStr,{signal:ctl.signal});
+      clearTimeout(to);
+      if(!r.ok)return [];
+      const d=await r.json();
+      return (d.events||[]).map(e=>nm(e,lg,lgn,abbr));
+    }catch(e){clearTimeout(to);return []}
+  });
+  const all=(await Promise.all(jobs)).flat();
+  all.sort((x,y)=>x.date-y.date);
+  if(all.length)CACHE[dateStr]=all;
+  return all;
+}
+function fromData(dateStr){
+  const D=window.__DATA; if(!D||!D.leagues)return [];
+  const out=[];
+  for(const [lg,slug,lgn,abbr] of LGS){
+    const L=D.leagues[lg]; if(!L)continue;
+    (L.matches||[]).forEach(m=>{
+      const d=new Date(m.date);
+      if(ymd(d)!==dateStr)return;
+      out.push({lg,lgn,abbr,id:m.eid,date:d,st:m.status==='in'?'in':(m.status==='post'?'post':'pre'),
+        clock:(m.detail||'').replace(/[^0-9+]/g,''),detail:m.detail||'',
+        hs:m.home_score,as:m.away_score,
+        h:{en:m.home,ar:m.home_ar||m.home,logo:(D.teams[m.home]||{}).logo||''},
+        a:{en:m.away,ar:m.away_ar||m.away,logo:(D.teams[m.away]||{}).logo||''},
+        venue:m.venue||'',goals:[]});
+    });
+  }
+  out.sort((x,y)=>x.date-y.date);
+  return out;
+}
+let LIVEJSON=null;
+async function liveDay(dateStr){
+  if(!LIVEJSON){LIVEJSON=window.__LIVE||{days:{}}}
+  const d=((LIVEJSON||{}).days||{})[dateStr]||{};
+  const out=[];
+  for(const [lg,slug,lgn,abbr] of LGS){const ev=d[slug];if(ev)ev.forEach(e=>out.push(nm(e,lg,lgn,abbr)))}
+  out.sort((x,y)=>x.date-y.date);
+  return out;
+}
+async function dayMatches(dateStr){
+  const m=await espnDay(dateStr);
+  if(m.length)return m;
+  const s=await liveDay(dateStr);
+  if(s.length)return s;
+  return fromData(dateStr);
+}
+const crest=m=>m.logo?'<img class="cr" src="../'+esc(m.logo)+'" alt="" loading="lazy">':'<div class="crx">'+esc((m.ar||'').slice(0,3))+'</div>';
+const S={view:'home',day:ymd(new Date()),m:null,tab:'stats',dayData:null,dayKey:null,sum:null};
+const NAV=[['home','الرئيسية','M3 10.4 12 3.6l9 6.8V21h-6.2v-6.4H9.2V21H3z'],
+ ['discover','اكتشف','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.6 5.4-2 5.2-5.2 2 2-5.2z'],
+ ['schedule','المواعيد','M4 6.6h16v14.2H4zM8 3.4v4M16 3.4v4M4 11h16'],
+ ['settings','الإعدادات','M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0M14 4.6v4.8M8 9.6v4.8M16 14.6v4.8'],
+ ['profile','حسابي','M12 12.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zM4.6 20.6c.7-3.6 3.8-5.7 7.4-5.7s6.7 2.1 7.4 5.7']];
+function nav(){
+  return '<nav class="nav">'+NAV.map(([v,lb,d])=>
+    '<button data-act="tab" data-v="'+v+'" class="'+(S.view===v||(S.view==='match'&&v==='home')?'on':'')+'" aria-label="'+lb+'">'+
+    '<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></button>').join('')+'</nav>';
+}
+function dates(){
+  const out=[];const base=new Date();
+  for(let i=0;i<7;i++){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+i);const k=ymd(d);
+    out.push('<button class="day '+(k===S.day?'on':'')+'" data-act="day" data-d="'+k+'"><i>'+WD[d.getDay()]+'</i><b>'+(d.getDate())+'</b></button>')}
+  return '<div class="dates">'+out.join('')+'</div>';
+}
+function head(title){
+  return '<div class="top"><div class="brow"><div class="brand"><b>هتاف</b><span>LIVE SCORE</span></div>'+
+   '<div class="icobtns"><button class="cbtn" data-act="tab" data-v="schedule"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 16h15.2L18 12.6V9a6 6 0 0 0-6-6zM9.6 19a2.4 2.4 0 0 0 4.8 0"/></svg></button>'+
+   '<button class="cbtn" data-act="tab" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div>'+
+   '<h1 class="big">'+title+'</h1>'+dates()+'</div>';
+}
+function heroCard(m){
+  const pre=m.st==='pre';
+  const d=new Date(m.date);const hh=d.getHours()%12||12;const mm=String(d.getMinutes()).padStart(2,'0');
+  const pill=pre?'<b>'+hh+':'+mm+'</b>':(m.st==='in'?'<span class="dot"></span><b>'+esc(m.clock||'مباشر')+"'"+'</b>':'<b>انتهت</b>');
+  return '<article class="hero" data-act="open" data-id="'+esc(m.id)+'" data-lg="'+m.lg+'">'+
+    '<div class="heroArt"><div class="glow"></div>'+
+      (m.h.logo?'<img class="bigcr r" src="../'+esc(m.h.logo)+'" alt="">':'')+
+      (m.a.logo?'<img class="bigcr l" src="../'+esc(m.a.logo)+'" alt="">':'')+
+      '<div class="pillTop"><span class="tpill">'+pill+'</span></div>'+
+      '<div class="compTag">'+esc(m.lgn)+'</div></div>'+
+    '<div class="heroPanel"><div class="hpRow">'+
+      '<div class="hpTeam">'+(m.h.logo?'<img src="../'+esc(m.h.logo)+'" alt="">':'')+'<span>'+esc(m.h.ar)+'</span></div>'+
+      '<div class="sc">'+(pre?'<b class="vs">VS</b>':'<b>'+esc(m.hs)+'</b><i>:</i><b>'+esc(m.as)+'</b>')+'</div>'+
+      '<div class="hpTeam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="">':'')+'<span>'+esc(m.a.ar)+'</span></div>'+
+    '</div><div class="hpFoot"><span>'+esc(m.venue||m.lgn)+'</span></div></div></article>';
+}
+function fxRow(m){
+  const pre=m.st==='pre';
+  const top=pre?'<div class="fxt">'+t12(m.date)+'</div>'
+    :(m.st==='in'?'<div class="fxt live">مباشر '+(esc(m.clock||'')+"'")+'</div>':'<div class="fxt">انتهت</div>');
+  const mid=pre?esc(m.h.ar)+'<i>×</i>'+esc(m.a.ar)
+    :esc(m.h.ar)+'<b class="n" style="font-size:13px;margin:0 5px">'+esc(m.hs)+'</b><i>:</i><b class="n" style="font-size:13px;margin:0 5px">'+esc(m.as)+'</b>'+esc(m.a.ar);
+  return '<div class="fx" data-act="open" data-id="'+esc(m.id)+'" data-lg="'+m.lg+'">'+crest(m.h)+
+    '<div class="fxm">'+top+'<div class="fxn">'+mid+'</div><div class="fxv">'+esc(m.venue||m.lgn)+'</div></div>'+crest(m.a)+'</div>';
+}
+function homeView(){
+  const ms=S.dayData||[];
+  const live=ms.filter(m=>m.st==='in'), pre=ms.filter(m=>m.st==='pre'), post=ms.filter(m=>m.st==='post');
+  const hero=live[0]||pre[0]||post[post.length-1]||null;
+  const rest=ms.filter(m=>m!==hero);
+  let body='';
+  if(!S.dayData)body='<div class="skel" style="margin-top:22px"></div><div class="skel"></div><div class="skel"></div>';
+  else if(!ms.length)body='<div class="empty">مفيش ماتشات في اليوم ده.</div>';
+  else{
+    body='<div class="sect"><h2>'+(live.length?'مباشر الآن':'أقرب ماتش')+'</h2><a data-act="tab" data-v="schedule">عرض الكل</a></div>'+heroCard(hero);
+    const rows=rest.slice(0,6);
+    if(rows.length)body+='<div class="sect"><h2>مباريات اليوم</h2><a data-act="tab" data-v="schedule">عرض الكل</a></div>'+rows.map(fxRow).join('');
+  }
+  return head('كل ماتشات الكورة<br><em>في مكان واحد</em>')+body+'<div class="note">نسخة معاينة للتصميم · الموقع الأساسي زي ما هو</div>';
+}
+let SUMJSON=null;
+async function sumFallback(id){
+  if(!SUMJSON){SUMJSON=window.__SUM||{}}
+  return SUMJSON[String(id)]||null;
+}
+async function openMatch(id,lg){
+  S.view='match';S.tab='stats';S.sum=null;S.sumState='loading';window.scrollTo(0,0);
+  let found=(S.dayData||[]).find(x=>String(x.id)===String(id)&&x.lg===lg);
+  if(!found){
+    try{const dd=await dayMatches(S.day);S.dayData=dd;S.dayKey=S.day;found=dd.find(x=>String(x.id)===String(id)&&x.lg===lg)}catch(e){}
+  }
+  S.m=found||{id,lg,lgn:(LGS.find(l=>l[0]===lg)||[])[2]||'',st:'pre',h:{ar:'',logo:''},a:{ar:'',logo:''},hs:'',as:'',venue:'',date:new Date(),goals:[]};
+  render();
+  const slug=(LGS.find(l=>l[0]===lg)||[])[1];
+  if(slug){
+    try{
+      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),3000);
+      const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/summary?event='+id,{signal:ctl.signal});
+      clearTimeout(to);
+      if(r.ok){S.sum=await r.json();S.sumState='ok'}
+    }catch(e){}
+  }
+  if(!S.sum){
+    const f=await sumFallback(id);
+    if(f){S.sum=f;S.sumState='ok'}else S.sumState='none';
+  }
+  render();
+}
+function sumTeams(){const t=((S.sum||{}).boxscore||{}).teams||[];return t}
+function statOf(name,idx){
+  const ts=sumTeams(); if(!ts[idx])return null;
+  const s=(ts[idx].statistics||[]).find(x=>x.name===name);
+  if(!s)return null; const v=parseFloat(s.displayValue); return isNaN(v)?null:v;
+}
+function statRow(label,name,suffix){
+  const a=statOf(name,0),b=statOf(name,1);
+  if(a==null||b==null)return '';
+  const tot=(a+b)||1;const pw=Math.max(4,Math.round(a/tot*100));
+  const f=v=>suffix==='%'?Math.round(v)+'%':String(v);
+  return '<div class="stat"><div class="top"><u>'+f(a)+'</u><span class="lb">'+label+'</span><u>'+f(b)+'</u></div>'+
+   '<div class="bar"><i class="h" style="width:'+pw+'%"></i><i class="a" style="width:'+(100-pw)+'%"></i></div></div>';
+}
+function segHtml(){
+  const tabs=[['summary','ملخص'],['stats','إحصائيات'],['lineups','تشكيل'],['h2h','مواجهات']];
+  return '<div class="seg">'+tabs.map(([k,l])=>'<button data-act="seg" data-t="'+k+'" class="'+(S.tab===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+}
+function tabBody(m){
+  const sm=S.sum;
+  if(!sm)return '<div class="card"><div class="empty">'+(S.sumState==='loading'?'بيانات الماتش بتتحمّل…':'الإحصائيات مش متاحة للماتش ده.')+'</div></div>';
+  if(S.tab==='stats'){
+    const rows=[['الاستحواذ','possessionPct','%'],['التسديدات','totalShots',''],['على المرمى','shotsOnTarget',''],['الركنيات','wonCorners',''],['الأخطاء','foulsCommitted','']].map(([l,n,s])=>statRow(l,n,s)).join('');
+    return '<div class="card"><div class="cardHead"><b>إحصائيات الماتش</b><span>كل الإحصائيات</span></div>'+(rows||'<div class="empty">الإحصائيات لسه مش متاحة</div>')+'</div>';
+  }
+  if(S.tab==='summary'){
+    const ev=(sm.keyEvents||[]).filter(e=>e.type&&e.type.text);
+    if(!ev.length)return '<div class="card"><div class="empty">مفيش أحداث لسه.</div></div>';
+    return '<div class="card"><div class="cardHead"><b>أحداث الماتش</b><span>'+ev.length+' حدث</span></div>'+ev.map(e=>{
+      const t=(e.type.text||'');const isGoal=/goal|penalty|own/i.test(t);
+      const min=((e.clock||{}).displayValue||'').replace(/'/g,'');
+      const who=((e.participants||[])[0]||{}).athlete?((e.participants||[])[0].athlete.displayName):(e.text||'');
+      return '<div class="evrow"><span class="min n">'+esc(min)+"'"+'</span><span class="ic '+(isGoal?'g':'')+'">'+(isGoal?'⚽':'•')+'</span><span class="nm">'+esc(who)+'</span><span class="sd">'+esc(t)+'</span></div>';
+    }).join('')+'</div>';
+  }
+  if(S.tab==='lineups'){
+    const rs=(sm.rosters||[]);
+    if(!rs.length)return '<div class="card"><div class="empty">التشكيل مش متاح.</div></div>';
+    return rs.map((r,i)=>{
+      const ath=(r.roster||[]).filter(p=>p.starter).slice(0,11);
+      const nm2=(r.team||{}).displayName||'';
+      return '<div class="card"><div class="cardHead"><b>'+esc(nm2)+'</b><span>'+esc(r.formation||'')+'</span></div>'+
+        ath.map(p=>'<div class="evrow"><span class="min n">'+esc(p.jersey||'')+'</span><span class="ic">•</span><span class="nm">'+esc((p.athlete||{}).displayName||'')+'</span><span class="sd">'+esc(((p.position||{}).abbreviation)||'')+'</span></div>').join('')+'</div>';
+    }).join('');
+  }
+  const lf=(sm.lastFiveGames||[]);
+  if(!lf.length)return '<div class="card"><div class="empty">مفيش مواجهات سابقة.</div></div>';
+  return '<div class="card"><div class="cardHead"><b>آخر المواجهات</b><span>'+lf.length+' ماتش</span></div>'+lf.map(e=>{
+    const c=(e.competitions||[])[0]||{};const cs=c.competitors||[];
+    const h=cs.find(x=>x.homeAway==='home')||cs[0]||{},a=cs.find(x=>x.homeAway==='away')||cs[1]||{};
+    const d=new Date(c.date||e.date);
+    return '<div class="evrow"><span class="min n">'+d.getFullYear()+'</span><span class="ic">•</span><span class="nm">'+esc(((h.team||{}).displayName)||'')+' '+esc(h.score||'')+' - '+esc(a.score||'')+' '+esc(((a.team||{}).displayName)||'')+'</span></div>';
+  }).join('')+'</div>';
+}
+function matchView(){
+  const m=S.m||{};
+  const d=new Date(m.date||Date.now());
+  const pre=m.st==='pre';
+  const status=pre?('<span>'+t12(d)+'</span>'):(m.st==='in'?'<span class="liveTag"><span class="dot"></span>مباشر '+(esc(m.clock||'')+"'")+'</span>':'<span class="liveTag" style="background:rgba(255,255,255,.9)">انتهت</span>');
+  const gl=(m.goals||[]);
+  const gh=gl.filter(g=>g.side==='h').map(g=>esc(g.who)+" <b>"+esc(g.min)+"</b>").join('، ');
+  const ga=gl.filter(g=>g.side==='a').map(g=>esc(g.who)+" <b>"+esc(g.min)+"</b>").join('، ');
+  return '<div class="mhead"><button class="cbtn" data-act="back"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>'+
+    '<h2>تفاصيل الماتش</h2><button class="cbtn" data-act="tab" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>'+
+    '<div class="mscore"><div class="lines"></div>'+
+      '<div class="mcomp">'+esc(m.lgn||'')+' '+status+'</div>'+
+      '<div class="mrow">'+
+        '<div class="mteam">'+(m.h.logo?'<img src="../'+esc(m.h.logo)+'" alt="">':'')+'<b>'+esc(m.h.ar||'')+'</b></div>'+
+        '<div class="msc">'+(pre?'<b style="font-size:40px">'+esc(String(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0'))+'</b>':'<b>'+esc(m.hs)+'</b><i>:</i><b>'+esc(m.as)+'</b>')+'</div>'+
+        '<div class="mteam">'+(m.a.logo?'<img src="../'+esc(m.a.logo)+'" alt="">':'')+'<b>'+esc(m.a.ar||'')+'</b></div>'+
+      '</div>'+
+      '<div class="mhalf">'+esc(pre?('ملعب '+(m.venue||'')):(m.half||m.detail||''))+'</div>'+
+      ((gh||ga)?'<div class="mgoals"><div>'+gh+'</div><div>'+ga+'</div></div>':'')+
+    '</div>'+segHtml()+tabBody(m)+'<div class="cta">ملخص الماتش</div>';
+}
+function newsList(){
+  const D=window.__DATA||{};const n=D.news||{};const out=[];
+  for(const k in n){const v=n[k];if(Array.isArray(v)){v.forEach(x=>{if(x&&(x.t||x.title||x.h))out.push({t:x.t||x.title||x.h,s:x.s||x.sub||x.dt||x.date||'',img:x.img||x.image||''})})}}
+  return out.slice(0,4);
+}
+function discoverView(){
+  const D=window.__DATA||{};
+  const news=newsList();
+  const live=(S.dayData||[]).filter(m=>m.st==='in');
+  const trend=news[0]||null;
+  const lcards=LGS.slice(0,4).map(([k,s,l,a])=>{
+    const st=((D.leagues||{})[k]||{}).standings||[];
+    return '<div class="lcard"><div class="lbadge">'+a+'</div><b>'+l+'</b><span>'+(st.length?st.length+' فريق':'الدوري')+'</span></div>';
+  }).join('');
+  return '<div class="top"><div class="brow"><div class="brand"><b>هتاف</b><span>LIVE SCORE</span></div>'+
+    '<div class="icobtns"><button class="cbtn" data-act="tab" data-v="schedule"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.4 16h15.2L18 12.6V9a6 6 0 0 0-6-6z"/></svg></button></div></div>'+
+    '<h1 class="big">اكتشف</h1></div>'+
+    '<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input placeholder="دوّر على فريق أو دوري"></div>'+
+    '<div class="chips">'+['الكل','الدوري الإنجليزي','الدوري الإسباني','الدوري الإيطالي','الدوري المصري'].map((c,i)=>'<span class="chip '+(i===0?'on':'')+'">'+c+'</span>').join('')+'</div>'+
+    (trend?'<div class="trend"><span class="tg">الأهم</span><h3>'+esc(trend.t)+'</h3><p>'+esc(trend.s||'هتاف · دلوقتي')+'</p></div>'
+      :(live[0]?'<div class="trend"><span class="tg">مباشر</span><h3>'+esc(live[0].h.ar)+' × '+esc(live[0].a.ar)+'</h3><p>'+esc(live[0].lgn)+'</p></div>':''))+
+    '<div class="sect"><h2>الدوريات</h2><a data-act="tab" data-v="schedule">عرض الكل</a></div>'+
+    '<div class="lgrid">'+lcards+'</div>'+
+    '<div class="sect"><h2>آخر الأخبار</h2><a>عرض الكل</a></div>'+
+    (news.length?news.slice(0,3).map(x=>'<div class="news"><div class="thumb">ه</div><div class="tx"><b>'+esc(x.t)+'</b><span>'+esc(x.s||'هتاف')+'</span></div></div>').join(''):'<div class="empty">مفيش أخبار دلوقتي.</div>')+
+    '<div class="note">نسخة معاينة للتصميم · الموقع الأساسي زي ما هو</div>';
+}
+function scheduleView(){
+  const ms=S.dayData||[];
+  const d=new Date(S.day.slice(0,4),parseInt(S.day.slice(4,6),10)-1,parseInt(S.day.slice(6,8),10));
+  let body='';
+  if(!S.dayData)body='<div class="skel" style="margin-top:16px"></div><div class="skel"></div>';
+  else if(!ms.length)body='<div class="empty">مفيش ماتشات في اليوم ده.</div>';
+  else{
+    const groups={};ms.forEach(m=>{(groups[m.lg]=groups[m.lg]||[]).push(m)});
+    body=LGS.filter(l=>groups[l[0]]).map(([lg,slug,lgn,abbr])=>{
+      const arr=groups[lg];
+      return '<div class="lgh"><span class="lb">'+abbr+'</span><b>'+lgn+'</b><span>'+arr.length+' ماتش</span></div>'+arr.map(fxRow).join('');
+    }).join('');
+  }
+  return '<div class="top"><div class="brow"><div class="brand"><b>هتاف</b><span>LIVE SCORE</span></div>'+
+    '<div class="icobtns"><button class="cbtn" data-act="tab" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div>'+
+    '<h1 class="big">مواعيد الماتشات</h1>'+dates()+'</div>'+
+    '<div class="month"><b>'+MON[d.getMonth()]+' '+d.getFullYear()+'</b><div class="arrs"><button class="cbtn" data-act="shift" data-n="-7"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="cbtn" data-act="shift" data-n="7"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>'+
+    body+'<div class="note">نسخة معاينة للتصميم · الموقع الأساسي زي ما هو</div>';
+}
+function profileView(){
+  const R=[['مشجع جديد',0,'#8A8F98'],['مشجع متحمس',5,'#D8B26A'],['ألتراس',15,'#3FB6A8'],['محلل',30,'#4C8DFF'],['خبير',50,'#B98CE0'],['حكيم الكورة',100,'#E3B341']];
+  return '<div class="top"><div class="brow"><div class="brand"><b>هتاف</b><span>LIVE SCORE</span></div></div><h1 class="big">حسابي</h1></div>'+
+    '<div class="pcard"><h3>سجّل بحساب جوجل</h3><p>توقعاتك ونقطك وترتيبك بين كل اللي بيتوقعوا، ومحفوظة على حسابك.</p><div class="gbtn">الدخول بحساب جوجل</div></div>'+
+    '<div class="sect"><h2>الرتب</h2><a>6 رتب</a></div>'+
+    '<div class="card">'+R.map(([n,p,c])=>'<div class="rankrow"><span class="rk" style="background:'+c+'22;color:'+c+'">◆</span><b>'+n+'</b><span>'+p+'+</span></div>').join('')+'</div>'+
+    '<div class="note">نسخة معاينة للتصميم · الموقع الأساسي زي ما هو</div>';
+}
+function settingsView(){
+  const rows=[['إشعارات الأهداف',1],['إشعارات بداية الماتش',1],['إشعارات الكروت الحمراء',1],['الأهداف في ماتشات فرقي بس',0]];
+  return '<div class="top"><div class="brow"><div class="brand"><b>هتاف</b><span>LIVE SCORE</span></div></div><h1 class="big">الإعدادات</h1></div>'+
+    '<div class="sect"><h2>الإشعارات</h2></div><div class="card">'+rows.map(([n,on])=>'<div class="srow">'+n+'<span class="tgl '+(on?'on':'')+'"></span></div>').join('')+'</div>'+
+    '<div class="sect"><h2>الدوريات اللي بتتابعها</h2></div><div class="card">'+LGS.slice(0,5).map(([k,s,l])=>'<div class="srow">'+l+'<span class="tgl on"></span></div>').join('')+'</div>'+
+    '<div class="note">نسخة معاينة للتصميم · الموقع الأساسي زي ما هو</div>';
+}
+function render(){
+  let v;
+  if(S.view==='home')v=homeView();
+  else if(S.view==='discover')v=discoverView();
+  else if(S.view==='schedule')v=scheduleView();
+  else if(S.view==='match')v=matchView();
+  else if(S.view==='profile')v=profileView();
+  else v=settingsView();
+  app.innerHTML=v+nav();
+  if((S.view==='home'||S.view==='schedule'||S.view==='discover')&&S.dayKey!==S.day){
+    S.dayKey=S.day;S.dayData=null;
+    dayMatches(S.day).then(d=>{S.dayData=d;if(S.dayKey===S.day)render()});
+  }
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act;
+  if(a==='tab'){S.view=t.dataset.v;window.scrollTo(0,0);render()}
+  else if(a==='day'){S.day=t.dataset.d;window.scrollTo(0,0);render()}
+  else if(a==='shift'){const d=new Date(S.day.slice(0,4),parseInt(S.day.slice(4,6),10)-1,parseInt(S.day.slice(6,8),10)+parseInt(t.dataset.n,10));S.day=ymd(d);render()}
+  else if(a==='open'){openMatch(t.dataset.id,t.dataset.lg)}
+  else if(a==='back'){S.view='home';render()}
+  else if(a==='seg'){S.tab=t.dataset.t;render()}
+});
+(async()=>{
+  await loadTeams();
+  const h=location.hash||'';
+  const mm=h.match(/m=([^&]+)&lg=([a-z]+)/);
+  if(mm){render();await openMatch(mm[1],mm[2]);}
+  else if(h.indexOf('v=discover')>-1){S.view='discover';render()}
+  else if(h.indexOf('v=schedule')>-1){S.view='schedule';render()}
+  else render();
+})();
+</script>
+</body>
+</html>
