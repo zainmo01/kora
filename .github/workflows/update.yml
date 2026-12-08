@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "*/20 * * * *"
   workflow_dispatch:
+  # External free scheduler (cron-job.org) can refresh the data every few minutes,
+  # because GitHub's own cron for this workflow only fires a few times a day.
+  repository_dispatch:
+    types: [data-refresh]
 
 permissions:
   contents: write
