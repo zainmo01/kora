@@ -1,0 +1,50 @@
+name: p56
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: p56
+  cancel-in-progress: false
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          cat > /tmp/p.b64 <<'B64'
+          LS0tIGEvcHJlZGljdGlvbnMuanMKKysrIGIvcHJlZGljdGlvbnMuanMKQEAgLTI2Nyw3ICsyNjcsMTEgQEAKIH0KIGZ1bmN0aW9u
+          IHBmQmxvY2soKXsKICB2YXIgcz1QRkNbcHJvZi51aWRdOwotIHZhciBuPXM/cy5yb3dzLmxlbmd0aDowLGg9JzxkaXYgY2xhc3M9
+          Im10IiBzdHlsZT0ibWFyZ2luLXRvcDoxNHB4Ij48c3Bhbj7Yotiu2LEgJysobjwxMD9uOjEwKSsnINmF2KfYqti02KfYqicrKG4/
+          JyDCtyDZhdis2YXZiNi5IDxiIGNsYXNzPSJuIiBzdHlsZT0iY29sb3I6dmFyKC0tZykiPicrcy50b3RhbCsnPC9iPiAnK3B0VW5p
+          dChzLnRvdGFsKTonJykrJzwvc3Bhbj48L2Rpdj4nOworIHZhciBuPXM/cy5yb3dzLmxlbmd0aDowLHBuPXM/cy5wcmUubGVuZ3Ro
+          OjAsaD0nPGRpdiBjbGFzcz0ibXQiIHN0eWxlPSJtYXJnaW4tdG9wOjE0cHgiPjxzcGFuPic7CisgaWYobiloKz0n2KLYrtixICcr
+          KG48MTA/bjoxMCkrJyDZhdin2KrYtNin2KonKyhwbj8nICsgJytwbisnINmE2LPZhyc6JycpKycgwrcg2YXYrNmF2YjYuSA8YiBj
+          bGFzcz0ibiIgc3R5bGU9ImNvbG9yOnZhcigtLWcpIj4nK3MudG90YWwrJzwvYj4gJytwdFVuaXQocy50b3RhbCk7CisgZWxzZSBp
+          ZihwbiloKz1wbisnINmF2KfYqti02KfYqiDZhNiz2Ycg2YXZhNi52KjZiNi0JzsKKyBlbHNlIGgrPSfYotiu2LEgMTAg2YXYp9iq
+          2LTYp9iqJzsKKyBoKz0nPC9zcGFuPjwvZGl2Pic7CiAgaWYoIXMpcmV0dXJuIGgrJzxwIHN0eWxlPSJjb2xvcjp2YXIoLS1tdXQp
+          Ij4uLi48L3A+JzsKICB2YXIgcm93cz1zLnByZS5jb25jYXQocy5yb3dzKTsKICBpZighcm93cy5sZW5ndGgpcmV0dXJuIGgrJzxw
+          IHN0eWxlPSJjb2xvcjp2YXIoLS1tdXQpIj4nKyhzLmRvbmU/J9mF2YHZiti0INiq2YjZgti52KfYqiDZgdmKINii2K7YsSA2MCDZ
+          hdin2KrYtCc6Jy4uLicpKyc8L3A+JzsK
+          B64
+          base64 -d /tmp/p.b64 > /tmp/p56.diff
+          git apply -v /tmp/p56.diff
+          grep -c 'لسه' predictions.js
+      - name: Bump versions
+        run: |
+          sed -i 's/predictions\.js?v=38/predictions.js?v=39/' index.html
+          sed -i 's/hatef-v113/hatef-v114/' sw.js
+          grep -c 'predictions.js?v=39' index.html
+          grep -c 'hatef-v114' sw.js
+      - name: Commit
+        run: |
+          git config user.name "kora-bot"
+          git config user.email "kora-bot@users.noreply.github.com"
+          git add predictions.js index.html sw.js
+          git diff --cached --quiet || git commit -m "p56: honest count in predictions list"
+          git push
