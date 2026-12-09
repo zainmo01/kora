@@ -28,6 +28,7 @@ st.textContent='#v-pred{padding-top:10px}.pd{font-size:13px}.pd .bx{background:v
 +'.pd .pkl{min-height:64px}.pd .pk{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid var(--line);font-size:12px}.pd .pk .sc{font-weight:700}'
 +'.pd .lb[data-u]{cursor:pointer}.pd .sub{display:flex;gap:0;margin-bottom:8px}.pd .sub button{flex:1;padding:6px;border:1px solid var(--line);font-size:12px;background:var(--card)}.pd .sub button.on{border-color:var(--g);color:var(--g);font-weight:700}'
 +'.pd select.pin{appearance:auto;font-weight:600}.pd .ad2{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line);font-size:12px}';
+st.textContent+='.pd .pfl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px}'+'.pd .pfl:last-child{border-bottom:0}'+'.pd .pfl .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+'.pd .pfl .r{display:flex;gap:10px;flex:0 0 auto;color:var(--mut)}'+'.pd .pfl .r b{color:var(--ink)}';
 document.head.appendChild(st);
 var nav=document.getElementById('nav'),main=document.querySelector('main');
 if(!nav||!main)return;
@@ -246,9 +247,65 @@ function profView(){var u=me(),r=null,i;if(ALLB)for(i=0;i<ALLB.length;i++)if(ALL
  if(!r)return h+'<p style="color:var(--mut)">'+(ALLB?'لسه معندوش نتايج':'...')+'</p>';
  h+='<div class="bx db"><div class="dh"><b>'+esc(r.name)+'</b><span><b class="n" style="color:var(--g);font-size:17px">'+r.points+'</b> '+ptUnit(r.points)+'</span></div><div class="dg">'
  +cell(rankOf(r.points),'الرتبة')+cell('#'+r.pos+' / '+ALLB.length,'المركز')+(r.n?cell(pc(r.exact,r.n),'نتيجة دقيقة')+cell(pc(r.ok,r.n),'فايز صح')+cell(r.n,'ماتشات'):'')+'</div>';
- if(prof.form&&prof.form.length)h+='<div class="mt" style="margin-top:10px"><span>آخر '+prof.form.length+' نتائج</span></div>'+chips(prof.form.map(function(x){return x.pts}));
+ h+=pfBlock();
  return h+'</div>'}
-function openProf(uid){prof={uid:uid,form:undefined};tab='p';draw();(ALLB?Promise.resolve():loadAllB()).then(draw);rpc('user_form',{p_uid:uid}).then(function(r){prof.form=r;draw()}).catch(function(){prof.form=null;draw()})}
+
+var PFC={},PFM=null,PFN=null;
+function pfMatches(){
+ if(PFM)return Promise.resolve(PFM);
+ return api('/rest/v1/matches?select=mid,kickoff,home,away,hs,as_,status&status=eq.post&order=kickoff.desc&limit=60').then(function(r){PFM=r||[];return PFM}).catch(function(){PFM=[];return PFM});
+}
+function pfPending(){
+ if(PFN)return Promise.resolve(PFN);
+ var to=new Date(Date.now()+172800000).toISOString();
+ return api('/rest/v1/matches?select=mid,kickoff,home,away,hs,as_,status&status=eq.pre&kickoff=lt.'+to+'&order=kickoff.asc&limit=8').then(function(r){PFN=r||[];return PFN}).catch(function(){PFN=[];return PFN});
+}
+function pfRow(x){
+ var res=x.hs==null?'لسه':'انتهت <b class="n">'+x.hs+'-'+x.as+'</b>';
+ var pts=x.pts==null?'<b class="n" style="color:var(--mut)">—</b>':(x.pts>0?'<b class="n ok">+'+x.pts+'</b>':'<b class="n" style="color:var(--mut)">0</b>');
+ return '<div class="pfl"><span class="t">'+esc(x.home)+' × '+esc(x.away)+'</span><span class="r"><span>توقعه <b class="n">'+x.h+'-'+x.a+'</b></span><span>'+res+'</span>'+pts+'</span></div>';
+}
+function pfBlock(){
+ var s=PFC[prof.uid];
+ var n=s?s.rows.length:0,h='<div class="mt" style="margin-top:14px"><span>آخر '+(n<10?n:10)+' ماتشات'+(n?' · مجموع <b class="n" style="color:var(--g)">'+s.total+'</b> نقطة':'')+'</span></div>';
+ if(!s)return h+'<p style="color:var(--mut)">...</p>';
+ var rows=s.pre.concat(s.rows);
+ if(!rows.length)return h+'<p style="color:var(--mut)">'+(s.done?'مفيش توقعات في آخر 60 ماتش':'...')+'</p>';
+ h+='<div class="card">'+rows.map(pfRow).join('')+'</div>';
+ if(s.amb)h+='<div class="mt" style="margin-top:6px"><span>في أكتر من لاعب بنفس الاسم، فالتوقعات ممكن تكون مش دقيقة</span></div>';
+ if(!s.done)h+='<button class="bt o" data-pfm="1" style="width:100%;margin-top:8px">كمّل البحث</button>';
+ return h;
+}
+function pfScan(uid,name){
+ var s=PFC[uid]||(PFC[uid]={rows:[],pre:[],depth:0,done:false,busy:false,total:0,amb:false});
+ if(!name||s.busy||s.done)return;
+ if(ALLB){var c=0,i;for(i=0;i<ALLB.length;i++)if(ALLB[i].name===name)c++;s.amb=c>1}
+ s.busy=true;draw();
+ Promise.all([pfMatches(),pfPending()]).then(function(a){
+  var ms=a[0],pn=a[1];
+  var pj=s.predone?Promise.resolve([]):Promise.all(pn.map(function(m){
+   return rpc('match_picks',{p_mid:m.mid}).then(function(r){return{m:m,p:(r||[]).filter(function(z){return z.name===name})[0]}}).catch(function(){return{m:m,p:null}});
+  }));
+  return pj.then(function(pres){
+   pres.forEach(function(x){if(x.p&&s.pre.length<3)s.pre.push({home:x.m.home,away:x.m.away,hs:null,as:null,h:x.p.h,a:x.p.a,pts:null})});
+   s.predone=true;
+   var slice=ms.slice(s.depth,s.depth+12);s.depth+=slice.length;
+   if(!slice.length){s.done=true;s.busy=false;draw();return}
+   return Promise.all(slice.map(function(m){
+    return rpc('match_picks',{p_mid:m.mid}).then(function(r){return{m:m,p:(r||[]).filter(function(z){return z.name===name})[0]}}).catch(function(){return{m:m,p:null}});
+   })).then(function(res){
+    res.forEach(function(x){
+     if(!x.p||s.rows.length>=10)return;
+     s.rows.push({home:x.m.home,away:x.m.away,hs:x.m.hs,as:x.m.as_,h:x.p.h,a:x.p.a,pts:spt({h:x.p.h,a:x.p.a},x.m.hs,x.m.as_)});
+    });
+    s.total=s.rows.reduce(function(t,r){return t+(r.pts||0)},0);
+    if(s.rows.length>=10||s.depth>=ms.length)s.done=true;
+    s.busy=false;draw();
+   });
+  });
+ });
+}
+function openProf(uid){prof={uid:uid,name:null,form:undefined};tab='p';draw();(ALLB?Promise.resolve():loadAllB()).then(function(){var i;if(ALLB)for(i=0;i<ALLB.length;i++)if(ALLB[i].uid===uid)prof.name=ALLB[i].name;draw();if(prof.name)pfScan(uid,prof.name)});rpc('user_form',{p_uid:uid}).then(function(r){prof.form=r;draw()}).catch(function(){prof.form=null;draw()})}
 function digits(v){return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(c){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))}).replace(/[\u06F0-\u06F9]/g,function(c){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))}).replace(/[\s\u00A0]+/g,'')}
 function matchOf(mid){var it=ms(30).filter(function(z){return z.mid===mid})[0];if(it)return it;
  var DD=(typeof D!=='undefined')?D:null;if(!DD||!DD.leagues)return null;
@@ -420,7 +477,7 @@ function draw(){try{rkSync()}catch(e){}if(window.PRED_Q){sq=window.PRED_Q;window
  el.querySelectorAll('[data-per]').forEach(function(x){x.onclick=function(){per=x.dataset.per;draw();loadBoard().then(draw)}});
  var ls=$('lgs');if(ls)ls.onchange=function(){lgf=ls.value;draw();loadBoard().then(draw)};
  el.querySelectorAll('[data-u]').forEach(function(x){x.onclick=function(){openProf(x.dataset.u)}});
-  var pb=el.querySelector('[data-pb]');if(pb)pb.onclick=function(){tab='l';draw()};
+  var pb=el.querySelector('[data-pb]');if(pb)pb.onclick=function(){tab='l';draw()};var pfm=el.querySelector('[data-pfm]');if(pfm)pfm.onclick=function(){if(prof&&prof.name)pfScan(prof.uid,prof.name)};
  wc(el);
  el.querySelectorAll('[data-fl]').forEach(function(x){x.onclick=function(){togL(x.dataset.fl)}});
  var pq=$('pq');if(pq)pq.oninput=function(){sq=pq.value;var l=$('pdl');l.innerHTML=listHtml();wc(l)};
