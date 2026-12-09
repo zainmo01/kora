@@ -1,0 +1,58 @@
+name: p55
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: p55
+  cancel-in-progress: false
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          cat > /tmp/p.b64 <<'B64'
+          LS0tIGEvcHJlZGljdGlvbnMuanMKKysrIGIvcHJlZGljdGlvbnMuanMKQEAgLTI2MSwxMyArMjYxLDEzIEBACiAgcmV0dXJuIGFw
+          aSgnL3Jlc3QvdjEvbWF0Y2hlcz9zZWxlY3Q9bWlkLGtpY2tvZmYsaG9tZSxhd2F5LGhzLGFzXyxzdGF0dXMmc3RhdHVzPWVxLnBy
+          ZSZraWNrb2ZmPWx0LicrdG8rJyZvcmRlcj1raWNrb2ZmLmFzYyZsaW1pdD04JykudGhlbihmdW5jdGlvbihyKXtQRk49cnx8W107
+          cmV0dXJuIFBGTn0pLmNhdGNoKGZ1bmN0aW9uKCl7UEZOPVtdO3JldHVybiBQRk59KTsKIH0KIGZ1bmN0aW9uIHBmUm93KHgpewot
+          IHZhciByZXM9eC5ocz09bnVsbD8n2YTYs9mHJzon2KfZhtiq2YfYqiA8YiBjbGFzcz0ibiI+Jyt4LmhzKyctJyt4LmFzKyc8L2I+
+          JzsKKyB2YXIgcmVzPXguaHM9PW51bGw/J9in2YTZhtiq2YrYrNipINmE2LPZhyc6J9in2YTZhtiq2YrYrNipIDxiIGNsYXNzPSJu
+          Ij4nK3guaHMrJy0nK3guYXMrJzwvYj4nOwogIHZhciBwdHM9eC5wdHM9PW51bGw/JzxiIGNsYXNzPSJuIiBzdHlsZT0iY29sb3I6
+          dmFyKC0tbXV0KSI+4oCUPC9iPic6KHgucHRzPjA/JzxiIGNsYXNzPSJuIG9rIj4rJyt4LnB0cysnPC9iPic6JzxiIGNsYXNzPSJu
+          IiBzdHlsZT0iY29sb3I6dmFyKC0tbXV0KSI+MDwvYj4nKTsKICByZXR1cm4gJzxkaXYgY2xhc3M9InBmbCI+PHNwYW4gY2xhc3M9
+          InQiPicrZXNjKHguaG9tZSkrJyDDlyAnK2VzYyh4LmF3YXkpKyc8L3NwYW4+PHNwYW4gY2xhc3M9InIiPjxzcGFuPtiq2YjZgti5
+          2YcgPGIgY2xhc3M9Im4iPicreC5oKyctJyt4LmErJzwvYj48L3NwYW4+PHNwYW4+JytyZXMrJzwvc3Bhbj4nK3B0cysnPC9zcGFu
+          PjwvZGl2Pic7CiB9CiBmdW5jdGlvbiBwZkJsb2NrKCl7CiAgdmFyIHM9UEZDW3Byb2YudWlkXTsKLSB2YXIgbj1zP3Mucm93cy5s
+          ZW5ndGg6MCxoPSc8ZGl2IGNsYXNzPSJtdCIgc3R5bGU9Im1hcmdpbi10b3A6MTRweCI+PHNwYW4+2KLYrtixICcrKG48MTA/bjox
+          MCkrJyDZhdin2KrYtNin2KonKyhuPycgwrcg2YXYrNmF2YjYuSA8YiBjbGFzcz0ibiIgc3R5bGU9ImNvbG9yOnZhcigtLWcpIj4n
+          K3MudG90YWwrJzwvYj4g2YbZgti32KknOicnKSsnPC9zcGFuPjwvZGl2Pic7CisgdmFyIG49cz9zLnJvd3MubGVuZ3RoOjAsaD0n
+          PGRpdiBjbGFzcz0ibXQiIHN0eWxlPSJtYXJnaW4tdG9wOjE0cHgiPjxzcGFuPtii2K7YsSAnKyhuPDEwP246MTApKycg2YXYp9iq
+          2LTYp9iqJysobj8nIMK3INmF2KzZhdmI2LkgPGIgY2xhc3M9Im4iIHN0eWxlPSJjb2xvcjp2YXIoLS1nKSI+JytzLnRvdGFsKyc8
+          L2I+ICcrcHRVbml0KHMudG90YWwpOicnKSsnPC9zcGFuPjwvZGl2Pic7CiAgaWYoIXMpcmV0dXJuIGgrJzxwIHN0eWxlPSJjb2xv
+          cjp2YXIoLS1tdXQpIj4uLi48L3A+JzsKICB2YXIgcm93cz1zLnByZS5jb25jYXQocy5yb3dzKTsKICBpZighcm93cy5sZW5ndGgp
+          cmV0dXJuIGgrJzxwIHN0eWxlPSJjb2xvcjp2YXIoLS1tdXQpIj4nKyhzLmRvbmU/J9mF2YHZiti0INiq2YjZgti52KfYqiDZgdmK
+          INii2K7YsSA2MCDZhdin2KrYtCc6Jy4uLicpKyc8L3A+JzsK
+          B64
+          base64 -d /tmp/p.b64 > /tmp/p55.diff
+          git apply -v /tmp/p55.diff
+          grep -c 'النتيجة لسه' predictions.js
+      - name: Bump versions
+        run: |
+          sed -i 's/predictions\.js?v=37/predictions.js?v=38/' index.html
+          sed -i 's/hatef-v112/hatef-v113/' sw.js
+          grep -c 'predictions.js?v=38' index.html
+          grep -c 'hatef-v113' sw.js
+      - name: Commit
+        run: |
+          git config user.name "kora-bot"
+          git config user.email "kora-bot@users.noreply.github.com"
+          git add predictions.js index.html sw.js
+          git diff --cached --quiet || git commit -m "p55: predictions list labels"
+          git push
