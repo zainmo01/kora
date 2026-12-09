@@ -261,13 +261,13 @@ function pfPending(){
  return api('/rest/v1/matches?select=mid,kickoff,home,away,hs,as_,status&status=eq.pre&kickoff=lt.'+to+'&order=kickoff.asc&limit=8').then(function(r){PFN=r||[];return PFN}).catch(function(){PFN=[];return PFN});
 }
 function pfRow(x){
- var res=x.hs==null?'لسه':'انتهت <b class="n">'+x.hs+'-'+x.as+'</b>';
+ var res=x.hs==null?'النتيجة لسه':'النتيجة <b class="n">'+x.hs+'-'+x.as+'</b>';
  var pts=x.pts==null?'<b class="n" style="color:var(--mut)">—</b>':(x.pts>0?'<b class="n ok">+'+x.pts+'</b>':'<b class="n" style="color:var(--mut)">0</b>');
  return '<div class="pfl"><span class="t">'+esc(x.home)+' × '+esc(x.away)+'</span><span class="r"><span>توقعه <b class="n">'+x.h+'-'+x.a+'</b></span><span>'+res+'</span>'+pts+'</span></div>';
 }
 function pfBlock(){
  var s=PFC[prof.uid];
- var n=s?s.rows.length:0,h='<div class="mt" style="margin-top:14px"><span>آخر '+(n<10?n:10)+' ماتشات'+(n?' · مجموع <b class="n" style="color:var(--g)">'+s.total+'</b> نقطة':'')+'</span></div>';
+ var n=s?s.rows.length:0,h='<div class="mt" style="margin-top:14px"><span>آخر '+(n<10?n:10)+' ماتشات'+(n?' · مجموع <b class="n" style="color:var(--g)">'+s.total+'</b> '+ptUnit(s.total):'')+'</span></div>';
  if(!s)return h+'<p style="color:var(--mut)">...</p>';
  var rows=s.pre.concat(s.rows);
  if(!rows.length)return h+'<p style="color:var(--mut)">'+(s.done?'مفيش توقعات في آخر 60 ماتش':'...')+'</p>';
