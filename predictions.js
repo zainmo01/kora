@@ -267,7 +267,11 @@ function pfRow(x){
 }
 function pfBlock(){
  var s=PFC[prof.uid];
- var n=s?s.rows.length:0,h='<div class="mt" style="margin-top:14px"><span>آخر '+(n<10?n:10)+' ماتشات'+(n?' · مجموع <b class="n" style="color:var(--g)">'+s.total+'</b> '+ptUnit(s.total):'')+'</span></div>';
+ var n=s?s.rows.length:0,pn=s?s.pre.length:0,h='<div class="mt" style="margin-top:14px"><span>';
+ if(n)h+='آخر '+(n<10?n:10)+' ماتشات'+(pn?' + '+pn+' لسه':'')+' · مجموع <b class="n" style="color:var(--g)">'+s.total+'</b> '+ptUnit(s.total);
+ else if(pn)h+=pn+' ماتشات لسه ملعبوش';
+ else h+='آخر 10 ماتشات';
+ h+='</span></div>';
  if(!s)return h+'<p style="color:var(--mut)">...</p>';
  var rows=s.pre.concat(s.rows);
  if(!rows.length)return h+'<p style="color:var(--mut)">'+(s.done?'مفيش توقعات في آخر 60 ماتش':'...')+'</p>';
