@@ -74,5 +74,6 @@ if(typeof load==='function'&&typeof D!=='undefined'){var orig=load;
  window.load=function(first){if(first)return orig(first);
   return fetch('data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
    if(D&&D.generated_at&&d.generated_at===D.generated_at)return;
-   D=d;if(window.applyLive)applyLive();if(!document.querySelector('.screen.on'))render()}).catch(function(){})}}
+   D=d;if(window.applyLive)applyLive();render();
+   try{if(window.CURM&&document.querySelector('.screen.on')&&typeof drawMatch==='function')drawMatch()}catch(e){}}).catch(function(){})}}
 })();

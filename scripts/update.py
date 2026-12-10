@@ -497,6 +497,34 @@ def egy_base():
         pass
     return "https://egypl-api.azurewebsites.net/Auth/1667"
 
+EGY_LABEL = {"الشوط الاول": "الشوط الأول", "الشوط الثاني": "الشوط الثاني", "استراحة": "بين الشوطين"}
+
+def egy_state(m):
+    """Egyptian league status from the league's own status feed.
+
+    A match that is being played already carries its score, so "has a score" can
+    never mean "finished": that marked every live Egyptian match as ended, and the
+    site showed it finished in the results list while the match card was still live.
+    matchStatusHistory / currentMatchStatus is the only thing that says a match ended.
+    """
+    hist = m.get("matchStatusHistory") or []
+    cur = m.get("currentMatchStatus") or None
+    if not cur and hist:
+        try:
+            cur = max(hist, key=lambda h: str(h.get("startAt") or ""))
+        except (TypeError, ValueError):
+            cur = hist[-1]
+    name = ((cur or {}).get("matchStatusName") or "").strip()
+    sid = (cur or {}).get("matchStatusId")
+    if not name:
+        return ("post" if m.get("isPlayed") else "pre"), ""
+    if "انتهت" in name or "ملغ" in name or "ألغ" in name:
+        return "post", ""
+    if sid in (1, 2) or "لم تبدأ" in name or "بعد قليل" in name or "مؤجل" in name:
+        return "pre", ""
+    return "in", EGY_LABEL.get(name, name)
+
+
 def egy_matches(base, days_past=None, days_future=None):
     days_past = PAST if days_past is None else days_past
     days_future = FUT if days_future is None else days_future
@@ -513,10 +541,9 @@ def egy_matches(base, days_past=None, days_future=None):
             date = (m.get("date") or "").replace(" ", "T")
             if date and not date.endswith("Z") and "+" not in date:
                 date += "Z"
-            hs, as_ = m.get("homeScore"), m.get("awayScore")
-            status = "post" if hs is not None and m.get("isPlayed", True) else "pre"
-            if m.get("status") in (None,):
-                status = "post" if hs is not None else "pre"
+            status, detail = egy_state(m)
+            hs = m.get("homeScore") if status != "pre" else None
+            as_ = m.get("awayScore") if status != "pre" else None
             out.append({
                 "date": date,
                 "home": clean_egy_name(m.get("homeTeamName")),
@@ -526,7 +553,7 @@ def egy_matches(base, days_past=None, days_future=None):
                 "status": status,
                 "home_score": hs if status != "pre" else None,
                 "away_score": as_ if status != "pre" else None,
-                "detail": "",
+                "detail": detail,
                 "week": m.get("week"),
                 "venue": m.get("stadiumName") or "",
                 "venue_owner": venue_owner(m.get("stadiumName") or "", m.get("homeTeamName") or "", m.get("awayTeamName") or ""),
@@ -534,7 +561,7 @@ def egy_matches(base, days_past=None, days_future=None):
             })
         d += timedelta(days=1)
     for m in out:
-        if m["home_score"] is None and m["date"] and m["date"] < NOW.isoformat():
+        if m["status"] != "in" and m["home_score"] is None and m["date"] and m["date"] < NOW.isoformat():
             m["status"] = "pre"
     return out
 

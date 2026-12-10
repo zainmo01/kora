@@ -9,8 +9,8 @@
   try{if(sc&&sc.scrollTop!==y)sc.scrollTop=y}catch(e){}}
  var last='';
  function sync(){if(typeof D==='undefined'||!D)return;var s=sig();if(s===last)return;last=s;upd();
-  if(inMatch())keep(function(){drawMatch()});
-  else if(!openScr())keep(function(){render()})}
+  try{if(window.HF_LIVE365){window.HF_LIVE365.apply();window.HF_LIVE365.poll()}}catch(e){}
+  keep(function(){render();if(inMatch()&&typeof drawMatch==='function')drawMatch()})}
  var L0=window.load;
  if(L0)window.load=function(f){var p=L0.apply(this,arguments);if(p&&p.then)p.then(sync,function(){});return p};
  var S0=window.liveSync;
@@ -41,6 +41,7 @@
     var h=cs.filter(function(c){return c.homeAway==='home'})[0],a=cs.filter(function(c){return c.homeAway==='away'})[0];
     if(!h||!a)return;var ty=(ev.status&&ev.status.type)||{},st=ty.state||'pre';
     LIVE[ev.id]={st:st==='in'||st==='post'?st:'pre',hs:st==='pre'?null:(parseInt(h.score,10)||0),as:st==='pre'?null:(parseInt(a.score,10)||0),dt:ty.shortDetail||''};got=true})});
+   if(got)LIVE_AT=Date.now();
    if(got&&applyLive()){
     try{if(typeof CURM!=='undefined'&&CURM&&document.querySelector('.screen.on'))drawMatch();else if(!document.querySelector('.screen.on'))render();titleBadge()}catch(e){}
    }

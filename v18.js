@@ -50,10 +50,19 @@ function ssLoad(id,cb){
     .then(function(r){return r.ok?r.json():null}).catch(function(){return null})
     .then(function(js){var o=ssParse(js);if(o){L365[id]=o;L365AT[id]=Date.now()}if(cb)cb(o)});
 }
+function ssFresh(id){return Date.now()-(L365AT[id]||0)<180000}
+/* the live feed only wins while it is both recent and newer than the data.json in hand,
+   so a cached snapshot can never drag a match back to a state the newer data already left */
+function ssWins(id){
+  if(!ssFresh(id))return false;
+  var at=L365AT[id]||0,g=0;
+  try{g=D&&D.generated_at?Date.parse(D.generated_at):0}catch(e){g=0}
+  return !g||at>g}
 function applyLive365(){
   if(!D||!D.leagues)return false;var ch=false;
   for(var k in D.leagues){var ms=(D.leagues[k]||{}).matches||[];
     for(var i=0;i<ms.length;i++){var m=ms[i],o=m.ss&&L365[m.ss];if(!o)continue;
+      if(o.st!=='post'&&!ssWins(m.ss))continue;   /* a cached live snapshot must not outvote fresher data.json */
       var hs=o.st==='pre'?null:o.hs,as=o.st==='pre'?null:o.as;
       var dt=o.st==='in'?(o.min||o.stx||''):(o.st==='post'?'FT':(m.detail||''));
       if(m.status!==o.st||m.home_score!==hs||m.away_score!==as||(o.st==='in'&&m.detail!==dt)){m.status=o.st;m.home_score=hs;m.away_score=as;m.detail=dt;ch=true}}}
@@ -94,23 +103,28 @@ function ssBlocks(m,o){
 }
 function ssPoll(){
   if(document.hidden||!D)return;
-  var now=Date.now(),ids=[],seen={};
+  var now=Date.now(),ids=[],seen={},pri={};
   for(var k in (D.leagues||{})){
     var ms=(D.leagues[k]||{}).matches||[];
     for(var i=0;i<ms.length;i++){
       var m=ms[i];if(!m.ss||seen[m.ss])continue;
       var o=L365[m.ss],t=new Date(m.date).getTime();
       var near=now>t-20*60000&&now<t+36*3600000;
-      if((o&&o.st==='in')||m.status==='in'||(!o&&near)||(o&&o.st!=='post'&&near)){seen[m.ss]=1;ids.push(m.ss)}
+      if((o&&o.st==='in')||m.status==='in'||(!o&&near)||(o&&o.st!=='post'&&near)){
+        seen[m.ss]=1;ids.push(m.ss);
+        /* live first, then the matches closest to kick-off, so a live one is never
+           pushed out of the per-poll cap by a batch of older fixtures */
+        pri[m.ss]=((o&&o.st==='in')||m.status==='in')?0:(Math.abs(now-t)<3*3600000?1:2)}
     }
   }
   if(!ids.length)return;
-  ids=ids.slice(0,10);
+  ids.sort(function(a,b){return (pri[a]||0)-(pri[b]||0)});
+  ids=ids.slice(0,12);
   var left=ids.length;
   ids.forEach(function(id){
     ssLoad(id,function(){
       if(--left>0)return;
-      if(applyLive365()){if(!document.querySelector('.screen.on'))render();titleBadge()}
+      if(applyLive365()){render();titleBadge()}
       if(CURM&&CURM.ss&&L365[CURM.ss])drawMatch();
     });
   });
@@ -130,7 +144,8 @@ window.openMatch=function(mid){
 var _drawMatch=window.drawMatch;
 window.drawMatch=function(){
   var m=null,o=null;
-  try{m=CURM;o=m&&m.ss&&L365[m.ss];
+  try{applyLive365();if(window.syncCURM)syncCURM();m=CURM;o=m&&m.ss&&L365[m.ss];
+    if(o&&o.st!=='post'&&!ssWins(m.ss))o=null;   /* same rule as the list: an old snapshot never paints the card */
     if(o&&o.st!=='pre'){m.status=o.st;m.home_score=o.hs;m.away_score=o.as;if(o.st==='in')m.detail=o.min||o.stx||m.detail}
   }catch(e){}
   var r=_drawMatch.apply(this,arguments);
@@ -142,6 +157,9 @@ window.drawMatch=function(){
   }catch(e){}
   return r;
 };
-setTimeout(ssPoll,3500);setInterval(ssPoll,60000);
+var POLL_AT=0;
+window.HF_LIVE365={apply:function(){return applyLive365()},
+  poll:function(){if(Date.now()-POLL_AT<30000)return;POLL_AT=Date.now();ssPoll()}};
+setTimeout(ssPoll,3500);setInterval(function(){POLL_AT=Date.now();ssPoll()},60000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(ssPoll,400)});
 })();
