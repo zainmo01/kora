@@ -395,21 +395,31 @@ function scLoad(mid,eid,lg,cb){
  var c=RS[mid];if(c){if(cb)cb(c);return c}
  if(!scOK(lg,eid)){RS[mid]={st:'no'};if(cb)cb(RS[mid]);return RS[mid]}
  RS[mid]={st:'load'};
+ function settle(c2){RS[mid]=c2;if(cb)cb(c2)}
  try{fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[lg]+'/summary?event='+encodeURIComponent(eid))
   .then(function(r){return r.ok?r.json():null}).then(function(s){
+    if(!s){settle({st:'err'});return}
     var c={st:'ok',teams:[],goals:[],n:0};
-    if(s){
-      (s.rosters||[]).forEach(function(t){
-        var nm=(t.team&&(t.team.displayName||t.team.name))||'';
-        var ps=((t.roster||[]).map(function(a){var at=a.athlete||{};return {id:String(at.id||''),name:at.displayName||at.fullName||''}}).filter(function(a){return a.id&&a.name}));
-        if(ps.length)c.teams.push({n:nm,p:ps});
-      });
-      (s.keyEvents||[]).forEach(function(k){if(!k.scoringPlay)return;var ps=k.participants||[];var at=(ps[0]||{}).athlete||{};if(at.id)c.goals.push(String(at.id))});
-      c.n=c.goals.length;
-    }
-    if(!c.teams.length)c.st='no';
-    RS[mid]=c;if(cb)cb(c);
-  }).catch(function(){RS[mid]={st:'err'};if(cb)cb(RS[mid])})}catch(e){RS[mid]={st:'err'};if(cb)cb(RS[mid])}
+    (s.rosters||[]).forEach(function(t){
+      var nm=(t.team&&(t.team.displayName||t.team.name))||'';
+      var ps=((t.roster||[]).map(function(a){var at=a.athlete||{};return {id:String(at.id||''),name:at.displayName||at.fullName||''}}).filter(function(a){return a.id&&a.name}));
+      if(ps.length)c.teams.push({n:nm,p:ps});
+    });
+    (s.keyEvents||[]).forEach(function(k){if(!k.scoringPlay)return;var ps=k.participants||[];var at=(ps[0]||{}).athlete||{};if(at.id)c.goals.push(String(at.id))});
+    c.n=c.goals.length;
+    if(c.teams.length){settle(c);return}
+    var comp=((s.header||{}).competitions||[{}])[0],comps=comp.competitors||[],jobs=[];
+    comps.forEach(function(x){var t=x.team||{};if(t.id)jobs.push({id:String(t.id),n:t.displayName||t.name||''})});
+    if(!jobs.length){c.st='no';settle(c);return}
+    var left=jobs.length;
+    jobs.forEach(function(j){
+      fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[lg]+'/teams/'+j.id+'/roster')
+       .then(function(r){return r.ok?r.json():null}).then(function(tr){
+         var ps=((tr&&tr.athletes)||[]).map(function(a){return {id:String(a.id||''),name:a.displayName||a.fullName||''}}).filter(function(a){return a.id&&a.name});
+         if(ps.length)c.teams.push({n:j.n,p:ps});
+       }).catch(function(){}).then(function(){if(--left<=0){if(!c.teams.length)c.st='no';settle(c)}});
+    });
+  }).catch(function(){settle({st:'err'})})}catch(e){settle({st:'err'})}
  return RS[mid]}
 function scNmOf(mid){var c=RS[mid],s=SC[mid];if(s&&s.name)return s.name;
  if(c&&c.st==='ok'&&s&&s.id){for(var i=0;i<c.teams.length;i++){var p=c.teams[i].p;for(var j=0;j<p.length;j++)if(p[j].id===s.id)return p[j].name}}
