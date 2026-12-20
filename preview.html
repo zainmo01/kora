@@ -62,7 +62,7 @@ function go(){
      html+=rowDone({cap:'ماتش خلص · ده شكل السطر في «توقعاتي» بعد النتيجة',m:fin.m,h:fin.m.home_score,a:fin.m.away_score,name:nm||'—'})}
    if(egy){html+=card({cap:'الدوري المصري · مفيش اختيار هداف خالص',mid:'pv_egy',lg:egy.lg,m:egy.m})}
    out.innerHTML=html;
-   document.querySelectorAll('select[data-sc]').forEach(function(s){s.addEventListener('change',function(){})});
+   document.querySelectorAll('.scr[data-scr]').forEach(function(b){if(window.PD&&PD.scWire)PD.scWire(b.getAttribute('data-scr'))});
  }
  if(pre)need(pre,fin2); if(liv)need(liv,fin2); if(fin)need(fin,fin2);
  if(!total)out.innerHTML='<div class="pvnt">مفيش داتا دلوقتي.</div>';
