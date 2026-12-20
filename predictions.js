@@ -463,7 +463,7 @@ function scSkel(x){
  var map={'ا':'a','أ':'a','إ':'a','آ':'a','ب':'b','ت':'t','ث':'t','ج':'j','ح':'h','خ':'k','د':'d','ذ':'d','ر':'r','ز':'z','س':'s','ش':'s','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'g','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'h','و':'w','ي':'y','ى':'a','ئ':'y','ؤ':'w','ء':''};
  var out='';
  for(var i=0;i<x.length;i++){var ch=x[i],k=map[ch];out+=(k!==undefined?k:ch.toLowerCase())}
- return out.replace(/[^a-z0-9]/g,'')}
+ return out.replace(/[^a-z0-9]/g,'').replace(/[aeiouy]/g,'')}
 function scMatch(name,q){
  var n=String(name||'').toLowerCase(),qn=String(q||'').toLowerCase().trim();
  if(!qn)return true;
