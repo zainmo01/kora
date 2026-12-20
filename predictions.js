@@ -32,7 +32,7 @@ st.textContent+='.pd .pfl{display:flex;justify-content:space-between;align-items
 document.head.appendChild(st);
 var nav=document.getElementById('nav'),main=document.querySelector('main');
 var SC={},RS={},SCNEED=0,SCSYNC=0;
-if(window.__PD_PREVIEW__)try{window.__PD_PREVIEW__({scorerBox:scorerBox,scLoad:scLoad,scOK:scOK,statTxt:statTxt,scPts:scPts,scNmOf:scNmOf,setSC:function(m,v){SC[m]=v},setPreds:function(o){preds=o},scSync:scSync,spt:spt,pts:pts})}catch(e){}
+if(window.__PD_PREVIEW__)try{window.__PD_PREVIEW__({scorerBox:scorerBox,scLoad:scLoad,scOK:scOK,statTxt:statTxt,scPts:scPts,scNmOf:scNmOf,setSC:function(m,v){SC[m]=v},setPreds:function(o){preds=o},scSync:scSync,scWire:scWire,scSheet:scSheet,scMatch:scMatch,spt:spt,pts:pts})}catch(e){}
 if(!nav||!main)return;
 var b=document.createElement('button');b.dataset.s='pred';
 b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>توقعات';
@@ -459,21 +459,81 @@ function scSync(){
   next();
  }).catch(function(){});
 }
+function scSkel(x){
+ var map={'ا':'a','أ':'a','إ':'a','آ':'a','ب':'b','ت':'t','ث':'t','ج':'j','ح':'h','خ':'k','د':'d','ذ':'d','ر':'r','ز':'z','س':'s','ش':'s','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'g','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'h','و':'w','ي':'y','ى':'a','ئ':'y','ؤ':'w','ء':''};
+ var out='';
+ for(var i=0;i<x.length;i++){var ch=x[i],k=map[ch];out+=(k!==undefined?k:ch.toLowerCase())}
+ return out.replace(/[^a-z0-9]/g,'')}
+function scMatch(name,q){
+ var n=String(name||'').toLowerCase(),qn=String(q||'').toLowerCase().trim();
+ if(!qn)return true;
+ if(n.indexOf(qn)>=0)return true;
+ if(/[\u0600-\u06FF]/.test(qn)){
+  var sk=scSkel(qn),ns=scSkel(n);
+  if(!sk)return false;
+  var j=0;for(var i=0;i<ns.length&&j<sk.length;i++)if(ns[i]===sk[j])j++;
+  return j===sk.length}
+ return false}
 function scorerInner(mid,eid,lg,lock,cur){
  var c=RS[mid];
- if(!c)return '<div style="font-size:12px;color:var(--mut)">بنحمّل اللاعبين…</div>';
+ if(!c)return '<div style="height:30px;display:flex;align-items:center;font-size:12px;color:var(--mut)">بنحمّل اللاعبين…</div>';
  if(c.st!=='ok'||!c.teams.length)return '';
- if(lock){var nm=scNmOf(mid);return '<div style="font-size:12px;color:var(--mut)">الهداف: <b style="color:var(--ink)">'+scesc(nm||'—')+'</b></div>'}
- var id=cur&&cur.id?String(cur.id):'',o='<option value="">اختار الهداف</option>';
- c.teams.forEach(function(t){o+='<optgroup label="'+scesc(t.n)+'">'+t.p.map(function(p){return '<option value="'+p.id+'" data-n="'+scesc(p.name)+'"'+(p.id===id?' selected':'')+'>'+scesc(p.name)+'</option>'}).join('')+'</optgroup>'});
- return '<select data-sc="'+mid+'" style="width:100%;height:32px;font-size:12px;border:1px solid var(--line);background:#fff;padding:0 6px">'+o+'</select>'}
+ var nm=cur?(cur.name||scNmOf(mid)):'';
+ if(lock)return '<div style="height:30px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px"><span style="color:var(--mut)">الهداف</span><b style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+scesc(nm||'—')+'</b></div>';
+ return '<div data-sco="'+mid+'" style="height:30px;display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);background:#fff;padding:0 8px;cursor:pointer">'
+  +'<span style="color:var(--mut);white-space:nowrap">الهداف</span>'
+  +'<span style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:'+(nm?'var(--ink)':'var(--mut)')+'">'+scesc(nm||'اختار اللاعب')+'</span>'
+  +(nm?'<span data-scc="'+mid+'" style="color:var(--mut);padding:0 2px;font-size:14px;line-height:1">×</span>':'')
+  +'<span style="color:var(--mut);font-size:10px">▾</span></div>'}
 function scorerBox(mid,eid,lg,lock,cur){
  if(!scOK(lg,eid))return '';
  var c=RS[mid];
- if(!c){scLoad(mid,eid,lg,function(){var el=document.querySelector('[data-scr="'+mid+'"]');if(el)el.innerHTML=scorerInner(mid,eid,lg,lock,SC[mid])});return '<div class="scr" data-scr="'+mid+'" style="margin-top:6px"><div style="font-size:12px;color:var(--mut)">بنحمّل اللاعبين…</div></div>'}
+ if(!c){scLoad(mid,eid,lg,function(){var el=document.querySelector('[data-scr="'+mid+'"]');if(el){el.innerHTML=scorerInner(mid,eid,lg,lock,SC[mid]);scWire(mid)}});return '<div class="scr" data-scr="'+mid+'" style="margin-top:6px">'+scorerInner(mid,eid,lg,lock,SC[mid])+'</div>'}
  var inner=scorerInner(mid,eid,lg,lock,cur);
  if(!inner)return '';
  return '<div class="scr" data-scr="'+mid+'" style="margin-top:6px">'+inner+'</div>'}
+function scWire(mid){
+ var box=document.querySelector('[data-scr="'+mid+'"]');if(!box)return;
+ var trig=box.querySelector('[data-sco]'),clr=box.querySelector('[data-scc]');
+ if(trig)trig.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();scSheet(mid)};
+ if(clr)clr.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();delete SC[mid];var it=null;try{it=findMatch(mid)}catch(x){};box.innerHTML=scorerInner(mid,it&&it.m?it.m.eid:null,it?it.lg:'',false,null);scWire(mid)};
+}
+var SCSH=null;
+function scSheetClose(){if(SCSH){try{SCSH.remove()}catch(e){}SCSH=null}}
+function scSheet(mid){
+ scSheetClose();
+ var c=RS[mid];if(!c||c.st!=='ok'||!c.teams.length)return;
+ var d=document.createElement('div');
+ d.id='scsh';
+ d.setAttribute('style','position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.35);display:flex;align-items:flex-end');
+ d.innerHTML='<div style="background:var(--card);width:100%;max-height:72vh;display:flex;flex-direction:column;border-top:1px solid var(--line)">'
+  +'<div style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line)"><b style="font-size:12px;white-space:nowrap">الهداف</b><input id="scq" placeholder="دوّر على لاعب" style="flex:1;height:30px;font-size:12px;margin:0;border:1px solid var(--line);background:#fff;padding:0 8px;min-width:0"><span id="scx" style="font-size:18px;line-height:1;color:var(--mut);padding:0 6px;cursor:pointer">×</span></div>'
+  +'<div id="scl" style="overflow:auto"></div></div>';
+ document.body.appendChild(d);SCSH=d;
+ function drawList(){
+  var q=(document.getElementById('scq')||{}).value||'',cur=SC[mid],h='';
+  c.teams.forEach(function(t){
+   var ps=t.p.filter(function(pl){return scMatch(pl.name,q)});
+   if(!ps.length)return;
+   h+='<div style="padding:5px 10px;font-size:11px;color:var(--mut);background:#f6f6f4;border-bottom:1px solid var(--line)">'+scesc(t.n)+'</div>';
+   h+=ps.map(function(pl){return '<div data-scp="'+pl.id+'" style="padding:8px 10px;font-size:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>'+scesc(pl.name)+'</span>'+(cur&&cur.id===pl.id?'<b style="color:var(--g)">✓</b>':'')+'</div>'}).join('');
+  });
+  var box=document.getElementById('scl');if(!box)return;
+  box.innerHTML=h||'<div style="padding:16px;font-size:12px;color:var(--mut);text-align:center">مفيش لاعب بالاسم ده</div>';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-scp]'),function(x){x.onclick=function(){
+   var pid=x.getAttribute('data-scp'),pn=x.querySelector('span')?x.querySelector('span').textContent:'';
+   SC[mid]={id:pid,name:pn};
+   var el=document.querySelector('[data-scr="'+mid+'"]'),it=null;try{it=findMatch(mid)}catch(e){}
+   if(el){el.innerHTML=scorerInner(mid,it&&it.m?it.m.eid:null,it?it.lg:'',false,SC[mid]);scWire(mid)}
+   scSheetClose()}});
+ }
+ d.onclick=function(e){if(e.target===d)scSheetClose()};
+ var q=document.getElementById('scq');
+ if(q){q.oninput=drawList;setTimeout(function(){try{q.focus()}catch(e){}},60)}
+ var x=document.getElementById('scx');if(x)x.onclick=scSheetClose;
+ drawList();
+}
+
 function card(x){var h='',adm=isAdmin();var m=x.m,p=preds[x.mid],lock=locked(x.mid,x.t),done=m.status==='post',r=p?pts(p,m):null;if(done)return '';var stt=statTxt(m,isFin(x));
    h+='<div class="bx"><div class="row"><span class="tm">'+cr(m.home_ar)+esc(m.home_ar)+'</span><span class="sc"><span class="mt" style="font-size:10px;color:var(--mut);margin:0 2px">توقعك</span><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="a" value="'+(p?p.a:'')+'"'+(lock?' disabled':'')+'><b>:</b><input class="n sc2" inputmode="numeric" maxlength="2" data-m="'+x.mid+'" data-s="h" value="'+(p?p.h:'')+'"'+(lock?' disabled':'')+'></span><span class="tm a">'+esc(m.away_ar)+cr(m.away_ar)+'</span></div>'
    +scorerBox(x.mid,m.eid,x.lg,lock,SC[x.mid])+'<div class="mt"><span>'+esc(LN[x.lg]||'')+' · <span class="n">'+dtxt(x.t)+'</span>'+(stt?' · <b class="n" style="color:'+stt.c+'">'+stt.t+'</b>':'')+'</span><span>'
@@ -577,6 +637,7 @@ function draw(){try{rkSync()}catch(e){}if(window.PRED_Q){sq=window.PRED_Q;window
   else{h+=dash()+'<input class="pin" id="pq" placeholder="دوّر على ماتش أو فريق" value="'+esc(sq)+'"><div id="pdl">'+safeList()+'</div>'}
  var foc=document.activeElement&&document.activeElement.id==='pq',focA=document.activeElement&&document.activeElement.id==='apq';
  el.innerHTML=h;var po=$('po');if(po)po.onclick=signOut;
+try{el.querySelectorAll('.scr[data-scr]').forEach(function(b){scWire(b.getAttribute('data-scr'))})}catch(e){}
  el.querySelectorAll('[data-t]').forEach(function(x){x.onclick=function(){tab=x.dataset.t;if(tab==='ad')ADM=undefined;draw();(tab==='l'?loadBoard():tab==='ad'?loadAdmin():Promise.resolve()).then(draw);fixScroll()}});
  el.querySelectorAll('[data-per]').forEach(function(x){x.onclick=function(){per=x.dataset.per;draw();loadBoard().then(draw)}});
  var ls=$('lgs');if(ls)ls.onchange=function(){lgf=ls.value;draw();loadBoard().then(draw)};
