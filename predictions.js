@@ -484,7 +484,7 @@ function scorerInner(mid,eid,lg,lock,cur){
   +'<span style="color:var(--mut);white-space:nowrap">الهداف</span>'
   +'<span style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:'+(nm?'var(--ink)':'var(--mut)')+'">'+scesc(nm||'اختار اللاعب')+'</span>'
   +(nm?'<span data-scc="'+mid+'" style="color:var(--mut);padding:0 2px;font-size:14px;line-height:1">×</span>':'')
-  +'<span style="color:var(--mut);font-size:10px">▾</span></div>'}
+  +'<span style="width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid var(--mut);display:inline-block"></span></div>'}
 function scorerBox(mid,eid,lg,lock,cur){
  if(!scOK(lg,eid))return '';
  var c=RS[mid];
@@ -506,7 +506,7 @@ function scSheet(mid){
  var d=document.createElement('div');
  d.id='scsh';
  d.setAttribute('style','position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.35);display:flex;align-items:flex-end');
- d.innerHTML='<div style="background:var(--card);width:100%;max-height:72vh;display:flex;flex-direction:column;border-top:1px solid var(--line)">'
+ d.innerHTML='<div style="background:var(--card);width:100%;max-width:460px;margin:0 auto;max-height:72vh;display:flex;flex-direction:column;border-top:1px solid var(--line)">'
   +'<div style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line)"><b style="font-size:12px;white-space:nowrap">الهداف</b><input id="scq" placeholder="دوّر على لاعب" style="flex:1;height:30px;font-size:12px;margin:0;border:1px solid var(--line);background:#fff;padding:0 8px;min-width:0"><span id="scx" style="font-size:18px;line-height:1;color:var(--mut);padding:0 6px;cursor:pointer">×</span></div>'
   +'<div id="scl" style="overflow:auto"></div></div>';
  document.body.appendChild(d);SCSH=d;
