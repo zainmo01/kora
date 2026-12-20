@@ -31,8 +31,8 @@ st.textContent='#v-pred{padding-top:10px}.pd{font-size:13px}.pd .bx{background:v
 st.textContent+='.pd .pfl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px}'+'.pd .pfl:last-child{border-bottom:0}'+'.pd .pfl .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+'.pd .pfl .r{display:flex;gap:10px;flex:0 0 auto;color:var(--mut)}'+'.pd .pfl .r b{color:var(--ink)}';
 document.head.appendChild(st);
 var nav=document.getElementById('nav'),main=document.querySelector('main');
-var SC={},RS={},SCNEED=0;
-if(window.__PD_PREVIEW__)try{window.__PD_PREVIEW__({scorerBox:scorerBox,scLoad:scLoad,scOK:scOK,statTxt:statTxt,scPts:scPts,scNmOf:scNmOf,setSC:function(m,v){SC[m]=v},setPreds:function(o){preds=o},spt:spt,pts:pts})}catch(e){}
+var SC={},RS={},SCNEED=0,SCSYNC=0;
+if(window.__PD_PREVIEW__)try{window.__PD_PREVIEW__({scorerBox:scorerBox,scLoad:scLoad,scOK:scOK,statTxt:statTxt,scPts:scPts,scNmOf:scNmOf,setSC:function(m,v){SC[m]=v},setPreds:function(o){preds=o},scSync:scSync,spt:spt,pts:pts})}catch(e){}
 if(!nav||!main)return;
 var b=document.createElement('button');b.dataset.s='pred';
 b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>توقعات';
@@ -439,6 +439,26 @@ function statTxt(m,fin){if(!m)return null;
   if(/2|ثاني|تاني/i.test(d))return {t:'الشوط التاني',c:'var(--g)'};
   return {t:'جارية',c:'var(--g)'}}
  return null}
+var SCSYNC=0;
+function scSync(){
+ if(SCSYNC||DEMO||!tok)return;SCSYNC=1;
+ api('/rest/v1/matches?select=mid,kickoff&status=eq.post&scorers=is.null&order=kickoff.desc&limit=24').then(function(rows){
+  var jobs=(rows||[]).map(function(r){var it=null;try{it=findMatch(r.mid)}catch(e){};return it&&it.m&&it.m.eid&&it.lg!=='egy'&&typeof ESPN_SLUG!=='undefined'&&ESPN_SLUG[it.lg]?{mid:r.mid,eid:it.m.eid,lg:it.lg}:null}).filter(Boolean).slice(0,10);
+  var i=0;
+  function next(){
+   if(i>=jobs.length)return;var j=jobs[i++];
+   fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ESPN_SLUG[j.lg]+'/summary?event='+encodeURIComponent(j.eid))
+    .then(function(r){return r.ok?r.json():null}).then(function(s){
+      if(!s)return null;
+      var st=(((s.header||{}).competitions||[{}])[0].status||{}).type||{};
+      if(st.state!=='post')return null;
+      var g=[];(s.keyEvents||[]).forEach(function(k){if(!k.scoringPlay)return;var ps=k.participants||[];var at=(ps[0]||{}).athlete||{};if(at.id)g.push({id:String(at.id),name:at.displayName||at.fullName||''})});
+      return api('/rest/v1/matches?mid=eq.'+encodeURIComponent(j.mid),{m:'PATCH',prefer:'return=minimal',body:{scorers:g}});
+    }).catch(function(){}).then(function(){next()});
+  }
+  next();
+ }).catch(function(){});
+}
 function scorerInner(mid,eid,lg,lock,cur){
  var c=RS[mid];
  if(!c)return '<div style="font-size:12px;color:var(--mut)">بنحمّل اللاعبين…</div>';
@@ -568,7 +588,7 @@ function draw(){try{rkSync()}catch(e){}if(window.PRED_Q){sq=window.PRED_Q;window
  var apq=$('apq');if(apq)apq.oninput=function(){apk.q=apq.value;var l=$('apm');if(l){l.innerHTML=apkListHtml();wc(l)}};
  if(foc&&pq){pq.focus();try{pq.setSelectionRange(pq.value.length,pq.value.length)}catch(e){}}
  if(focA&&apq){apq.focus();try{apq.setSelectionRange(apq.value.length,apq.value.length)}catch(e){}}}
-function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadFx).then(function(){draw();return loadStats()}).then(draw)})}
+function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadFx).then(function(){draw();return loadStats()}).then(draw).then(function(){try{setTimeout(scSync,2500)}catch(e){}})})}
 /* زرار «توقع وخد رتبة» في صفحة الماتش، بنفس شكل زرار «أين أشاهد» */
 var ctaSt=document.createElement('style');
 ctaSt.textContent='.pdcta{margin:12px 0 0}.pdcta>button{width:100%;padding:11px;border:1px solid var(--g);background:var(--g);color:#fff;font-weight:800;font-size:14px;border-radius:0;cursor:pointer}';
