@@ -32,7 +32,7 @@ st.textContent+='.pd .pfl{display:flex;justify-content:space-between;align-items
 document.head.appendChild(st);
 var nav=document.getElementById('nav'),main=document.querySelector('main');
 var SC={},RS={},SCNEED=0,SCSYNC=0;
-if(window.__PD_PREVIEW__)try{window.__PD_PREVIEW__({scorerBox:scorerBox,scLoad:scLoad,scOK:scOK,statTxt:statTxt,scPts:scPts,scNmOf:scNmOf,setSC:function(m,v){SC[m]=v},setPreds:function(o){preds=o},scSync:scSync,scWire:scWire,scSheet:scSheet,scMatch:scMatch,spt:spt,pts:pts})}catch(e){}
+if(window.__PD_PREVIEW__)try{window.__PD_PREVIEW__({scorerBox:scorerBox,scLoad:scLoad,scOK:scOK,statTxt:statTxt,scPts:scPts,scNmOf:scNmOf,setSC:function(m,v){SC[m]=v},setPreds:function(o){preds=o},scSync:scSync,scWire:scWire,scSheet:scSheet,scMatch:scMatch,tmTxt:tmTxt,tmPaint:tmPaint,tmHook:tmHook,spt:spt,pts:pts})}catch(e){}
 if(!nav||!main)return;
 var b=document.createElement('button');b.dataset.s='pred';
 b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>توقعات';
@@ -439,6 +439,49 @@ function statTxt(m,fin){if(!m)return null;
   if(/2|ثاني|تاني/i.test(d))return {t:'الشوط التاني',c:'var(--g)'};
   return {t:'جارية',c:'var(--g)'}}
  return null}
+/* ===== توقعك على صفحة الفريق ===== */
+function tmTxt(mid,m){
+ if(!preds[mid])return '';
+ var p=preds[mid],r=null,sc=null;
+ try{r=pts(p,m)}catch(e){}
+ try{sc=scPts(mid,p,m)}catch(e){}
+ var h='توقعك <b class="n">'+p.h+':'+p.a+'</b>';
+ var nm=SC[mid]?scNmOf(mid):'';
+ if(nm)h+=' · الهداف '+scesc(nm);
+ if(m&&m.status==='post'){
+  if(r!==null)h+=' · <b style="color:'+(r>0?'var(--g)':'var(--mut)')+'">'+(r>0?'+':'')+r+'</b>';
+  if(sc===5)h+=' <b style="color:var(--g)">+5</b>';
+  else if(SC[mid]&&sc===0)h+=' <span style="color:var(--mut)">ملغي</span>';
+ }
+ return h}
+function tmPaint(){
+ try{
+  if(!me()||!preds)return;
+  var box=document.getElementById('st-body');if(!box)return;
+  var rows=box.querySelectorAll('button.m[data-m]'),kick=0;
+  for(var i=0;i<rows.length;i++){
+   var el=rows[i],mid=el.getAttribute('data-m');
+   if(!mid||!preds[mid])continue;
+   var it=null;try{it=findMatch(mid)}catch(e){}
+   var m=it?it.m:null;
+   if(m&&m.status==='post'&&SC[mid]&&!RS[mid]&&kick<6){kick++;scLoad(mid,m.eid,it.lg,function(){tmPaint()})}
+   if(el.querySelector('.tmx'))continue;
+   var h=tmTxt(mid,m);if(!h)continue;
+   el.style.position='relative';
+   var sp=document.createElement('span');
+   sp.className='tmx';
+   sp.setAttribute('style','position:absolute;inset-inline-start:16px;bottom:2px;font-size:10px;line-height:12px;color:var(--mut);max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none');
+   sp.innerHTML=h;
+   el.appendChild(sp);
+  }
+ }catch(e){}}
+var TMH=0;
+function tmHook(){
+ if(TMH)return;
+ if(typeof window.openTeam==='function'){
+  var o=window.openTeam;
+  window.openTeam=function(){var r=o.apply(this,arguments);try{setTimeout(tmPaint,50)}catch(e){};return r};
+  TMH=1}}
 var SCSYNC=0;
 function scSync(){
  if(SCSYNC||DEMO||!tok)return;SCSYNC=1;
@@ -649,7 +692,7 @@ try{el.querySelectorAll('.scr[data-scr]').forEach(function(b){scWire(b.getAttrib
  var apq=$('apq');if(apq)apq.oninput=function(){apk.q=apq.value;var l=$('apm');if(l){l.innerHTML=apkListHtml();wc(l)}};
  if(foc&&pq){pq.focus();try{pq.setSelectionRange(pq.value.length,pq.value.length)}catch(e){}}
  if(focA&&apq){apq.focus();try{apq.setSelectionRange(apq.value.length,apq.value.length)}catch(e){}}}
-function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadFx).then(function(){draw();return loadStats()}).then(draw).then(function(){try{setTimeout(scSync,2500)}catch(e){}})})}
+function start(){renew().then(function(){loadPreds().then(loadClosed).then(loadFx).then(function(){draw();return loadStats()}).then(draw).then(function(){try{setTimeout(scSync,2500)}catch(e){}try{var n=0,iv=setInterval(function(){tmHook();if(TMH||++n>40)clearInterval(iv)},250)}catch(e){}})})}
 /* زرار «توقع وخد رتبة» في صفحة الماتش، بنفس شكل زرار «أين أشاهد» */
 var ctaSt=document.createElement('style');
 ctaSt.textContent='.pdcta{margin:12px 0 0}.pdcta>button{width:100%;padding:11px;border:1px solid var(--g);background:var(--g);color:#fff;font-weight:800;font-size:14px;border-radius:0;cursor:pointer}';
