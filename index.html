@@ -571,6 +571,21 @@ main{padding:18px 20px 28px}
 .sql{grid-area:l;align-self:start;font-size:16px}
 .sqi.no b{font-size:24px}.sqi:not(.no) b{display:none}
 .sqwrap{gap:20px}
+/* v13: squad as compact rows - number, photo, name, position on one line */
+.sqsec{display:block!important;overflow:hidden}
+.sqlab{display:block!important;background:transparent!important;color:var(--mut)!important;padding:9px 12px!important;border-bottom:1px solid var(--line);flex:none!important}
+.sqlab span{writing-mode:horizontal-tb!important;transform:none!important;font-size:12.5px!important;font-weight:800;color:var(--mut)}
+.sqgrid{display:block!important}
+.sqt{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;width:100%;text-align:right;padding:7px 12px!important;border:0!important;border-bottom:1px solid var(--line)}
+.sqsec .sqt:last-child{border-bottom:0!important}
+.sqn{flex:0 0 24px;font-size:12px;font-weight:800;color:var(--mut);text-align:center;font-style:normal}
+.sqi{width:34px!important;height:34px!important;flex:0 0 34px;aspect-ratio:auto!important;border-radius:50%}
+.sqi.no b{font-size:12px!important;bottom:auto!important;top:50%!important;transform:translateY(-50%)!important;left:0!important;right:0!important}
+.sqnm{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:5px;overflow:hidden}
+.sqf,.sql{display:inline!important;font-size:13.5px!important;font-weight:700;color:var(--text);margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0!important}
+.sqpos{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--mut)}
+.sqg{margin:0!important;flex:0 0 auto;justify-content:flex-end}
+.sqg i{display:none}
 </style><style>header .wt{display:none!important}header .mk{width:42px;height:42px}</style><link rel="stylesheet" href="skin.css?v=29">
 </head>
 <body>
@@ -2064,7 +2079,7 @@ function sqTile(a,tname,slug){
   const ph=hs?'<img src="'+hs+'"'+(pl&&hs0?' data-alt="'+esc(hs0)+'"':'')+' alt="" loading="lazy" onerror="window._phErr(this)">':SIL+(lg?'<img class="sqc" src="'+esc(lg)+'" alt="">':'');
   const flag=a.flag&&a.flag.href?'<img class="fl" src="'+a.flag.href+'" alt="'+esc(a.flag.alt||'')+'" title="'+esc(a.flag.alt||'')+'" loading="lazy">':'';
   const at=' data-p="'+esc(a.id||'')+'" data-s="'+esc(slug||'')+'" data-n="'+esc(nm)+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&a.position.abbreviation)||'')+'" data-age="'+esc(a.age||'')+'" data-fl="'+esc((a.flag&&a.flag.href)||'')+'" data-hs="'+esc(hs||'')+'" data-t="'+esc(tname||'')+'"';
-  return '<button class="sqt"'+at+'><span class="sqi'+(hs?'':' no')+'" data-i="'+esc(ini)+'"><b class="n">'+esc(a.jersey||'')+'</b>'+ph+'</span><span class="sqf">'+(f?bdi(f):'&nbsp;')+'</span><span class="sql">'+bdi(l)+'</span><span class="sqg">'+flag+'<i class="n">'+(a.age?esc(a.age):'')+'</i></span></button>';
+  return '<button class="sqt"'+at+'><b class="sqn n">'+esc(a.jersey||'')+'</b><span class="sqi'+(hs?'':' no')+'" data-i="'+esc(ini)+'"><b class="n">'+esc(a.jersey||'')+'</b>'+ph+'</span><span class="sqnm"><span class="sqf">'+(f?bdi(f):'')+'</span><span class="sql">'+bdi(l)+'</span></span><span class="sqpos">'+esc(posAr((a.position&&a.position.abbreviation)||'','')||'')+'</span><span class="sqg">'+flag+'</span></button>';
 }
 function squadHTML(d,tname,slug){
   const ath=(d&&d.athletes)||[];
@@ -2201,13 +2216,15 @@ function drawPlayer(){
     h+=known?'<button class="ptm" data-t="'+esc(teamAr)+'">'+crest(teamAr)+'<b>'+esc(teamAr)+'</b><span class="go">صفحة الفريق ›</span></button>'
       :'<div class="ptm">'+(teamEn?crestEn(teamEn):'')+'<b>'+esc(teamAr)+'</b></div>';
   }
-  const tiles=[];
+  const tiles=[];let realVals=0;
   (isGK?PST_GK:PST).forEach(p=>{
     const v=st[p[0]];if(v==null||v==='')return;
+    if(parseFloat(String(v).replace('%',''))>0)realVals++;
     let dv=v;
     if(p[0]==='passPct'){const n=parseFloat(v);if(!isNaN(n))dv=(n<=1?Math.round(n*100):Math.round(n))+'%'}
     tiles.push('<div class="pstat"><b class="n">'+esc(dv)+'</b><span>'+p[1]+'</span></div>');
   });
+  if(tiles.length&&!realVals)tiles.length=0;
   const seas=(c.a&&c.a.season&&(c.a.season.abbreviation||c.a.season.year))||'';
   if(tiles.length){
     h+='<div class="sect">إحصاءات الموسم'+(seas?' <span class="tag2">'+esc(String(seas))+'</span>':'')+'</div><div class="pgrid">'+tiles.join('')+'</div>';
