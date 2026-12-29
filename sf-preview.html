@@ -70,9 +70,9 @@ a{color:inherit;text-decoration:none}
 .ev.away{flex-direction:row-reverse;text-align:left}
 .pitch{position:relative;background:#25402e;border-radius:8px;padding:14px 6px;margin-bottom:8px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between}
 .pline{display:flex;justify-content:center;align-items:flex-start;gap:0}
-.pdot{display:flex;flex-direction:column;align-items:center;gap:3px;width:52px;flex:0 0 52px}
+.pdot{display:flex;flex-direction:column;align-items:center;gap:3px;width:56px;flex:0 0 56px}
 .pdot i{width:24px;height:24px;border-radius:50%;background:#eef1f3;color:#16181b;font-style:normal;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;direction:ltr}
-.pdot span{display:block;width:52px;font-size:9px;color:#e3e9e4;text-align:center;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdot span{display:block;width:56px;font-size:9px;color:#e3e9e4;text-align:center;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
 .pitch .half{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.18)}
 .stt{margin-bottom:11px}
 .stt .lab{display:flex;justify-content:space-between;font-size:11.5px;color:#d6dade;margin-bottom:4px}
@@ -211,7 +211,7 @@ function pitch(s,f){
   if(/^(L|R|C)?(A?M|DM|AM)/.test(pos)||pos.indexOf('M')>=0)return 'MID';
   return 'FWD'}
  function group(list){var g={GK:[],DEF:[],MID:[],FWD:[]};list.forEach(function(p){g[bucket(p.pos)].push(p)});return g}
- function line(list){if(!list.length)return '';return '<div class="pline">'+list.slice(0,5).map(function(p){return '<div class="pdot"><i>'+esc(p.pos||'')+'</i><span>'+esc(p.n)+'</span></div>'}).join('')+'</div>'}
+ function line(list){if(!list.length)return '';return '<div class="pline">'+list.slice(0,5).map(function(p){var nm=String(p.n||'').trim();var parts=nm.split(/\s+/);if(parts.length>1)nm=parts[parts.length-1];return '<div class="pdot"><i>'+esc(p.pos||'')+'</i><span>'+esc(nm)+'</span></div>'}).join('')+'</div>'}
  var a=group(side(rs[0])),b=group(side(rs[1]));
  var out='<div class="pitch"><div class="half"></div>';
  out+=line(b.FWD)+line(b.MID)+line(b.DEF)+line(b.GK);
