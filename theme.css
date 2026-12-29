@@ -145,3 +145,12 @@ html{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 html body #main,html body main,html body #app,html body .wrap,html body .shell,html body .page,html body #views,html body .views{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 html body #upd{margin-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 html body .view{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+/* #hm-fav rows: skin.css sets #hm-fav .fr white with !important, so this needs the same id specificity */
+html body #hm-fav .fr{background:#1f2126!important;border:1px solid #ff6b00!important;border-right:3px solid #ff6b00!important;color:#fff!important;border-radius:14px!important}
+html body #hm-fav .fr:hover,html body #hm-fav .fr:focus,html body #hm-fav .fr:active{background:#2b2e34!important;color:#fff!important;border-color:#ff8a33!important}
+html body #hm-fav .fr .fn{color:#fff!important}
+html body #hm-fav .fr .fn small{color:#9aa0a6!important}
+html body #hm-fav .fr .fp{background:#24262b!important;color:#fff!important;border:1px solid #2c2f35!important}
+html body #hm-fav .fr .fp small{color:#9aa0a6!important}
+html body #hm-fav .fr .fk{color:#ff6b00!important}
+html body #hm-fav .fe{background:#1f2126!important;border:1px dashed #2c2f35!important;color:#9aa0a6!important}
