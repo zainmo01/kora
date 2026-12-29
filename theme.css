@@ -126,3 +126,6 @@ html body .sk,html body .skel,html body .empty,html body .ld,html body .loading{
 /* one type scale */
 html body{font-size:14px!important}
 html body header .top b,html body header .top span{font-size:12px!important}
+/* account chip (#pd-hb): compact, one line, no orange fill */
+html body #pd-hb{background:#24262b!important;color:#fff!important;border:1px solid #2c2f35!important;border-radius:16px!important;font:700 12px/1 inherit!important;padding:0 10px!important;height:32px!important;max-width:120px!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin-inline-start:8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body #pd-hb:hover,html body #pd-hb:focus,html body #pd-hb:active{background:#2b2e34!important;color:#ff6b00!important;border-color:#ff6b00!important}
