@@ -70,7 +70,7 @@ main{padding:14px 16px 28px}
 .card .m{border-right:0!important}
 .m{padding:15px 16px;border-bottom:1px solid var(--line)}
 .m:last-child{border-bottom:0}
-.m:active{background:#f4f1e9}
+.m:active{background:#2b2e34}
 .mid .t{color:var(--ink);font-size:15.5px;font-weight:800}
 .mid .sc{color:var(--ink);font-size:18px;font-weight:800}
 .mid .st{color:var(--mut);font-size:11.5px;font-weight:700}
@@ -137,7 +137,7 @@ main{padding:14px 16px 28px}
 .search{background:#1f2126;border:0;border-radius:var(--pill);padding:11px 16px}
 .grid{gap:10px}
 .g{background:#1f2126;border:0;border-radius:var(--rad2);padding:14px 8px;font-weight:700}
-.g:active{background:#f4f1e9}
+.g:active{background:#2b2e34}
 .tw{background:#1f2126;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
 table{font-size:14px}
 th{color:var(--mut);font-size:12px;font-weight:700;border-bottom:1px solid var(--line);background:var(--bg)}
@@ -146,10 +146,10 @@ td.pt{font-weight:800;color:var(--ink)}
 tr.z1 td.rk{border-right-color:var(--lime);color:var(--ink)}
 tr.z2 td.rk{border-right-color:#cfd8e3;color:var(--mut)}
 tr.z3 td.rk{border-right-color:#e6dcc9;color:var(--mut)}
-tr.tmrow:active{background:#f4f1e9}
+tr.tmrow:active{background:#2b2e34}
 .lgd{color:var(--mut)}
 .nw{background:#1f2126;border:0;border-radius:var(--rad2);padding:15px;margin-bottom:9px}
-.nw:active{background:#f4f1e9}
+.nw:active{background:#2b2e34}
 .nw .tt{font-size:15.5px;font-weight:700;color:var(--ink)}
 .nw .tn2{color:var(--ink);font-weight:800}
 .tag{background:var(--chip)!important;color:#41505f!important;border-radius:var(--pill);font-weight:800;padding:2px 9px}
@@ -163,7 +163,7 @@ tr.tmrow:active{background:#f4f1e9}
 .thead{background:#1f2126;border:0;border-radius:var(--rad);padding:20px 16px}
 .stat,.pstat,.stc,.qcard,.ptm,.phead,.lu,.sqsec,.note{background:#1f2126;border:0;border-radius:var(--rad2)}
 .qcard{border-right:0;box-shadow:inset -3px 0 0 var(--lime)}
-.qcard:active,.stc:active,.sr:active,.sqt:active,.sqr:active,.ptm:active,.phead:active{background:#f4f1e9}
+.qcard:active,.stc:active,.sr:active,.sqt:active,.sqr:active,.ptm:active,.phead:active{background:#2b2e34}
 .sqsec{overflow:hidden}
 .sqlab{background:#24262b}
 .sqi{background:var(--chip)}
@@ -233,8 +233,8 @@ tr.tmrow:active{background:#f4f1e9}
 /* ---------- states ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(hover:hover) and (pointer:fine){
- .m:hover,.g:hover,.nw:hover,.tmrow:hover,.stc:hover,.qcard:hover{background:#f4f1e9}
- .pill:hover,.dt:hover,.mtab:hover,.chip:hover{background:#efece3}
+ .m:hover,.g:hover,.nw:hover,.tmrow:hover,.stc:hover,.qcard:hover{background:#2b2e34}
+ .pill:hover,.dt:hover,.mtab:hover,.chip:hover{background:#2f3238}
  .pill.on:hover,.mtab.on:hover,.dt.on:hover{background:#24262b}
 }
 
