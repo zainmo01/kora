@@ -129,3 +129,14 @@ html body header .top b,html body header .top span{font-size:12px!important}
 /* account chip (#pd-hb): compact, one line, no orange fill */
 html body #pd-hb{background:#24262b!important;color:#fff!important;border:1px solid #2c2f35!important;border-radius:16px!important;font:700 12px/1 inherit!important;padding:0 10px!important;height:32px!important;max-width:120px!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin-inline-start:8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
 html body #pd-hb:hover,html body #pd-hb:focus,html body #pd-hb:active{background:#2b2e34!important;color:#ff6b00!important;border-color:#ff6b00!important}
+/* "ترتيب فرقي" teaser rows (favst.js): dark surface, orange border kept, white numbers */
+html body button.fr{background:#1f2126!important;border:1px solid #ff6b00!important;color:#fff!important;border-radius:14px!important}
+html body button.fr:hover,html body button.fr:focus,html body button.fr:active{background:#2b2e34!important;color:#fff!important;border-color:#ff8a33!important}
+html body .fr .fn{color:#fff!important}
+html body .fr .fn small{color:#9aa0a6!important}
+html body .fr .fp{background:#24262b!important;color:#fff!important;border:1px solid #2c2f35!important}
+html body .fr .fp small{color:#9aa0a6!important}
+html body .fh,html body .fk{color:#9aa0a6!important}
+/* nothing hides under the fixed bottom bar */
+html body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+html body #main,html body main,html body .view{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
