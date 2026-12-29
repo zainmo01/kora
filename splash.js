@@ -4,14 +4,14 @@
  try{
   if(!d.getElementById('hs-boot')){
    var b=d.createElement('style');b.id='hs-boot';
-   b.textContent='html{background:#f7f4ef;scrollbar-gutter:stable}html.hs-lock{overflow:hidden}';
+   b.textContent='html{background:#15171a;scrollbar-gutter:stable}html.hs-lock{overflow:hidden}';
    (d.head||doc).appendChild(b);
   }
  }catch(e){}
  try{var o=d.getElementById('rs');if(o&&o.parentNode)o.parentNode.removeChild(o)}catch(e){}
  try{var s0=d.getElementById('splash');if(s0&&s0.parentNode)s0.parentNode.removeChild(s0)}catch(e){}
  if(d.getElementById('hs'))return;
- var CSS='#hs{position:fixed;inset:0;z-index:2147483000;background:#f7f4ef;display:flex;align-items:center;justify-content:center;'
+ var CSS='#hs{position:fixed;inset:0;z-index:2147483000;background:#15171a;display:flex;align-items:center;justify-content:center;'
   +'opacity:1;contain:paint;will-change:opacity;transition:opacity .28s ease-in}'
   +'#hs.o{opacity:0;pointer-events:none}'
   +'#hs .hin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:14px;'
@@ -22,16 +22,16 @@
   +'#hs .hlogo{width:136px;height:136px;display:block;overflow:visible}'
   +'#hs .hwm{font-size:27px;font-weight:900;color:#1e2530;line-height:1;letter-spacing:.5px;font-family:inherit}'
   +'#hs .hsub{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8d95a3;margin-top:-6px}'
-  +'#hs .hld{width:66px;height:6px;border-radius:999px;background:#e9e3d6;overflow:hidden}'
-  +'#hs .hld i{display:block;height:100%;width:42%;border-radius:999px;background:#e3f551;animation:hsl 1.15s ease-in-out infinite}'
+  +'#hs .hld{width:66px;height:6px;border-radius:999px;background:#2c2f35;overflow:hidden}'
+  +'#hs .hld i{display:block;height:100%;width:42%;border-radius:999px;background:#ff6b00;animation:hsl 1.15s ease-in-out infinite}'
   +'@keyframes hsl{0%{transform:translateX(-105%)}100%{transform:translateX(255%)}}'
   +'@media(prefers-reduced-motion:reduce){#hs .hin{transform:none;transition:opacity .2s}'
   +'#hs .hld i{animation:none;width:100%}}';
  var MARK='<svg class="hlogo" viewBox="0 0 192 192" aria-hidden="true">'
   +'<circle cx="96" cy="96" r="96" fill="#1e2530"/>'
-  +'<path d="M96 37.5 C99.75 59.25 109.5 69.75 131.25 73.5 C109.5 77.25 99.75 87.75 96 109.5 C92.25 87.75 82.5 77.25 60.75 73.5 C82.5 69.75 92.25 59.25 96 37.5 Z" fill="#e3f551"/>'
-  +'<path d="M47.25 133.5 Q96 117.75 144.75 133.5" fill="none" stroke="#e3f551" stroke-width="10.5" stroke-linecap="round"/>'
-  +'<path d="M59.25 160.5 Q96 145.5 132.75 160.5" fill="none" stroke="#e3f551" stroke-width="10.5" stroke-linecap="round"/>'
+  +'<path d="M96 37.5 C99.75 59.25 109.5 69.75 131.25 73.5 C109.5 77.25 99.75 87.75 96 109.5 C92.25 87.75 82.5 77.25 60.75 73.5 C82.5 69.75 92.25 59.25 96 37.5 Z" fill="#ff6b00"/>'
+  +'<path d="M47.25 133.5 Q96 117.75 144.75 133.5" fill="none" stroke="#ff6b00" stroke-width="10.5" stroke-linecap="round"/>'
+  +'<path d="M59.25 160.5 Q96 145.5 132.75 160.5" fill="none" stroke="#ff6b00" stroke-width="10.5" stroke-linecap="round"/>'
   +'</svg>';
  var e=d.createElement('div');e.id='hs';
  e.innerHTML='<style>'+CSS+'</style><div class="hin">'+MARK+'<div class="hwm">هتاف</div><div class="hsub">Hitaf</div><div class="hld"><i></i></div></div>';
