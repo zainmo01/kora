@@ -106,7 +106,7 @@ function dd(t){return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Afric
 function logo(name){var t=(D.teams||{})[name];return t&&t.logo?SB+t.logo:''}
 function img(name){var l=logo(name);return l?'<img src="'+l+'" alt="" loading="lazy">':'<span style="width:17px;height:17px;border-radius:50%;background:#3a3e45;display:inline-block"></span>'}
 function all(){var a=[];ORDER.forEach(function(k){((D.leagues[k]||{}).matches||[]).forEach(function(m){a.push({lg:k,m:m,mid:k+'_'+m.date+'_'+m.home})})});return a}
-function days(n){var out=[],now=new Date();for(var i=-1;i<n;i++){var d=new Date(now.getTime()+i*864e5);out.push({k:tz(d),d:d})}return out}
+function days(a,b){var out=[],now=new Date();for(var i=a;i<=b;i++){var d=new Date(now.getTime()+i*864e5);out.push({k:tz(d),d:d})}return out}
 function rowsFor(k){return all().filter(function(x){return x.lg===k&&tz(new Date(x.m.date))===day}).sort(function(a,b){return new Date(a.m.date)-new Date(b.m.date)})}
 function isFav(mid){return !!FAV[mid]}
 function toggleFav(mid,e){if(e)e.stopPropagation();FAV[mid]=!FAV[mid];if(!FAV[mid])delete FAV[mid];try{localStorage.setItem('sf_fav',JSON.stringify(FAV))}catch(e){}render()}
@@ -121,7 +121,7 @@ function rowHtml(x){
   '<button class="star '+(isFav(x.mid)?'on':'')+'" data-fav="'+esc(x.mid)+'">'+(isFav(x.mid)?'★':'☆')+'</button></div>';
 }
 function home(){
- var ds=days(8);if(!day)day=ds[1].k;
+ var ds=days(-7,3);if(!day)day=tz(new Date());
  var lgStrip=ORDER.map(function(k){return '<button class="lgchip" data-lg="'+k+'"><span class="lgdot">'+SH[k]+'</span>'+esc(LN[k].replace('الدوري ','').replace('دوري ',''))+'</button>'}).join('');
  var dateStrip=ds.map(function(x){return '<button class="date '+(x.k===day?'on':'')+'" data-day="'+x.k+'">'+wd(x.d)+'<b>'+dd(x.d)+'</b></button>'}).join('');
  var body='';
