@@ -60,21 +60,23 @@ function cols(h,a){
  if(dist(hc,ac)<120&&a&&okc(a.alternateColor))ac=a.alternateColor;
  return [hc,ac]}
 function lbl(a){return arName((a.athlete&&(a.athlete.shortName||a.athlete.displayName))||'')}
-function dots(L,col,away){
+function pat(a,slug,teamAr){var id=a&&a.athlete&&a.athlete.id;if(!id)return '';
+ return ' data-p="'+esc(id)+'" data-s="'+esc(slug||'')+'" data-n="'+esc((a.athlete&&(a.athlete.shortName||a.athlete.displayName))||'')+'" data-j="'+esc(a.jersey||'')+'" data-pos="'+esc((a.position&&(a.position.abbreviation||a.position.name))||'')+'" data-tm="'+esc(teamAr||'')+'"'}
+function dots(L,col,away,slug,teamAr){
  var h='',n=L.length;
  L.forEach(function(line,li){
   var y=away?(8+li*(33/(n-1))):(92-li*(33/(n-1)));
   line.forEach(function(a,k){
    var x=(k+1)/(line.length+1)*100;if(away)x=100-x;
-   h+='<div class="kpp" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%"><b class="n" style="background:#'+col+';color:'+txt(col)+'">'+esc(a.jersey||'')+'</b><span>'+esc(lbl(a))+'</span></div>'})});
+   h+='<div class="kpp plr"'+pat(a,slug,teamAr)+' style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%"><b class="n" style="background:#'+col+';color:'+txt(col)+'">'+esc(a.jersey||'')+'</b><span>'+esc(lbl(a))+'</span></div>'})});
  return h}
 function hd(r){return '<div class="kph">'+crestEn(r.team&&r.team.displayName)+'<b>'+esc(arTeam(r.team&&r.team.displayName))+'</b><i class="n" dir="ltr">'+esc(r.formation||'')+'</i></div>'}
-function subRow(a){
+function subRow(a,slug,teamAr){
  var pos=(a.position&&(a.position.abbreviation||a.position.name))||'';
  if(/^SUB$/i.test(pos))pos='';
- return '<div class="lurow"><span class="jn n">'+esc(a.jersey||'')+'</span><span class="ln">'+esc(arName((a.athlete&&(a.athlete.shortName||a.athlete.displayName))||''))+'</span><span class="lp">'+esc(pos)+'</span></div>'}
-function subs(r){var s=(r.roster||[]).filter(function(a){return !a.starter});if(!s.length)return '';
- return '<div class="lub">بدلاء · '+esc(arTeam(r.team&&r.team.displayName))+'</div><div class="lus">'+s.map(subRow).join('')+'</div>'}
+ return '<div class="lurow'+(a&&a.athlete&&a.athlete.id?' plr':'')+'"'+pat(a,slug,teamAr)+'><span class="jn n">'+esc(a.jersey||'')+'</span><span class="ln">'+esc(arName((a.athlete&&(a.athlete.shortName||a.athlete.displayName))||''))+'</span><span class="lp">'+esc(pos)+'</span></div>'}
+function subs(r,slug,teamAr){var s=(r.roster||[]).filter(function(a){return !a.starter});if(!s.length)return '';
+ return '<div class="lub">بدلاء · '+esc(arTeam(r.team&&r.team.displayName))+'</div><div class="lus">'+s.map(function(a){return subRow(a,slug,teamAr)}).join('')+'</div>'}
 var WAIT='<div class="kpw"><b>التشكيل لسه ما نزلش</b>بيطلع عادةً قبل الماتش بساعة تقريباً، وهنحدّث الصفحة لوحدها أول ما يتنشر.</div>';
 window.linePanel=function(m,s){
  try{
@@ -85,13 +87,16 @@ window.linePanel=function(m,s){
   if(!Lh)home=null;if(!La)away=null;
   if(!home&&!away)return orig(m,s);
   var c=cols(home&&home.team,away&&away.team);
+  var slug=(typeof ESPN_SLUG!=='undefined'&&ESPN_SLUG[m.lg])||'';
+  var hAr=arTeam(home&&home.team&&home.team.displayName)||m.home_ar||'';
+  var aAr=arTeam(away&&away.team&&away.team.displayName)||m.away_ar||'';
   var out='<div class="kp">';
   out+=away?hd(away):'<div class="kph"><b>'+esc(m.away_ar||'')+'</b></div>';
-  out+='<div class="kpit"><div class="kpl"></div><div class="kpc"></div>'+(away?dots(La,c[1],true):'')+(home?dots(Lh,c[0],false):'')+'</div>';
+  out+='<div class="kpit"><div class="kpl"></div><div class="kpc"></div>'+(away?dots(La,c[1],true,slug,aAr):'')+(home?dots(Lh,c[0],false,slug,hAr):'')+'</div>';
   out+=home?hd(home):'<div class="kph"><b>'+esc(m.home_ar||'')+'</b></div>';
   out+='</div>';
   if(!home||!away)out+='<div class="kpw"><b>تشكيل '+esc(home?(m.away_ar||''):(m.home_ar||''))+' لسه ما نزلش</b>هنحدّث الصفحة لوحدها أول ما يتنشر.</div>';
-  out+=(away?subs(away):'')+(home?subs(home):'');
+  out+=(away?subs(away,slug,aAr):'')+(home?subs(home,slug,hAr):'');
   return out
  }catch(e){return orig(m,s)}
 };
