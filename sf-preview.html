@@ -68,11 +68,11 @@ a{color:inherit;text-decoration:none}
 .ev .who{flex:1;min-width:0}
 .ev .who small{display:block;color:var(--mut);font-size:10.5px;margin-top:2px}
 .ev.away{flex-direction:row-reverse;text-align:left}
-.pitch{position:relative;background:#25402e;border-radius:8px;padding:10px;margin-bottom:12px}
-.pline{display:flex;justify-content:space-around;align-items:center;margin:6px 0}
-.pdot{display:flex;flex-direction:column;align-items:center;gap:3px;width:46px}
-.pdot i{width:22px;height:22px;border-radius:50%;background:#e9ecef;color:#1b1d21;font-style:normal;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;direction:ltr}
-.pdot span{font-size:8.5px;color:#dfe5e0;text-align:center;line-height:1.1;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitch{position:relative;background:#25402e;border-radius:8px;padding:14px 6px;margin-bottom:8px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between}
+.pline{display:flex;justify-content:center;align-items:flex-start;gap:0}
+.pdot{display:flex;flex-direction:column;align-items:center;gap:3px;width:52px;flex:0 0 52px}
+.pdot i{width:24px;height:24px;border-radius:50%;background:#eef1f3;color:#16181b;font-style:normal;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;direction:ltr}
+.pdot span{font-size:9px;color:#e3e9e4;text-align:center;line-height:1.15;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pitch .half{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.18)}
 .stt{margin-bottom:11px}
 .stt .lab{display:flex;justify-content:space-between;font-size:11.5px;color:#d6dade;margin-bottom:4px}
@@ -189,7 +189,7 @@ function summary(f){
  var h='<div class="card"><div class="h">الأحداث</div>';
  if(!ev.length)h+='<div class="note">مفيش أحداث مسجلة للماتش ده</div>';
  else h+=ev.map(function(e){
-  var ic=e.type==='goal'||e.type==='pen'||e.type==='og'?'⚽':e.type==='red'?'🟥':'🟨';
+  var ic=(e.type==='goal'||e.type==='pen'||e.type==='og')?'<i style="width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block"></i>':e.type==='red'?'<i style="width:8px;height:11px;background:#e5484d;display:inline-block"></i>':'<i style="width:8px;height:11px;background:#f5c518;display:inline-block"></i>';
   var lab=e.type==='pen'?'ضربة جزاء':e.type==='og'?'هدف عكسي':e.type==='red'?'كارت أحمر':e.type==='yellow'?'كارت أصفر':'هدف';
   return '<div class="ev '+(e.side==='away'?'away':'')+'"><div class="mn">'+esc(e.min||'')+'</div><div>'+ic+'</div><div class="who"><b>'+esc(e.player||'')+'</b><small>'+lab+(e.assist?' · صناعة '+esc(e.assist):'')+'</small></div></div>'}).join('');
  h+='</div><div class="card"><div class="h">معلومات الماتش</div>'+
@@ -201,17 +201,22 @@ function summary(f){
 function pitch(s,f){
  var rs=s.rosters||[];if(rs.length<2)return '<div class="note">التشكيل مش متاح للماتش ده</div>';
  function side(r){
-  var arr=(r.roster||[]).filter(function(p){return p.starter}).map(function(p){var a=p.athlete||{};return{n:a.shortName||a.displayName||'',pos:(p.position&&p.position.abbreviation)||''}});
-  if(!arr.length)arr=(r.roster||[]).slice(0,11).map(function(p){var a=p.athlete||{};return{n:a.shortName||a.displayName||'',pos:(p.position&&p.position.abbreviation)||''}});
+  var arr=(r.roster||[]).filter(function(p){return p.starter}).map(function(p){var a=p.athlete||{};return{n:a.shortName||a.displayName||'',pos:((p.position&&p.position.abbreviation)||'').toUpperCase()}});
+  if(!arr.length)arr=(r.roster||[]).slice(0,11).map(function(p){var a=p.athlete||{};return{n:a.shortName||a.displayName||'',pos:((p.position&&p.position.abbreviation)||'').toUpperCase()}});
   return arr}
- var home=side(rs[0]),away=side(rs[1]);
- function line(list){return '<div class="pline">'+list.map(function(p){return '<div class="pdot"><i>'+(p.pos||'')+'</i><span>'+esc(p.n)+'</span></div>'}).join('')+'</div>'}
- function group(list){var g={GK:[],DEF:[],MID:[],FWD:[]};list.forEach(function(p){var x=(p.pos||'').toUpperCase();if(x==='G'||x==='GK')g.GK.push(p);else if(x.indexOf('D')===0||x==='CB'||x==='LB'||x==='RB')g.DEF.push(p);else if(x.indexOf('M')===0||x==='CDM'||x==='CM'||x==='CAM')g.MID.push(p);else g.FWD.push(p)});return g}
- var gh=group(home),ga=group(away);
+ function bucket(pos){
+  if(!pos)return 'MID';
+  if(pos==='G'||pos==='GK')return 'GK';
+  if(/^(L|R|C)?B/.test(pos)||pos.indexOf('CD-')===0||pos==='CB'||pos==='LB'||pos==='RB'||pos==='LCB'||pos==='RCB')return 'DEF';
+  if(/^(L|R|C)?(A?M|DM|AM)/.test(pos)||pos.indexOf('M')>=0)return 'MID';
+  return 'FWD'}
+ function group(list){var g={GK:[],DEF:[],MID:[],FWD:[]};list.forEach(function(p){g[bucket(p.pos)].push(p)});return g}
+ function line(list){if(!list.length)return '';return '<div class="pline">'+list.slice(0,5).map(function(p){return '<div class="pdot"><i>'+esc(p.pos||'')+'</i><span>'+esc(p.n)+'</span></div>'}).join('')+'</div>'}
+ var a=group(side(rs[0])),b=group(side(rs[1]));
  var out='<div class="pitch"><div class="half"></div>';
- out+=line(gh.FWD)+line(gh.MID)+line(gh.DEF)+line(gh.GK);
- out+='<div style="height:6px"></div>';
- out+=line(ga.GK)+line(ga.DEF)+line(ga.MID)+line(ga.FWD);
+ out+=line(b.FWD)+line(b.MID)+line(b.DEF)+line(b.GK);
+ out+='<div style="height:4px"></div>';
+ out+=line(a.GK)+line(a.DEF)+line(a.MID)+line(a.FWD);
  out+='</div><div class="note">المراكز مرسومة من مركز اللاعب، مفيش إحداثيات ملعب في الداتا</div>';
  return out;
 }
