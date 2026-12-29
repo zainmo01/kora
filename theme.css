@@ -103,3 +103,7 @@ html body .bx small,html body .bx .sub,html body .bx .note{color:#9aa0a6!importa
 html body .pd .bx{background:#1f2126!important;border:1px solid #2c2f35!important;color:#fff!important;border-radius:14px!important}
 html body .pd .bx .so{color:#9aa0a6!important}
 html body .pd .bx button,html body .pd .bx .go{background:#ff6b00!important;color:#fff!important;border:0!important}
+html body button.on,html body .tabs button.on{background:#24262b!important;color:#ff6b00!important;border:1px solid #ff6b00!important;box-shadow:none!important}
+html body button.on:hover,html body button.on:focus,html body button.on:focus-visible,html body button.on:active{background:#2b2e34!important;color:#ff8a33!important;border-color:#ff8a33!important;outline:none!important}
+html body button:not(.on):hover{background:#2b2e34!important;color:#fff!important}
+html body input:focus,html body select:focus,html body textarea:focus{outline:1px solid #ff6b00!important;border-color:#ff6b00!important}
