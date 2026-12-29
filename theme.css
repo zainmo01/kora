@@ -140,3 +140,8 @@ html body .fh,html body .fk{color:#9aa0a6!important}
 /* nothing hides under the fixed bottom bar */
 html body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 html body #main,html body main,html body .view{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+/* keep the last row clear of the fixed tab bar on every scroll container */
+html{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+html body #main,html body main,html body #app,html body .wrap,html body .shell,html body .page,html body #views,html body .views{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+html body #upd{margin-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+html body .view{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
