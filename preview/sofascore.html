@@ -120,6 +120,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
 .fx .s{font-weight:700;font-variant-numeric:tabular-nums}
 
 
+.lnR{display:none}
 @media (min-width:900px){
   #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;padding:0 28px;align-items:start}
   #app>.back,#app>.tabs,#app>.lg-h{grid-column:1/-1}
@@ -127,6 +128,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
   #app>#pane{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
   body[data-view="player"] #app>.mp-h{grid-column:1}
   body[data-view="player"] #app>#pane{grid-column:2;display:block}
+  #mp{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
+  #mp>.mp-h,#mp>.tabs{grid-column:1/-1}
+  #mp>#pane{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
+  #mp>#pane>.wide{grid-column:1/-1}
+  body[data-view="hub"] #app>.mp-h{grid-column:1/-1}
+  .lnR{display:block}
   .sec{min-width:0}
   .sec:has(.tb){grid-column:1/-1}
   .kv,.line{max-width:none}
@@ -303,17 +310,17 @@ async function loadMatch(id,slug){
   if(h2hHTML)tabs.push(['h2','المواجهات']);
 
   const panes={
-    ov:`<div class="sec"><h3>تفاصيل</h3>
+    ov:`<div class="ovL"><div class="sec"><h3>تفاصيل</h3>
       <div class="kv"><span class="k">البطولة</span><span class="v">${esc(lg.n)}</span></div>
       ${venue?`<div class="kv"><span class="k">الملعب</span><span class="v">${esc(venue)}</span></div>`:''}
       <div class="kv"><span class="k">التوقيت</span><span class="v">${esc(dlong(new Date(comp.date))+' في '+t12(new Date(comp.date)))}</span></div>
     </div>
     ${statKeys.length?`<div class="sec"><h3>أرقام المباراة</h3>${statKeys.slice(0,5).map(k=>statRow(statNames[k],h[k],aw[k])).join('')}</div>`:''}
-    ${predCard()}`,
-    ln:lineupHTML,
-    st:statKeys.length?`<div class="sec"><h3>أرقام المباراة</h3>${statKeys.map(k=>statRow(statNames[k],h[k],aw[k])).join('')}</div>`:'<div class="load">لا توجد إحصائيات لهذه المباراة.</div>',
-    ev:`<div class="sec">${eventsHTML}</div>`,
-    h2:`<div class="sec"><h3>آخر المواجهات</h3>${h2hHTML}</div>`
+    </div><div class="ovR">${predCard()}</div>`,
+    ln:`<div class="lnL">${lineupHTML}</div><div class="lnR"><div class="sec"><h3>الأحداث</h3>${eventsHTML}</div></div>`,
+    st:statKeys.length?`<div class="wide"><div class="sec"><h3>أرقام المباراة</h3>${statKeys.map(k=>statRow(statNames[k],h[k],aw[k])).join('')}</div></div>`:'<div class="load">لا توجد إحصائيات لهذه المباراة.</div>',
+    ev:`<div class="wide"><div class="sec">${eventsHTML}</div></div>`,
+    h2:`<div class="wide"><div class="sec"><h3>آخر المواجهات</h3>${h2hHTML}</div></div>`
   };
 
   app.innerHTML=`
