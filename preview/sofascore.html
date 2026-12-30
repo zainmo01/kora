@@ -351,7 +351,7 @@ async function loadComp(slug){
     const sc=await (await fetch(`${API}${slug}/scoreboard?dates=${dayOff(0)}`)).json();
     fx=(sc.events||[]).map(e=>{
       const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');
-      return {id:e.id,st:c.status.type.state,time:c.status.type.shortDetail||t12(new Date(e.date)),h,aw:a};
+      return {id:e.id,st:c.status.type.state,time:c.status.type.state==='pre'?t12(new Date(e.date)):(c.status.type.shortDetail||''),h,aw:a};
     });
   }catch(e){}
 
