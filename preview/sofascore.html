@@ -258,7 +258,7 @@ async function loadMatch(id,slug){
 
   const lineupHTML=rosters.length?rosters.map(r=>{
     const t=r.team, starters=(r.roster||[]).filter(p=>p.starter), subs=(r.roster||[]).filter(p=>!p.starter);
-    const line=p=>`<div class="line"><span class="no">${esc(p.jersey||(p.athlete&&p.athlete.jersey)||'')}</span>
+    const line=p=>`<div class="line" data-p="${esc(p.athlete&&p.athlete.id||'')}" data-n="${esc(p.athlete?p.athlete.displayName:'')}" data-j="${esc(p.jersey||(p.athlete&&p.athlete.jersey)||'')}" data-ps="${esc(p.position?p.position.abbreviation:'')}" data-t="${esc(t.id||'')}"><span class="no">${esc(p.jersey||(p.athlete&&p.athlete.jersey)||'')}</span>
       <span class="pn">${esc(p.athlete?p.athlete.displayName:'')}</span>
       <span class="ps">${esc(p.position?p.position.abbreviation:'')}</span></div>`;
     return `<div class="sec"><h3>${esc(nm(t))}</h3>${starters.map(line).join('')}
@@ -310,10 +310,12 @@ async function loadMatch(id,slug){
     <div id="pane">${panes.ov}</div>
   </div>`;
   wirePred();
+  app.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{if(l.dataset.p)location.hash='p='+l.dataset.p+'&l='+slug+'&t='+l.dataset.t+'&n='+encodeURIComponent(l.dataset.n)+'&j='+encodeURIComponent(l.dataset.j)+'&ps='+encodeURIComponent(l.dataset.ps);});
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
     document.getElementById('pane').innerHTML=panes[t.dataset.t];
     wirePred();
+  app.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{if(l.dataset.p)location.hash='p='+l.dataset.p+'&l='+slug+'&t='+l.dataset.t+'&n='+encodeURIComponent(l.dataset.n)+'&j='+encodeURIComponent(l.dataset.j)+'&ps='+encodeURIComponent(l.dataset.ps);});
   });
 }
 
@@ -439,14 +441,100 @@ async function loadTeam(id,slug){
   const pane=document.getElementById('pane');
   const paneMatches=()=>`${next.length?`<div class="sec"><h3>الجاي</h3>${next.map(matchRow).join('')}</div>`:''}
     ${done.length?`<div class="sec"><h3>آخر النتايج</h3>${done.map(matchRow).join('')}</div>`:''}`;
-  const paneSquad=()=>squad.length?`<div class="sec"><h3>اللاعبين</h3>${squad.map(p=>`<div class="line"><span class="pn">${esc(p.n)}</span><span class="ps">${esc(POS[p.pos]||p.pos||'')}</span></div>`).join('')}</div>`:'<div class="load">لا توجد قائمة لاعبين لهذا الفريق.</div>';
+  const paneSquad=()=>squad.length?`<div class="sec"><h3>اللاعبين</h3>${squad.map(p=>`<div class="line" data-p="${esc(p.id)}" data-n="${esc(p.n)}"><span class="pn">${esc(p.n)}</span><span class="ps">${esc(POS[p.pos]||p.pos||'')}</span></div>`).join('')}</div>`:'<div class="load">لا توجد قائمة لاعبين لهذا الفريق.</div>';
   pane.innerHTML=paneMatches();
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
     pane.innerHTML=t.dataset.t==='sq'?paneSquad():paneMatches();
     pane.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+x.dataset.l;});
+    pane.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{location.hash='p='+l.dataset.p+'&l='+slug+'&t='+id+'&n='+encodeURIComponent(l.dataset.n);});
   });
   pane.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+x.dataset.l;});
+}
+
+
+const STAT_AR={appearances:'مباريات',minutes:'دقائق',starts:'أساسي',yellowCards:'إنذارات',redCards:'طرد',
+ foulsCommitted:'أخطاء',foulsSuffered:'أخطاء عليه',passPct:'دقة التمرير',duelsWon:'ثنائيات مكسوبة',touches:'لمسات',
+ totalGoals:'أهداف',goalAssists:'صناعة',totalShots:'تسديدات',shotsOnTarget:'على المرمى',shotPct:'دقة التسديد',
+ offsides:'تسلل',penaltyKickGoals:'أهداف ركلات',totalTackles:'تدخلات',interceptions:'اعتراضات',
+ effectiveClearance:'تشتيت',blockedShots:'تسديد محجوب',recoveries:'استرجاع',cleanSheet:'شباك نظيفة',
+ goalsConceded:'أهداف عليه',savePct:'نسبة التصدي',punches:'لكمات',crossesCaught:'كرات ممسوكة'};
+const STAT_GROUPS=[['general','عام'],['offensive','هجوم'],['defensive','دفاع'],['goalKeeping','حراسة']];
+const pv=(v)=>v==null?'':String(v);
+
+async function loadPlayer(pid,slug,q){
+  const lg=LEAGUES.find(l=>l.s===slug)||{s:slug,n:slug};
+  app.innerHTML='<div class="load">جاري التحميل…</div>';
+  let bio={}, cats={}, log=[], sched={};
+  try{
+    const b=await (await fetch(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${slug}/seasons/2026/athletes/${pid}`)).json();
+    bio={name:b.displayName||q.get('n')||'',age:b.age,dob:b.dateOfBirth,jersey:b.jersey,
+      ht:b.displayHeight,wt:b.displayWeight,pos:(b.position&&(b.position.name||b.position.abbreviation))||q.get('ps')||'',
+      nat:b.citizenship||b.birthPlace&&b.birthPlace.country||''};
+  }catch(e){ bio={name:q.get('n')||'',jersey:q.get('j'),pos:q.get('ps')||''}; }
+  try{
+    const st=await (await fetch(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${slug}/seasons/2026/types/1/athletes/${pid}/statistics`)).json();
+    ((st.splits&&st.splits.categories)||[]).forEach(c=>{cats[c.name]={};(c.stats||[]).forEach(x=>{cats[c.name][x.name]=x.value;});});
+  }catch(e){}
+  const teamId=q.get('t');
+  try{
+    if(teamId){const sc=await (await fetch(`${API}${slug}/teams/${teamId}/schedule`)).json();
+      (sc.events||[]).forEach(e=>{sched[e.id]=e;});}
+  }catch(e){}
+  try{
+    const g=await (await fetch(`https://site.web.api.espn.com/apis/common/v3/sports/soccer/${slug}/athletes/${pid}/gamelog`)).json();
+    const st=(g.seasonTypes||[])[0], cat=st&&(st.categories||[])[0];
+    const labels=g.labels||[];
+    log=((cat&&cat.events)||[]).map(ev=>{const o={id:ev.eventId};labels.forEach((l,i)=>{o[l]=(ev.stats||[])[i];});return o;});
+  }catch(e){}
+
+  const g1=cats.general||{}, of=cats.offensive||{}, gk=cats.goalKeeping||{};
+  const head=[['مباريات',g1.appearances],['أهداف',of.totalGoals],['صناعة',of.goalAssists],['إنذارات',g1.yellowCards]].filter(x=>x[1]!=null);
+
+  const statsHTML=STAT_GROUPS.map(([k,label])=>{
+    const c=cats[k]; if(!c) return '';
+    const rows=Object.keys(STAT_AR).filter(n=>c[n]!=null&&c[n]!==''&&STAT_AR[n]&&(k==='general'&&['appearances','minutes','starts','yellowCards','redCards','foulsCommitted','foulsSuffered','passPct','duelsWon','touches'].includes(n)
+      ||k==='offensive'&&['totalGoals','goalAssists','totalShots','shotsOnTarget','shotPct','offsides','penaltyKickGoals'].includes(n)
+      ||k==='defensive'&&['totalTackles','interceptions','effectiveClearance','blockedShots','recoveries'].includes(n)
+      ||k==='goalKeeping'&&['cleanSheet','goalsConceded','savePct','punches','crossesCaught'].includes(n)));
+    if(!rows.length) return '';
+    return `<div class="sec"><h3>${label}</h3>${rows.map(n=>`<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(pv(c[n]))}</span></div>`).join('')}</div>`;
+  }).join('');
+
+  const matchesHTML=log.length?`<div class="sec"><h3>آخر الماتشات</h3>${log.slice(0,10).map(r=>{
+    const ev=sched[r.id]; if(!ev) return '';
+    const c=ev.competitions[0], hs=c.competitors.find(x=>x.homeAway==='home'), as=c.competitors.find(x=>x.homeAway==='away');
+    const mine=[hs,as].find(x=>x.team.id===String(teamId))||hs, other=mine===hs?as:hs;
+    const val=x=>x.score&&typeof x.score==='object'?(x.score.displayValue||x.score.value):x.score;
+    const ms=val(mine), os=val(other);
+    const res=ms==null||os==null?'':(+ms>+os?'w':(+ms===+os?'d':'l'));
+    return `<div class="fx"><span class="t">${esc(dshort(new Date(ev.date)))}</span>
+      <span class="a">${esc(nm(other.team))}</span>
+      <span class="s" dir="ltr">${ms==null?'':esc(ms+' - '+os)}</span>
+      ${res?`<span class="fm ${res}" style="flex:0 0 auto"></span>`:''}</div>`;
+  }).join('')}</div>`:'';
+
+  app.innerHTML=`<div class="back" onclick="history.back()">‹ رجوع</div>
+    <div class="mp-h">
+      <div class="sd" style="align-items:center;gap:8px">
+        <div class="n" style="font-size:17px;font-weight:800">${esc(bio.name||'')}</div>
+        <div style="font-size:11.5px;color:var(--t3)">${esc(lg.n)}${bio.pos?(' · '+esc(bio.pos)):''}${bio.jersey?(' · رقم '+esc(bio.jersey)):''}</div>
+        ${head.length?`<div class="form" style="margin-top:12px;gap:18px">${head.map(([l,v])=>`<div style="text-align:center"><div style="font-size:16px;font-weight:800" dir="ltr">${esc(pv(v))}</div><div style="font-size:10.5px;color:var(--t3)">${l}</div></div>`).join('')}</div>`:''}
+      </div>
+    </div>
+    <div class="tabs"><button class="tab on" data-t="ov">نظرة عامة</button><button class="tab" data-t="st">الإحصائيات</button>${log.length?'<button class="tab" data-t="mt">الماتشات</button>':''}</div>
+    <div id="pane"></div>`;
+
+  const bioRows=[['اللعيب',bio.name],['النادي',lg.n],['المركز',bio.pos],['الرقم',bio.jersey],['السن',bio.age],['الطول',bio.ht],['الوزن',bio.wt],['الجنسية',bio.nat]].filter(r=>r[1]!=null&&r[1]!=='');
+  const ov=`<div class="sec"><h3>بيانات</h3>${bioRows.map(([k,v])=>`<div class="kv"><span class="k">${k}</span><span class="v" ${/^\d/.test(String(v))?'dir="ltr"':''}>${esc(pv(v))}</span></div>`).join('')}</div>
+    ${statsHTML?`<div class="sec"><h3>أرقام الموسم</h3>${Object.keys(STAT_AR).filter(n=>(g1[n]!=null||of[n]!=null)&&['appearances','totalGoals','goalAssists','totalShots','shotsOnTarget','minutes'].includes(n)).map(n=>{const v=(of[n]!=null?of[n]:g1[n]);return `<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(pv(v))}</span></div>`;}).join('')}</div>`:''}`;
+
+  const pane=document.getElementById('pane');
+  pane.innerHTML=ov;
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+    pane.innerHTML=t.dataset.t==='st'?(statsHTML||'<div class="load">لا توجد إحصائيات لهذا اللاعب.</div>'):(t.dataset.t==='mt'?matchesHTML:ov);
+  });
 }
 
 async function route(){
@@ -455,6 +543,7 @@ async function route(){
   if(p.get('m')){filters.style.display='none';await loadMatch(p.get('m'),p.get('l')||'eng.1');}
   else if(p.get('c')){filters.style.display='none';await loadComp(p.get('c'));}
   else if(p.get('t')){filters.style.display='none';await loadTeam(p.get('t'),p.get('l')||'eng.1');}
+  else if(p.get('p')){filters.style.display='none';await loadPlayer(p.get('p'),p.get('l')||'eng.1',p);}
   else{filters.style.display='';await loadHome();}
 }
 window.addEventListener('hashchange',route);
