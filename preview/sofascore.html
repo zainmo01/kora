@@ -146,6 +146,7 @@ const ARN={"arsenal": "أرسنال", "brighton hove albion": "برايتون", 
 function norm(x){return String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\u00f8/g,'o').replace(/\u00e6/g,'ae').replace(/\u00f0/g,'d').replace(/\u00fe/g,'th').replace(/\u0142/g,'l').replace(/\u0111/g,'d').replace(/[^a-z0-9]+/g,' ').trim();}
 const MISS=new Set(); window.__MISS=MISS;
 let PN={};
+const PN_READY=(async()=>{try{const [m1,m2]=await Promise.all([fetch('../playernames1.json?v=1').then(r=>r.json()),fetch('../playernames2.json?v=1').then(r=>r.json())]);PN=Object.assign({},m1,m2);}catch(e){}})();
 function pnm(n){if(!n)return '';return PN[norm(n)]||n;}
 function nm(t){const c=[t.shortDisplayName,t.displayName,t.name,t.fullName].filter(Boolean);for(const x of c){const k=norm(x);if(ARN[k])return ARN[k];}const o=t.shortDisplayName||t.displayName||t.name||'';if(o)MISS.add(o);return o;}
 
@@ -409,7 +410,7 @@ async function loadTeam(id,slug){
     if(ent){const g=n=>{const x=(ent.stats||[]).find(s=>s.name===n);return x?x.value:null;};pos=g('rank');pts=g('points');if(!name){name=nm(ent.team);logo=(ent.team.logos&&ent.team.logos[0]&&ent.team.logos[0].href)||ent.team.logo||'';}}
   }catch(e){}
   let squad=[];
-  try{if(!Object.keys(PN).length){const [m1,m2]=await Promise.all([fetch('../playernames1.json').then(r=>r.json()),fetch('../playernames2.json').then(r=>r.json())]);PN=Object.assign({},m1,m2);}}catch(e){}
+  await PN_READY;
   try{const sq=await (await fetch('../squads.json')).json();const arr=sq[name]||null;if(arr)squad=arr.map(p=>({id:p[0],n:p[1],pos:p[3]}));}catch(e){}
 
   const done=sched.filter(x=>x.st==='post').slice(-8).reverse();
