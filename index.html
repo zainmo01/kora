@@ -593,8 +593,6 @@ main{padding:18px 20px 28px}
 .searow .sp{flex:1 1 auto}
 .searow i{font-style:normal;display:flex;align-items:baseline;gap:3px;white-space:nowrap}
 .searow i b{font-size:13px;color:var(--text);font-weight:800}
-.searow .clb{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--mut)}
-.searow i{font-size:11px}
 </style><style>header .wt{display:none!important}header .mk{width:42px;height:42px}</style><link rel="stylesheet" href="skin.css?v=29">
 </head>
 <body>
@@ -1708,7 +1706,7 @@ load(true);setInterval(()=>{if(!document.hidden)load(false)},120000);
 <script>
 /* ================= v7: match detail / scorers / alerts / pwa ================= */
 const ESPN_SLUG={eng:'eng.1',esp:'esp.1',ita:'ita.1',ger:'ger.1',fra:'fra.1',ksa:'ksa.1',ucl:'uefa.champions',uel:'uefa.europa',uecl:'uefa.europa.conf',caf:'caf.champions',ccaf:'caf.confed'};
-const MTABS=[['sum','الملخص'],['line','التشكيل'],['stats','الإحصاء'],['evs','الأحداث'],['h2h','المواجهات']];
+const MTABS=[['sum','الملخص'],['line','التشكيل'],['stats','الإحصاء'],['evs','الأحداث'],['h2h','المواجهات'],['tv','القنوات']];
 const MC={};let CURM=null,MTAB='sum';
 let EN2AR={};
 function mapTeams(){EN2AR={};const ts=(D&&D.teams)||{};Object.keys(ts).forEach(k=>{if(ts[k]&&ts[k].en)EN2AR[ts[k].en]=k})}
@@ -1784,6 +1782,7 @@ function drawMatch(){
     else if(MTAB==='stats')h+=statsPanel(m,s);
     else if(MTAB==='evs')h+=evsPanel(m,s);
     else if(MTAB==='h2h')h+=h2hPanel(m,s);
+    else if(MTAB==='tv')h+=tvPanel(m,s);
     else h+=sumPanel(m,s);
   }else{
     h+=sumPanel(m,null);
@@ -1877,6 +1876,29 @@ function statsPanel(m,s){
 }
 const EVICON={'goal':'⚽','goal---header':'⚽','goal---penalty':'⚽','goal---volley':'⚽','goal---own':'⚽','penalty---scored':'⚽','own-goal':'⚽','yellow-card':'🟨','red-card':'🟥','second-yellow':'🟥','substitution':'🔄','var':'📺','kickoff':'▶','halftime':'⏸','start-2nd-half':'▶','end-regular-time':'⏹','penalty---missed':'❌','start-delay':'⏱','end-delay':'⏱'};
 const EVLABEL={'goal':'هدف','goal---header':'هدف برأس','goal---penalty':'هدف من ضربة جزاء','goal---volley':'هدف','penalty---scored':'هدف من ضربة جزاء','own-goal':'هدف عكسي','yellow-card':'كارت أصفر','red-card':'كارت أحمر','second-yellow':'كارت أحمر','substitution':'تبديل','var':'VAR','kickoff':'بداية الماتش','halftime':'بين الشوطين','start-2nd-half':'بداية الشوط التاني','end-regular-time':'نهاية الماتش','penalty---missed':'ضربة جزاء ضايعة'};
+function tvPanel(m,s){
+  let h='';
+  const chans=[];
+  ((s&&s.broadcasts)||[]).forEach(b=>{const nm=b&&b.media&&(b.media.name||b.media.shortName);if(nm&&chans.indexOf(nm)<0)chans.push(nm)});
+  (m.tv||[]).filter(Boolean).forEach(t=>{if(chans.indexOf(t)<0)chans.push(t)});
+  h+='<div class="sect">القنوات الناقلة</div>';
+  h+=chans.length?'<div class="card">'+chans.map(c=>'<div class="rowst"><b>'+esc(c)+'</b><span></span></div>').join('')+'</div>'
+    :'<div class="note">القناة الناقلة لسه مش معلنة.</div>';
+  const pc=((s&&s.pickcenter)||[])[0];
+  h+='<div class="sect">توقعات المراهنات</div>';
+  if(!pc){h+='<div class="note">مفيش أرقام متاحة للماتش ده.</div>';return h}
+  const rows=[];
+  if(pc.details)rows.push(['الترجيح',String(pc.details)]);
+  if(pc.overUnder!=null)rows.push(['أكثر/أقل من',String(pc.overUnder)+' هدف']);
+  const hML=pc.homeTeamOdds&&pc.homeTeamOdds.moneyLine!=null?String(pc.homeTeamOdds.moneyLine):'';
+  const aML=pc.awayTeamOdds&&pc.awayTeamOdds.moneyLine!=null?String(pc.awayTeamOdds.moneyLine):'';
+  if(hML)rows.push([esc(m.home_ar||'الأول'),hML]);
+  if(aML)rows.push([esc(m.away_ar||'التاني'),aML]);
+  h+='<div class="card">'+rows.map(r=>'<div class="rowst"><b>'+r[0]+'</b><span class="n">'+esc(r[1])+'</span></div>').join('')+'</div>';
+  const prov=pc.provider&&pc.provider.name;
+  if(prov)h+='<div class="note">المصدر: '+esc(prov)+'</div>';
+  return h;
+}
 function evsPanel(m,s){
   const seen={};
   const evs=(s.keyEvents||[]).filter(x=>{
@@ -2254,14 +2276,9 @@ function findMidByEid(eid){
   for(const k of LK){for(const m of ((D.leagues[k]||{}).matches||[])){if(String(m.eid)===String(eid))return k+'_'+m.date+'_'+m.home}}
   return '';
 }
-const TMC={},PLSEA={};
 function loadPlayerSeasons(o){
   const slug=o.slug||'',id=o.id||'';
   if(!slug||!id)return;
-  const key=slug+'|'+id;
-  const box0=document.getElementById('pl-sea');
-  if(!box0)return;
-  if(PLSEA[key]){box0.innerHTML=PLSEA[key];return}
   const url='https://sports.core.api.espn.com/v2/sports/soccer/leagues/'+slug+'/athletes/'+id+'/statisticslog';
   fetch(url).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
     const es=((j&&j.entries)||[]);
@@ -2270,17 +2287,8 @@ function loadPlayerSeasons(o){
       const y=parseInt((ref.split('/seasons/')[1]||'').split('?')[0],10)||0;
       const tot=((e&&e.statistics)||[]).filter(x=>x&&x.type==='total')[0];
       const sref=tot&&tot.statistics&&tot.statistics.$ref;
-      const tids=((e&&e.statistics)||[]).filter(x=>x&&x.type==='team'&&x.team&&x.team.$ref).map(x=>{
-        const rr=String(x.team.$ref).split('/teams/')[1]||'';return rr.split('?')[0]}).filter(Boolean);
       if(!y||!sref)return Promise.resolve(null);
-      const stP=fetch(sref.replace('http://','https://')).then(r=>r.ok?r.json():null).catch(()=>null);
-      const nmP=Promise.all(tids.map(tid=>{
-        const ck=slug+'|'+tid;
-        if(TMC[ck])return Promise.resolve(TMC[ck]);
-        return fetch('https://sports.core.api.espn.com/v2/sports/soccer/leagues/'+slug+'/teams/'+tid)
-          .then(r=>r.ok?r.json():null).catch(()=>null).then(t=>{const n=(t&&(t.displayName||t.name))||'';if(n)TMC[ck]=n;return n});
-      }));
-      return Promise.all([stP,nmP]).then(a=>a[0]?{y:y,st:a[0],clubs:a[1].filter(Boolean)}:null);
+      return fetch(sref.replace('http://','https://')).then(r=>r.ok?r.json():null).catch(()=>null).then(st=>y&&st?{y:y,st:st}:null);
     });
     return Promise.all(jobs);
   }).then(list=>{
@@ -2288,18 +2296,16 @@ function loadPlayerSeasons(o){
     const rows=(list||[]).filter(Boolean).sort((a,b)=>b.y-a.y);
     const cur=rows.length?rows[0].y:0;
     const past=rows.filter(r=>r.y!==cur);
-    if(!past.length){PLSEA[key]='<div class="note" style="border:0">مفيش مواسم سابقة مسجلة للاعب ده عند ESPN.</div>';box.innerHTML=PLSEA[key];return}
-    PLSEA[key]=past.map(r=>{
+    if(!past.length){box.innerHTML='<div class="note" style="border:0">مفيش مواسم سابقة مسجلة للاعب ده عند ESPN.</div>';return}
+    box.innerHTML=past.map(r=>{
       const m=statMap(r.st)||{};
       const apps=m.appearances||'0',gls=m.totalGoals||'0',ast=m.goalAssists||'0';
       const lbl=r.y+'/'+String((r.y+1)%100).padStart(2,'0');
-      const clubs=(r.clubs||[]).map(c=>arTeam(c)||c).join(' · ');
-      return '<div class="searow"><b class="n">'+esc(lbl)+'</b>'+(clubs?'<span class="clb">'+esc(clubs)+'</span>':'')+'<span class="sp"></span>'+
+      return '<div class="searow"><b class="n">'+esc(lbl)+'</b><span class="sp"></span>'+
         '<i><b class="n">'+esc(apps)+'</b> ماتش</i>'+
         '<i><b class="n">'+esc(gls)+'</b> هدف</i>'+
         '<i><b class="n">'+esc(ast)+'</b> صناعة</i></div>';
     }).join('');
-    box.innerHTML=PLSEA[key];
   });
 }
 function loadPlayerMs(o){
