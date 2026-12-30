@@ -122,17 +122,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
 
 @media (min-width:900px){
   #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;padding:0 28px;align-items:start}
-  #app>.back,#app>.lg-h,#app>.load{grid-column:1/-1}
-  #mp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;padding:0 28px;align-items:start}
-  #mp>.back,#mp>.tabs{grid-column:1/-1}
-  body[data-view="player"] #mp>.mp-h{grid-column:1}
-  body[data-view="player"] #pane{grid-column:2}
-  body[data-view="match"] #mp>.mp-h,body[data-view="team"] #mp>.mp-h{grid-column:1/-1}
-  #pane{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
+  #app>.back,#app>.tabs,#app>.lg-h{grid-column:1/-1}
+  #app>div:has(#pane){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
+  body[data-view="match"] #app>.mp-h,body[data-view="team"] #app>.mp-h{grid-column:1/-1}
+  body[data-view="player"] #app>.mp-h{grid-column:1}
+  body[data-view="player"] #app>div:has(#pane){grid-column:2;display:block}
+  #pane{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
+  body[data-view="player"] #pane{display:block}
   .sec{min-width:0}
   .sec:has(.tb){grid-column:1/-1}
   .kv,.line{max-width:none}
-  .pred{margin:0}
 }
 </style>
 </head>
