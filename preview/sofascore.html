@@ -151,6 +151,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
   body[data-view="hub"] #app>.mp-h{grid-column:1/-1}
   body[data-view="hub"] #app>#pane>.sec{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-content:start}
   body[data-view="hub"] #app>#pane>.sec>h3{grid-column:1/-1}
+  body[data-view="hub"] #app>#pane>.sec>.pred{grid-column:1/-1}
   .lnR{display:block}
   .sec{min-width:0}
   .sec:has(.tb){grid-column:1/-1}
@@ -585,7 +586,7 @@ async function loadPlayer(pid,slug,q){
       ${res?`<span class="fm ${res}" style="flex:0 0 auto"></span>`:''}</div>`;
   }).join('')}</div>`:'';
 
-  app.innerHTML=`<div class="back" onclick="history.back()">‹ رجوع</div>
+  app.innerHTML=`<div class="back" onclick="if(history.length>1)history.back();else location.hash=''">‹ رجوع</div>
     <div class="mp-h">
       <div class="sd" style="align-items:center;gap:8px">
         <div class="n" style="font-size:17px;font-weight:800">${esc(pnm(bio.name||''))}</div>
