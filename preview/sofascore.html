@@ -66,9 +66,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
 .tab.on{color:var(--t);border-bottom-color:var(--acc)}
 .sec{padding:14px 12px;border-bottom:1px solid var(--line)}
 .sec h3{margin:0 0 10px;font-size:12px;font-weight:700;color:var(--t2);letter-spacing:.2px}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;font-size:13px;max-width:100%}
 .kv .k{color:var(--t2)}
-.kv .v{font-weight:600;text-align:left}
+.kv .v{font-weight:600;text-align:left;min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stat{padding:9px 0}
 .stat .top{display:flex;justify-content:space-between;font-size:12.5px;font-variant-numeric:tabular-nums}
 .stat .top b{font-weight:700}
@@ -454,6 +454,8 @@ async function loadTeam(id,slug){
 }
 
 
+const CNAR={"Greece": "اليونان", "Egypt": "مصر", "England": "إنجلترا", "Scotland": "إسكتلندا", "Wales": "ويلز", "Ireland": "أيرلندا", "Brazil": "البرازيل", "Argentina": "الأرجنتين", "Portugal": "البرتغال", "Spain": "إسبانيا", "France": "فرنسا", "Italy": "إيطاليا", "Germany": "ألمانيا", "Netherlands": "هولندا", "Belgium": "بلجيكا", "Croatia": "كرواتيا", "Serbia": "صربيا", "Poland": "بولندا", "Denmark": "الدنمارك", "Sweden": "السويد", "Norway": "النرويج", "Switzerland": "سويسرا", "Austria": "النمسا", "Turkey": "تركيا", "Morocco": "المغرب", "Algeria": "الجزائر", "Tunisia": "تونس", "Libya": "ليبيا", "Saudi Arabia": "السعودية", "United Arab Emirates": "الإمارات", "Qatar": "قطر", "Kuwait": "الكويت", "Jordan": "الأردن", "Lebanon": "لبنان", "Syria": "سوريا", "Iraq": "العراق", "Palestine": "فلسطين", "Nigeria": "نيجيريا", "Ghana": "غانا", "Senegal": "السنغال", "Ivory Coast": "ساحل العاج", "Cameroon": "الكاميرون", "Mali": "مالي", "Guinea": "غينيا", "Burkina Faso": "بوركينا فاسو", "South Africa": "جنوب أفريقيا", "Kenya": "كينيا", "Ethiopia": "إثيوبيا", "Japan": "اليابان", "South Korea": "كوريا الجنوبية", "Australia": "أستراليا", "United States": "الولايات المتحدة", "Mexico": "المكسيك", "Colombia": "كولومبيا", "Uruguay": "أوروجواي", "Chile": "تشيلي", "Peru": "بيرو", "Ecuador": "الإكوادور", "Paraguay": "باراجواي", "Venezuela": "فنزويلا", "Canada": "كندا", "Russia": "روسيا", "Ukraine": "أوكرانيا", "Czech Republic": "التشيك", "Slovakia": "سلوفاكيا", "Hungary": "المجر", "Romania": "رومانيا", "Bulgaria": "بلغاريا", "Slovenia": "سلوفينيا", "Bosnia and Herzegovina": "البوسنة والهرسك", "Albania": "ألبانيا", "North Macedonia": "مقدونيا الشمالية", "Georgia": "جورجيا", "Israel": "إسرائيل", "Iran": "إيران", "Costa Rica": "كوستاريكا", "Honduras": "هندوراس", "Jamaica": "جامايكا", "Trinidad and Tobago": "ترينيداد وتوباجو", "Cape Verde": "الرأس الأخضر", "Angola": "أنجولا", "Zambia": "زامبيا", "Uganda": "أوغندا", "Tanzania": "تنزانيا", "Congo": "الكونغو", "DR Congo": "الكونغو الديمقراطية", "Gabon": "الجابون", "Togo": "توجو", "Benin": "بنين", "Sierra Leone": "سيراليون", "Liberia": "ليبيريا", "Gambia": "جامبيا", "Iceland": "أيسلندا", "Finland": "فنلندا", "Luxembourg": "لوكسمبورج"};
+function natAr(n){if(!n)return '';return CNAR[norm(n)]||n;}
 const POSAR={Goalkeeper:'حارس',Defender:'مدافع',Midfielder:'وسط',Forward:'مهاجم',Attacker:'مهاجم',Goalie:'حارس'};
 function cmFrom(h){if(!h)return '';const m=String(h).match(/(\d+)\D+(\d+)/);if(!m)return h;return Math.round((+m[1]*12+ +m[2])*2.54)+' سم';}
 function fstat(n,v){if(v==null||v==='')return '';if(/Pct$/.test(n)){const x=parseFloat(v);return isNaN(x)?String(v):(Math.round(x*1000)/10)+'%';}return String(v);}
@@ -529,7 +531,7 @@ async function loadPlayer(pid,slug,q){
     <div class="tabs"><button class="tab on" data-t="ov">نظرة عامة</button><button class="tab" data-t="st">الإحصائيات</button>${log.length?'<button class="tab" data-t="mt">الماتشات</button>':''}</div>
     <div id="pane"></div>`;
 
-  const bioRows=[['اللعيب',bio.name],['النادي',q.get('tn')||''],['المركز',POSAR[bio.pos]||bio.pos],['الرقم',bio.jersey],['السن',bio.age],['الطول',cmFrom(bio.ht)],['الوزن',bio.wt],['الجنسية',bio.nat]].filter(r=>r[1]!=null&&r[1]!=='');
+  const bioRows=[['اللعيب',bio.name],['النادي',q.get('tn')||''],['المركز',POSAR[bio.pos]||bio.pos],['الرقم',bio.jersey],['السن',bio.age],['الطول',cmFrom(bio.ht)],['الوزن',bio.wt],['الجنسية',natAr(bio.nat)]].filter(r=>r[1]!=null&&r[1]!=='');
   const ov=`<div class="sec"><h3>بيانات</h3>${bioRows.map(([k,v])=>`<div class="kv"><span class="k">${k}</span><span class="v" ${/^\d/.test(String(v))?'dir="ltr"':''}>${esc(pv(v))}</span></div>`).join('')}</div>
     ${statsHTML?`<div class="sec"><h3>أرقام الموسم</h3>${Object.keys(STAT_AR).filter(n=>(g1[n]!=null||of[n]!=null)&&['appearances','totalGoals','goalAssists','totalShots','shotsOnTarget','minutes'].includes(n)).map(n=>{const v=(of[n]!=null?of[n]:g1[n]);return `<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(fstat(n,v))}</span></div>`;}).join('')}</div>`:''}`;
 
