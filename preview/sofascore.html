@@ -342,7 +342,7 @@ async function loadComp(slug){
     season=(ch&&ch.name)||'';
     rows=((ch&&ch.standings&&ch.standings.entries)||[]).map(e=>{
       const g=n=>{const x=(e.stats||[]).find(s=>s.name===n);return x?x.value:null;};
-      return {id:e.team.id,name:e.team.shortDisplayName||e.team.displayName,logo:(e.team.logos&&e.team.logos[0]&&e.team.logos[0].href)||e.team.logo||'',
+      return {id:e.team.id,name:nm(e.team),logo:(e.team.logos&&e.team.logos[0]&&e.team.logos[0].href)||e.team.logo||'',
         p:g('gamesPlayed'),w:g('wins'),d:g('ties'),l:g('losses'),gf:g('pointsFor'),ga:g('pointsAgainst'),pts:g('points'),rank:g('rank')};
     }).sort((a,b)=>a.rank-b.rank);
   }catch(e){}
@@ -359,11 +359,12 @@ async function loadComp(slug){
   const scorersBlock = scorers?`<div class="sec"><h3>الهدافين</h3>${scorers.map((r,i)=>`
     <div class="line"><span class="no">${i+1}</span><span class="pn">${esc(r.n)}</span>
       <span class="ps">${esc(r.team)}</span><b style="width:22px;text-align:left;font-variant-numeric:tabular-nums">${esc(r.v)}</b></div>`).join('')}</div>`:'';
-  const table = rows.length?`<div class="sec"><h3>${esc(season||lg.n)}</h3>
+  const seasonAr=(season.match(/\d{4}-\d{2}/)||[''])[0];
+  const table = rows.length?`<div class="sec"><h3>الترتيب</h3>
     <table class="tb"><thead><tr><th style="width:20px">#</th><th class="tm">الفريق</th><th style="width:32px">لعب</th><th style="width:34px">فوز</th><th style="width:34px">تعادل</th><th style="width:38px">خسارة</th><th style="width:40px">فارق</th><th style="width:36px">نقاط</th></tr></thead>
     <tbody>${rows.map(r=>`<tr data-t="${r.id}" data-l="${slug}"><td>${esc(r.rank)}</td>
       <td class="tm"><div class="in"><img src="${esc(r.logo)}" alt="" onerror="this.style.visibility='hidden'"><span class="n">${esc(r.name)}</span></div></td>
-      <td>${esc(r.p)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${(r.gf!=null&&r.ga!=null)?(r.gf-r.ga):''}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`
+      <td>${esc(r.p)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td dir="ltr">${(r.gf!=null&&r.ga!=null)?((r.gf-r.ga)>0?'+':'')+(r.gf-r.ga):''}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`
     :'<div class="load">لا يوجد جدول لهذا الموسم.</div>';
 
   const fixtures = fx.length?`<div class="sec"><h3>ماتشات النهاردة</h3>${fx.map(f=>`
@@ -375,7 +376,7 @@ async function loadComp(slug){
   app.innerHTML=`<div class="back" onclick="location.hash=''">‹ رجوع</div>
     <div class="mp-h" style="padding-bottom:10px"><div class="teams" style="grid-template-columns:1fr;justify-items:start">
       <div style="font-size:17px;font-weight:800">${esc(lg.n)}</div>
-      <div style="font-size:11.5px;color:var(--t3);margin-top:4px">${esc(season||'')}</div></div></div>
+      <div style="font-size:11.5px;color:var(--t3);margin-top:4px">${seasonAr?('موسم '+esc(seasonAr)):''}</div></div></div>
     ${table}${scorersBlock}${fixtures}`;
   app.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+slug;});
   app.querySelectorAll('.tb tbody tr').forEach(x=>x.onclick=()=>{location.hash='t='+x.dataset.t+'&l='+x.dataset.l;});
