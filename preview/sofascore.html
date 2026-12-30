@@ -386,7 +386,7 @@ async function loadComp(slug){
 }
 
 
-const POS={G:'حارس',D:'دفاع',M:'وسط',F:'هجوم'};
+const POS={G:'حارس',D:'مدافع',M:'وسط',F:'مهاجم'};
 async function loadTeam(id,slug){
   const lg=LEAGUES.find(l=>l.s===slug)||{s:slug,n:slug};
   app.innerHTML='<div class="load">جاري التحميل…</div>';
