@@ -99,6 +99,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
 .h2h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 0;font-size:12.5px;border-bottom:1px solid var(--line)}
 .h2h .r{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .load{padding:40px 12px;text-align:center;color:var(--t3);font-size:13px}
+.form{display:flex;gap:5px}
+.fm{width:9px;height:9px;border-radius:50%;background:var(--t3)}
+.fm.w{background:var(--win)} .fm.d{background:var(--draw)} .fm.l{background:var(--live)}
 .back{display:flex;align-items:center;gap:6px;padding:12px;color:var(--t2);font-size:12.5px}
 
 .tb{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -292,9 +295,9 @@ async function loadMatch(id,slug){
     <div class="mp-h">
       <div class="cmp"><span>${esc(lg.n)}</span><span class="fav">☆ المفضلة</span></div>
       <div class="teams">
-        <div class="sd"><img src="${esc(logoOf(hs))}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(nm(hs.team))}</div></div>
+        <div class="sd" onclick="location.hash='t=${esc(hs.team.id)}&l=${slug}'"><img src="${esc(logoOf(hs))}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(nm(hs.team))}</div></div>
         <div class="mid"><div class="s ${st==='pre'?'pre':''}">${esc(scoreTxt)}</div><div class="k ${st==='in'?'live':''}">${esc(stTxt)}</div></div>
-        <div class="sd"><img src="${esc(logoOf(as))}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(nm(as.team))}</div></div>
+        <div class="sd" onclick="location.hash='t=${esc(as.team.id)}&l=${slug}'"><img src="${esc(logoOf(as))}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(nm(as.team))}</div></div>
       </div>
     </div>
     <div class="tabs">${tabs.map(([k,l],i)=>`<button class="tab${i===0?' on':''}" data-t="${k}">${l}</button>`).join('')}</div>
@@ -318,7 +321,7 @@ async function loadComp(slug){
     season=(ch&&ch.name)||'';
     rows=((ch&&ch.standings&&ch.standings.entries)||[]).map(e=>{
       const g=n=>{const x=(e.stats||[]).find(s=>s.name===n);return x?x.value:null;};
-      return {id:e.team.id,name:nm(e.team),logo:(e.team.logos&&e.team.logos[0]&&e.team.logos[0].href)||e.team.logo||'',
+      return {id:e.team.id,name:e.team.shortDisplayName||e.team.displayName,logo:(e.team.logos&&e.team.logos[0]&&e.team.logos[0].href)||e.team.logo||'',
         p:g('gamesPlayed'),w:g('wins'),d:g('ties'),l:g('losses'),gf:g('pointsFor'),ga:g('pointsAgainst'),pts:g('points'),rank:g('rank')};
     }).sort((a,b)=>a.rank-b.rank);
   }catch(e){}
@@ -331,12 +334,11 @@ async function loadComp(slug){
     });
   }catch(e){}
 
-  const seasonAr=(season.match(/\d{4}-\d{2}/)||[''])[0];
-  const table = rows.length?`<div class="sec"><h3>الترتيب</h3>
+  const table = rows.length?`<div class="sec"><h3>${esc(season||lg.n)}</h3>
     <table class="tb"><thead><tr><th style="width:24px">#</th><th class="tm">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr></thead>
-    <tbody>${rows.map(r=>`<tr data-t="${r.id}"><td>${esc(r.rank)}</td>
+    <tbody>${rows.map(r=>`<tr data-t="${r.id}" data-l="${slug}"><td>${esc(r.rank)}</td>
       <td class="tm"><div class="in"><img src="${esc(r.logo)}" alt="" onerror="this.style.visibility='hidden'"><span class="n">${esc(r.name)}</span></div></td>
-      <td>${esc(r.p)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${(r.gf!=null&&r.ga!=null)?((r.gf-r.ga)>0?'+':'')+(r.gf-r.ga):''}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`
+      <td>${esc(r.p)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${(r.gf!=null&&r.ga!=null)?(r.gf-r.ga):''}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`
     :'<div class="load">لا يوجد جدول لهذا الموسم.</div>';
 
   const fixtures = fx.length?`<div class="sec"><h3>ماتشات النهاردة</h3>${fx.map(f=>`
@@ -348,9 +350,77 @@ async function loadComp(slug){
   app.innerHTML=`<div class="back" onclick="location.hash=''">‹ رجوع</div>
     <div class="mp-h" style="padding-bottom:10px"><div class="teams" style="grid-template-columns:1fr;justify-items:start">
       <div style="font-size:17px;font-weight:800">${esc(lg.n)}</div>
-      <div style="font-size:11.5px;color:var(--t3);margin-top:4px">${seasonAr?('موسم '+esc(seasonAr)):''}</div></div></div>
+      <div style="font-size:11.5px;color:var(--t3);margin-top:4px">${esc(season||'')}</div></div></div>
     ${table}${fixtures}`;
   app.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+slug;});
+  app.querySelectorAll('.tb tbody tr').forEach(x=>x.onclick=()=>{location.hash='t='+x.dataset.t+'&l='+x.dataset.l;});
+}
+
+
+const POS={G:'حارس',D:'دفاع',M:'وسط',F:'هجوم'};
+async function loadTeam(id,slug){
+  const lg=LEAGUES.find(l=>l.s===slug)||{s:slug,n:slug};
+  app.innerHTML='<div class="load">جاري التحميل…</div>';
+  let sched=[], name='', logo='', pos=null, pts=null;
+  try{
+    const sc=await (await fetch(`${API}${slug}/teams/${id}/schedule`)).json();
+    sched=(sc.events||[]).map(e=>{
+      const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');
+      const val=x=>x.score&&typeof x.score==='object'?(x.score.displayValue||x.score.value):x.score;
+      return {id:e.id,date:e.date,st:c.status.type.state,h,a,hs:val(h),as:val(a)};
+    });
+    const first=sched[0];
+    if(first){const me=[first.h,first.a].find(x=>x.team.id===String(id))||first.h; name=nm(me.team); logo=(me.team.logos&&me.team.logos[0]&&me.team.logos[0].href)||me.team.logo||'';}
+  }catch(e){}
+  try{
+    const st=await (await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings?season=2026`)).json();
+    const ch=(st.children||[])[0]; const ent=((ch&&ch.standings&&ch.standings.entries)||[]).find(e=>e.team.id===String(id));
+    if(ent){const g=n=>{const x=(ent.stats||[]).find(s=>s.name===n);return x?x.value:null;};pos=g('rank');pts=g('points');if(!name){name=nm(ent.team);logo=(ent.team.logos&&ent.team.logos[0]&&ent.team.logos[0].href)||ent.team.logo||'';}}
+  }catch(e){}
+  let squad=[];
+  try{const sq=await (await fetch('../squads.json')).json();const arr=sq[name]||null;if(arr)squad=arr.map(p=>({id:p[0],n:p[1],pos:p[3]}));}catch(e){}
+
+  const done=sched.filter(x=>x.st==='post').slice(-8).reverse();
+  const next=sched.filter(x=>x.st==='pre').slice(0,5);
+  const form=done.slice(0,5).map(x=>{
+    const mine=[x.h,x.a].find(y=>y.team.id===String(id))||x.h, other=mine===x.h?x.a:x.h;
+    const ms=+(mine===x.h?x.hs:x.as), os=+(mine===x.h?x.as:x.hs);
+    const w=ms>os?'w':(ms===os?'d':'l');
+    return `<span class="fm ${w}"></span>`;
+  }).join('');
+
+  const matchRow=x=>{
+    const d=new Date(x.date);const mine=[x.h,x.a].find(y=>y.team.id===String(id))||x.h, other=mine===x.h?x.a:x.h;
+    const ms=x.st==='pre'?'':(mine===x.h?x.hs:x.as), os=x.st==='pre'?'':(mine===x.h?x.as:x.hs);
+    return `<div class="fx" data-m="${x.id}" data-l="${slug}">
+      <span class="t">${esc(d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'}))}</span>
+      <span class="a">${esc(nm(other.team))}</span>
+      <span class="s" dir="ltr">${x.st==='pre'?'':esc(ms+' - '+os)}</span></div>`;
+  };
+
+  app.innerHTML=`<div class="back" onclick="location.hash='c=${slug}'">‹ ${esc(lg.n)}</div>
+    <div class="mp-h">
+      <div class="sd" style="align-items:center;gap:10px">
+        <img src="${esc(logo)}" alt="" style="width:56px;height:56px;object-fit:contain" onerror="this.style.visibility='hidden'">
+        <div class="n" style="font-size:17px;font-weight:800">${esc(name||'')}</div>
+        <div style="font-size:11.5px;color:var(--t3)">${esc(lg.n)}${pos?(' · المركز '+esc(pos)):''}${pts!=null?(' · '+esc(pts)+' نقطة'):''}</div>
+        ${form?`<div class="form" style="margin-top:8px">${form}</div>`:''}
+      </div>
+    </div>
+    <div class="tabs"><button class="tab on" data-t="mt">الماتشات</button><button class="tab" data-t="sq">التشكيلة</button></div>
+    <div id="pane"></div>`;
+
+  const pane=document.getElementById('pane');
+  const paneMatches=()=>`${next.length?`<div class="sec"><h3>الجاي</h3>${next.map(matchRow).join('')}</div>`:''}
+    ${done.length?`<div class="sec"><h3>آخر النتايج</h3>${done.map(matchRow).join('')}</div>`:''}`;
+  const paneSquad=()=>squad.length?`<div class="sec"><h3>اللاعبين</h3>${squad.map(p=>`<div class="line"><span class="pn">${esc(p.n)}</span><span class="ps">${esc(POS[p.pos]||p.pos||'')}</span></div>`).join('')}</div>`:'<div class="load">لا توجد قائمة لاعبين لهذا الفريق.</div>';
+  pane.innerHTML=paneMatches();
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+    pane.innerHTML=t.dataset.t==='sq'?paneSquad():paneMatches();
+    pane.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+x.dataset.l;});
+  });
+  pane.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+x.dataset.l;});
 }
 
 async function route(){
@@ -358,6 +428,7 @@ async function route(){
   const p=new URLSearchParams(h);
   if(p.get('m')){filters.style.display='none';await loadMatch(p.get('m'),p.get('l')||'eng.1');}
   else if(p.get('c')){filters.style.display='none';await loadComp(p.get('c'));}
+  else if(p.get('t')){filters.style.display='none';await loadTeam(p.get('t'),p.get('l')||'eng.1');}
   else{filters.style.display='';await loadHome();}
 }
 window.addEventListener('hashchange',route);
