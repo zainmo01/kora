@@ -154,3 +154,15 @@ html body #hm-fav .fr .fp{background:#24262b!important;color:#fff!important;bord
 html body #hm-fav .fr .fp small{color:#9aa0a6!important}
 html body #hm-fav .fr .fk{color:#ff6b00!important}
 html body #hm-fav .fe{background:#1f2126!important;border:1px dashed #2c2f35!important;color:#9aa0a6!important}
+
+/* ===== v9: match page layout fixes ===== */
+header .top{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+header .top::-webkit-scrollbar{display:none}
+header .top>*{flex:0 0 auto}
+#pd-hb{max-width:140px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #sm-body .ww,html body #sm-body .pdcta{margin:10px 0 0!important}
+html body #sm-body .ww>button,html body #sm-body .pdcta>button{display:block!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:13px 16px!important;border-radius:0!important;font-size:14px!important;font-weight:800!important;line-height:1.5!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #sm-body .ww>button{background:var(--g)!important;border:1px solid var(--g)!important;color:#fff!important}
+html body #sm-body .pdcta>button{background:transparent!important;border:1px solid var(--line)!important;color:var(--text)!important}
+html body #sm-body .pdcta>button .pml,html body #sm-body .pdcta>button .pmt em{color:var(--mut)!important}
+html body .mtab.on{border-color:transparent!important;background:#24262b!important;color:#fff!important;box-shadow:inset 0 -2px 0 var(--g)!important}
