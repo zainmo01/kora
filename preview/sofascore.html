@@ -160,12 +160,13 @@ const ARN={"arsenal": "أرسنال", "brighton hove albion": "برايتون", 
 function norm(x){return String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\u00f8/g,'o').replace(/\u00e6/g,'ae').replace(/\u00f0/g,'d').replace(/\u00fe/g,'th').replace(/\u0142/g,'l').replace(/\u0111/g,'d').replace(/[^a-z0-9]+/g,' ').trim();}
 const MISS=new Set(); window.__MISS=MISS;
 let PN={};
-const PN_READY=(async()=>{try{const [m1,m2]=await Promise.all([fetch('../playernames1.json?v=1').then(r=>r.json()),fetch('../playernames2.json?v=1').then(r=>r.json())]);const raw=Object.assign({},m1,m2);PN={};for(const k in raw)PN[norm(k)]=raw[k];}catch(e){}})();
+// player names stay as the source gives them (owner's call, Dec 30); map files kept in repo, not wired
+const PN_READY=Promise.resolve();
 const POSAB={'G':'حارس','GK':'حارس','D':'مدافع','CB':'قلب دفاع','CD':'قلب دفاع','CD-L':'قلب دفاع أيسر','CD-R':'قلب دفاع أيمن','LB':'ظهير أيسر','RB':'ظهير أيمن','LWB':'ظهير أيسر','RWB':'ظهير أيمن','WB':'ظهير','CDM':'وسط مدافع','DM':'وسط مدافع','CM':'وسط','M':'وسط','LM':'جناح أيسر','RM':'جناح أيمن','AM':'صانع ألعاب','AM-L':'صانع ألعاب أيسر','AM-R':'صانع ألعاب أيمن','CAM':'صانع ألعاب','LW':'جناح أيسر','RW':'جناح أيمن','CF':'مهاجم','ST':'مهاجم','F':'مهاجم','SUB':'بديل'};
 function posAr(c){if(!c)return '';const k=String(c).toUpperCase();if(POSAB[k])return POSAB[k];const m=/^(.+)-(L|R)$/.exec(k);if(m){const base=POSAB[m[1]];if(base)return base+(m[2]==='L'?' أيسر':' أيمن');}if(POSAB[k.replace(/-(L|R)$/,'')])return POSAB[k.replace(/-(L|R)$/,'')];const f=k[0];if(f==='G')return 'حارس';if(f==='D')return 'مدافع';if(f==='M')return 'وسط';if(f==='F')return 'مهاجم';return c;}
 const EVTR=[[/^goal\s*-\s*header/i,'هدف بالرأس'],[/^goal\s*-\s*(right|left)\s*foot/i,'هدف'],[/^goal\s*-\s*penalty/i,'هدف من ركلة جزاء'],[/^own goal/i,'هدف عكسي'],[/^goal/i,'هدف'],[/^penalty\s*-\s*missed/i,'ركلة جزاء مهدرة'],[/^penalty/i,'ركلة جزاء'],[/^halftime|^half ?time|end of (the )?(first|1st) half/i,'نهاية الشوط الأول'],[/^start 2nd half|second half begins|start of (the )?second half/i,'بداية الشوط الثاني'],[/^start delay/i,'تأخير'],[/^end delay/i,'انتهاء التأخير'],[/^delay/i,'تأخير'],[/^substitution/i,'تبديل'],[/^yellow card|^second yellow/i,'إنذار'],[/^red card/i,'طرد'],[/^corner/i,'ركنية'],[/^foul/i,'خطأ'],[/^offside/i,'تسلل'],[/^var/i,'تقنية الفيديو'],[/^shot/i,'تسديدة'],[/^save/i,'تصدٍّ'],[/^kickoff/i,'انطلاق المباراة'],[/^end/i,'نهاية المباراة']];
 function evAr(t){if(!t)return '';for(const [re,ar] of EVTR){if(re.test(t.trim()))return ar;}return t;}
-function pnm(n){if(!n)return '';return PN[norm(n)]||n;}
+function pnm(n){return n||'';}
 function nm(t){const c=[t.shortDisplayName,t.displayName,t.name,t.fullName].filter(Boolean);for(const x of c){const k=norm(x);if(ARN[k])return ARN[k];}const o=t.shortDisplayName||t.displayName||t.name||'';if(o)MISS.add(o);return o;}
 
 
