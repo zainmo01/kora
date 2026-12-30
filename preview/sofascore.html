@@ -146,7 +146,7 @@ const ARN={"arsenal": "أرسنال", "brighton hove albion": "برايتون", 
 function norm(x){return String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\u00f8/g,'o').replace(/\u00e6/g,'ae').replace(/\u00f0/g,'d').replace(/\u00fe/g,'th').replace(/\u0142/g,'l').replace(/\u0111/g,'d').replace(/[^a-z0-9]+/g,' ').trim();}
 const MISS=new Set(); window.__MISS=MISS;
 let PN={};
-const PN_READY=(async()=>{try{const [m1,m2]=await Promise.all([fetch('../playernames1.json?v=1').then(r=>r.json()),fetch('../playernames2.json?v=1').then(r=>r.json())]);PN=Object.assign({},m1,m2);}catch(e){}})();
+const PN_READY=(async()=>{try{const [m1,m2]=await Promise.all([fetch('../playernames1.json?v=1').then(r=>r.json()),fetch('../playernames2.json?v=1').then(r=>r.json())]);const raw=Object.assign({},m1,m2);PN={};for(const k in raw)PN[norm(k)]=raw[k];}catch(e){}})();
 function pnm(n){if(!n)return '';return PN[norm(n)]||n;}
 function nm(t){const c=[t.shortDisplayName,t.displayName,t.name,t.fullName].filter(Boolean);for(const x of c){const k=norm(x);if(ARN[k])return ARN[k];}const o=t.shortDisplayName||t.displayName||t.name||'';if(o)MISS.add(o);return o;}
 
