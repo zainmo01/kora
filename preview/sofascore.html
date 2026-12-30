@@ -100,6 +100,22 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
 .h2h .r{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .load{padding:40px 12px;text-align:center;color:var(--t3);font-size:13px}
 .back{display:flex;align-items:center;gap:6px;padding:12px;color:var(--t2);font-size:12.5px}
+
+.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.tb th{font-size:11px;font-weight:600;color:var(--t3);text-align:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tb th.tm{text-align:right;padding-inline-start:6px}
+.tb td{padding:9px 0;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tb td.tm{text-align:right;padding-inline-start:6px}
+.tb td.tm .in{display:flex;align-items:center;gap:7px;min-width:0}
+.tb td.tm img{width:17px;height:17px;object-fit:contain}
+.tb td.tm .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.tb td.pt{font-weight:700}
+.tb tr:active{background:var(--s1)}
+.fx{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.fx .t{color:var(--t3);font-size:11px;width:44px;flex:0 0 auto}
+.fx .a{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx .s{font-weight:700;font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -123,7 +139,11 @@ const app=document.getElementById('app'), filters=document.getElementById('filte
 let FILTER='all', CACHE=[], AR={};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const logoOf=t=>t.team.logo||(t.team.logos&&t.team.logos[0]&&t.team.logos[0].href)||'';
-const nm=t=>t.shortDisplayName||t.displayName||t.name||'';
+const ARN={"arsenal": "أرسنال", "brighton hove albion": "برايتون", "manchester city": "مانشستر سيتي", "liverpool": "ليفربول", "afc bournemouth": "بورنموث", "bournemouth": "بورنموث", "brentford": "برينتفورد", "leeds united": "ليدز يونايتد", "chelsea": "تشيلسي", "everton": "إيفرتون", "tottenham hotspur": "توتنهام", "hull city": "هال سيتي", "aston villa": "أستون فيلا", "newcastle united": "نيوكاسل يونايتد", "nottingham forest": "نوتنجهام فورست", "coventry city": "كوفنتري سيتي", "fulham": "فولهام", "ipswich town": "إيبسويتش تاون", "sunderland": "سندرلاند", "manchester united": "مانشستر يونايتد", "crystal palace": "كريستال بالاس", "fc barcelona": "برشلونة", "barcelona": "برشلونة", "real madrid": "ريال مدريد", "atletico madrid": "أتلتيكو مدريد", "atletico de madrid": "أتلتيكو مدريد", "real betis": "ريال بيتيس", "real sociedad": "ريال سوسيداد", "racing santander": "راسينج سانتاندير", "rcd espanyol": "إسبانيول", "espanyol": "إسبانيول", "sevilla": "إشبيلية", "sevilla fc": "إشبيلية", "athletic club": "أتلتيك بيلباو", "athletic bilbao": "أتلتيك بيلباو", "deportivo alaves": "ألافيس", "alaves": "ألافيس", "villarreal": "فياريال", "villarreal cf": "فياريال", "deportivo la coruna": "ديبورتيفو لا كورونيا", "deportivo": "ديبورتيفو لا كورونيا", "osasuna": "أوساسونا", "ca osasuna": "أوساسونا", "celta vigo": "سيلتا فيجو", "celta": "سيلتا فيجو", "levante": "ليفانتي", "levante ud": "ليفانتي", "rayo vallecano": "رايو فاليكانو", "valencia": "فالنسيا", "valencia cf": "فالنسيا", "getafe": "خيتافي", "getafe cf": "خيتافي", "elche": "إلتشي", "elche cf": "إلتشي", "malaga": "ملقا", "malaga cf": "ملقا", "bayern munich": "بايرن ميونخ", "paris saint germain": "باريس سان جيرمان", "internazionale": "إنتر ميلان", "inter milan": "إنتر ميلان", "inter": "إنتر ميلان", "borussia dortmund": "بوروسيا دورتموند", "napoli": "نابولي", "fc porto": "بورتو", "sporting cp": "سبورتنج لشبونة", "sporting": "سبورتنج لشبونة", "psv eindhoven": "أيندهوفن", "psv": "أيندهوفن", "rb leipzig": "لايبزيج", "bayer leverkusen": "باير ليفركوزن", "benfica": "بنفيكا", "ac milan": "ميلان", "juventus": "يوفنتوس", "as roma": "روما", "roma": "روما", "aek athens": "آيك أثينا", "club brugge": "كلوب بروج", "galatasaray": "جالطة سراي", "fenerbahce": "فنربخشة", "feyenoord rotterdam": "فينورد", "feyenoord": "فينورد", "shakhtar donetsk": "شاختار دونيتسك", "slavia prague": "سلافيا براج", "slovan bratislava": "سلوفان براتيسلافا", "vfb stuttgart": "شتوتجارت", "bodo glimt": "بودو جليمت", "lask linz": "لاسك لينز", "sabah fk": "ساباه", "viking fk": "فايكينج", "como": "كومو", "lens": "لانس", "lille": "ليل", "az alkmaar": "ألكمار", "anderlecht": "أندرلخت", "ararat armenia": "أرارات أرمينيا", "besiktas": "بشكتاش", "celtic": "سيلتيك", "dinamo zagreb": "دينامو زغرب", "ferencvaros": "فيرينتسفاروش", "hapoel be er": "هبوعيل بئر السبع", "jagiellonia bialystok": "ياجيلونيا", "lech poznan": "ليخ بوزنان", "levski sofia": "ليفسكي صوفيا", "lillestrom": "ليلستروم", "lyon": "ليون", "marseille": "مارسيليا", "nec nijmegen": "نيميخن", "nk celje": "تسيلي", "ofi crete": "أوفي كريت", "olympiacos": "أولمبياكوس", "omonia nicosia": "أومونيا نيقوسيا", "rb salzburg": "ريد بول سالزبورج", "sk sturm graz": "شتورم جراتس", "sturm graz": "شتورم جراتس", "sparta prague": "سبارتا براج", "stade rennais": "ستاد رين", "tsg hoffenheim": "هوفنهايم", "torreense": "تورينسي", "union st gilloise": "يونيون سانت جيلواز", "viktoria plzen": "فيكتوريا بلزن", "al ahly": "الأهلي", "zamalek": "الزمالك", "pyramids fc": "بيراميدز", "zed fc": "زد", "al ahli tripoli": "الأهلي طرابلس", "al hilal omdurman": "الهلال السوداني", "al merrikh": "المريخ السوداني", "el merriekh bentiu": "المريخ بنتيو", "esperance sportive de tunis": "الترجي التونسي", "club africain": "النادي الأفريقي", "mc alger": "مولودية الجزائر", "mamelodi sundowns": "ماميلودي صن داونز", "orlando pirates": "أورلاندو بايرتس", "petro de luanda": "بترو لواندا", "rsb berkane": "نهضة بركان", "tp mazembe": "تي بي مازيمبي", "simba sc": "سيمبا", "young africans": "يانج أفريكانز", "asec mimosas": "أسيك ميموزا", "horoya": "هورويا", "fc nouadhibou": "نواذيبو", "maghreb as de fes": "المغرب الفاسي", "rangers international": "رينجرز إنترناشونال", "15 de agosto": "15 أغسطس", "african stars": "أفريكان ستارز", "apr fc": "آي بي آر", "asswehly sc": "السويحلي", "cffc": "سي إف إف سي", "cffa": "سي إف إف إيه", "colombe sportiv du dja et lobo": "كولومب سبورتيف", "sidama coffee": "سيداما كوفي", "teungueth": "تونجيث", "wiliete sc": "ويليتي", "scottland mabvuku": "سكوتلاند", "san pedro": "سان بيدرو", "star sport academy": "ستار سبورت", "as far": "الجيش الملكي", "raja casablanca": "الرجاء", "usm alger": "اتحاد العاصمة", "cr belouizdad": "شباب بلوزداد", "club sportif sfaxien": "الصفاقسي", "esperence sportive de zarzis": "الترجي الزرزيسي", "kaizer chiefs": "كايزر تشيفز", "as maniema union": "مانيما يونيون", "asko kara": "أسكو كارا", "azam fc": "عزام", "kabuscorp": "كابوسكورب", "rayon sport": "رايون سبورت", "red arrows": "ريد أروز", "real bamako": "ريال باماكو", "tusker fc": "توسكر", "durban city": "ديربان سيتي", "douanes": "الجمارك", "diarra": "ديارا", "co korhogo": "كورهوجو", "dc virunga": "دي سي فيرونجا", "kitara fc": "كيتارا", "singida black stars": "سينجيدا بلاك ستارز", "the panthers fc": "ذا بانثرز", "welwalo adigrat": "ولوالو أديجرات", "afad plateau": "آفاد بلاتو", "associacao black bulls": "بلاك بولز", "cd primeiro de agosto": "بريميرو دي أجوستو", "el kanemi warriors": "الكانيمي ووريورز", "lazio": "لاتسيو", "bologna": "بولونيا", "cagliari": "كالياري", "genoa": "جنوى", "atalanta": "أتالانتا", "torino": "تورينو", "monza": "مونزا", "lecce": "ليتشي", "fiorentina": "فيورنتينا", "sassuolo": "ساسولو", "parma": "بارما", "venezia": "فينيسيا", "udinese": "أودينيزي", "frosinone": "فروزينوني", "sc freiburg": "فرايبورج", "werder bremen": "فيردر بريمن", "eintracht frankfurt": "آينتراخت فرانكفورت", "fc cologne": "كولن", "sc paderborn 07": "بادربورن", "mainz": "ماينز", "mainz 05": "ماينز", "sv elversberg": "إلفرسبرج", "hamburg sv": "هامبورج", "fc augsburg": "أوجسبورج", "schalke 04": "شالكه", "1 fc union berlin": "يونيون برلين", "borussia monchengladbach": "مونشنغلادباخ", "paris fc": "باريس إف سي", "brest": "بريست", "nice": "نيس", "as monaco": "موناكو", "monaco": "موناكو", "lorient": "لوريان", "toulouse": "تولوز", "le mans": "لومان", "strasbourg": "ستراسبورج", "aj auxerre": "أوكسير", "troyes": "تروا", "angers": "أنجيه", "le havre ac": "لوهافر", "le havre": "لوهافر", "sint truidense": "سينت ترودن", "ajax amsterdam": "أياكس", "ajax": "أياكس", "panathinaikos": "باناثينايكوس", "fc lugano": "لوجانو", "fc twente": "تفينتي", "trabzonspor": "طرابزون سبور", "braga": "براجا", "mjallby aif": "ميالبي", "f c kobenhavn": "كوبنهاجن", "fc kobenhavn": "كوبنهاجن", "sk brann": "بران", "universitatea craiova": "كرايوفا", "hajduk split": "هايدوك سبليت", "agf": "آرهوس", "jablonec": "يابلونيك", "red star belgrade": "النجم الأحمر", "fc nordsjaelland": "نورشيلاند", "egnatia": "إغناتيا", "kaa gent": "جينت", "kairat almaty": "كايرات ألماتي", "iberia 1999": "إيبيريا", "fc midtjylland": "ميتييلاند", "borac banja luka": "بوراتس بانيا لوكا", "riga fc": "ريجا", "inter d escaldes": "إنتر إسكالديس", "lincoln red imps": "لينكولن", "fc thun": "ثون", "kauno zalgiris": "كاونو", "cska sofia": "سسكا صوفيا", "heart of midlothian": "هارتس", "pafos": "بافوس", "kups kuopio": "كوبس", "al hilal": "الهلال السعودي", "al qadsiah": "القادسية", "al nassr": "النصر", "al ahli": "الأهلي السعودي", "al ittihad": "الاتحاد", "neom sc": "نيوم", "al ettifaq": "الاتفاق", "al shabab": "الشباب", "al diriyah": "الدرعية", "al khaleej": "الخليج", "al kholood": "الخلود", "al riyadh": "الرياض", "al fayha": "الفيحاء", "al faisaly": "الفيصلي", "al hazem": "الحزم", "al fateh": "الفتح", "al taawoun": "التعاون", "abha": "أبها", "aspl 2000": "بورت لويس 2000"};
+function norm(x){return String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\u00f8/g,'o').replace(/\u00e6/g,'ae').replace(/\u00f0/g,'d').replace(/\u00fe/g,'th').replace(/\u0142/g,'l').replace(/\u0111/g,'d').replace(/[^a-z0-9]+/g,' ').trim();}
+const MISS=new Set(); window.__MISS=MISS;
+function nm(t){const c=[t.shortDisplayName,t.displayName,t.name,t.fullName].filter(Boolean);for(const x of c){const k=norm(x);if(ARN[k])return ARN[k];}const o=t.shortDisplayName||t.displayName||t.name||'';if(o)MISS.add(o);return o;}
+
 const ymd=d=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());};
 const dayOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d);};
 const stateOf=e=>e.competitions[0].status.type.state;
@@ -157,10 +177,11 @@ function paint(){
   const by={};list.forEach(x=>{(by[x.lg.s]=by[x.lg.s]||{lg:x.lg,ev:[]}).ev.push(x.e);});
   app.innerHTML=Object.values(by).map(g=>{
     const live=g.ev.filter(e=>stateOf(e)==='in').length;
-    return `<div class="lg-h"><span class="cn">${esc(g.lg.n)}<span>${live?'مباشر الآن':''}</span></span><span>‹</span></div>
+    return `<div class="lg-h" data-c="${g.lg.s}"><span class="cn">${esc(g.lg.n)}<span>${live?'مباشر الآن':''}</span></span><span>‹</span></div>
       ${g.ev.map(e=>rowHTML(e,g.lg)).join('')}`;
   }).join('');
   app.querySelectorAll('.row').forEach(r=>r.onclick=()=>{location.hash='m='+r.dataset.ev+'&l='+r.dataset.lg;});
+  app.querySelectorAll('.lg-h').forEach(h=>h.onclick=()=>{location.hash='c='+h.dataset.c;});
 }
 async function loadHome(){
   chips();
@@ -286,10 +307,56 @@ async function loadMatch(id,slug){
     wirePred();
   });
 }
+
+async function loadComp(slug){
+  const lg=LEAGUES.find(l=>l.s===slug)||{s:slug,n:slug};
+  app.innerHTML='<div class="load">جاري التحميل…</div>';
+  let rows=[],season='';
+  try{
+    const st=await (await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings?season=2026`)).json();
+    const ch=(st.children||[])[0];
+    season=(ch&&ch.name)||'';
+    rows=((ch&&ch.standings&&ch.standings.entries)||[]).map(e=>{
+      const g=n=>{const x=(e.stats||[]).find(s=>s.name===n);return x?x.value:null;};
+      return {id:e.team.id,name:e.team.shortDisplayName||e.team.displayName,logo:(e.team.logos&&e.team.logos[0]&&e.team.logos[0].href)||e.team.logo||'',
+        p:g('gamesPlayed'),w:g('wins'),d:g('ties'),l:g('losses'),gf:g('pointsFor'),ga:g('pointsAgainst'),pts:g('points'),rank:g('rank')};
+    }).sort((a,b)=>a.rank-b.rank);
+  }catch(e){}
+  let fx=[];
+  try{
+    const sc=await (await fetch(`${API}${slug}/scoreboard?dates=${dayOff(0)}`)).json();
+    fx=(sc.events||[]).map(e=>{
+      const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');
+      return {id:e.id,st:c.status.type.state,time:c.status.type.shortDetail||new Date(e.date).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),h,aw:a};
+    });
+  }catch(e){}
+
+  const table = rows.length?`<div class="sec"><h3>${esc(season||lg.n)}</h3>
+    <table class="tb"><thead><tr><th style="width:24px">#</th><th class="tm">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr data-t="${r.id}"><td>${esc(r.rank)}</td>
+      <td class="tm"><div class="in"><img src="${esc(r.logo)}" alt="" onerror="this.style.visibility='hidden'"><span class="n">${esc(r.name)}</span></div></td>
+      <td>${esc(r.p)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${(r.gf!=null&&r.ga!=null)?(r.gf-r.ga):''}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`
+    :'<div class="load">لا يوجد جدول لهذا الموسم.</div>';
+
+  const fixtures = fx.length?`<div class="sec"><h3>ماتشات النهاردة</h3>${fx.map(f=>`
+    <div class="fx" data-m="${f.id}"><span class="t ${f.st==='in'?'live':''}" style="${f.st==='in'?'color:var(--live);font-weight:700':''}">${esc(f.time)}</span>
+      <span class="a">${esc(nm(f.h.team))} × ${esc(nm(f.aw.team))}</span>
+      <span class="s">${f.st==='pre'?'':esc(f.h.score+' - '+f.aw.score)}</span></div>`).join('')}</div>`
+    :'<div class="sec"><h3>ماتشات النهاردة</h3><div class="load">لا توجد ماتشات النهاردة في البطولة دي.</div></div>';
+
+  app.innerHTML=`<div class="back" onclick="location.hash=''">‹ رجوع</div>
+    <div class="mp-h" style="padding-bottom:10px"><div class="teams" style="grid-template-columns:1fr;justify-items:start">
+      <div style="font-size:17px;font-weight:800">${esc(lg.n)}</div>
+      <div style="font-size:11.5px;color:var(--t3);margin-top:4px">${esc(season||'')}</div></div></div>
+    ${table}${fixtures}`;
+  app.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+slug;});
+}
+
 async function route(){
   const h=location.hash.replace(/^#/,'');
   const p=new URLSearchParams(h);
   if(p.get('m')){filters.style.display='none';await loadMatch(p.get('m'),p.get('l')||'eng.1');}
+  else if(p.get('c')){filters.style.display='none';await loadComp(p.get('c'));}
   else{filters.style.display='';await loadHome();}
 }
 window.addEventListener('hashchange',route);
