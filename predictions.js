@@ -40,7 +40,7 @@ function hdrDraw(u){if(!tb)return;
  if(!hb){hb=document.createElement('button');hb.id='pd-hb';
   hb.style.cssText='background:none;border:1px solid var(--g);color:var(--g);border-radius:0;padding:5px 10px;font:700 12px inherit;margin-inline-start:6px;cursor:pointer';
   var sr=tb.querySelector('.srch');if(sr)tb.insertBefore(hb,sr);else tb.appendChild(hb)}
- if(u){hb.textContent=(u.name||'حسابي');hb.onclick=function(){b.click()}}
+ if(u){var nm=String(u.name||'حسابي');if(nm.length>14)nm=nm.slice(0,14)+'…';hb.textContent=nm;hb.title=String(u.name||'');hb.onclick=function(){b.click()}}
  else{hb.textContent='دخول';hb.onclick=signIn}}
 var sec=document.createElement('section');sec.className='view';sec.id='v-pred';sec.innerHTML='<div class="pd" id="pd"></div>';
 main.insertBefore(sec,document.getElementById('upd'));
