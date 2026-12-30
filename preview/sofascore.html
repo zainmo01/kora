@@ -362,7 +362,7 @@ async function loadComp(slug){
 
   const scorers = await scorers365(slug);
   const scorersBlock = scorers?`<div class="sec"><h3>الهدافين</h3>${scorers.map((r,i)=>`
-    <div class="line"><span class="no">${i+1}</span><span class="pn">${esc(r.n)}</span>
+    <div class="line"><span class="no">${i+1}</span><span class="pn">${esc(pnm(r.n))}</span>
       <span class="ps">${esc(r.team)}</span><b style="width:22px;text-align:left;font-variant-numeric:tabular-nums">${esc(r.v)}</b></div>`).join('')}</div>`:'';
   const seasonAr=(season.match(/\d{4}-\d{2}/)||[''])[0];
   const table = rows.length?`<div class="sec"><h3>الترتيب</h3>
