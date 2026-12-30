@@ -120,6 +120,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
 .fx .s{font-weight:700;font-variant-numeric:tabular-nums}
 
 
+#srch{padding:8px 12px;border-bottom:1px solid var(--line);background:var(--s0)}
+#srch input{width:100%;height:36px;border-radius:10px;background:var(--s1);border:1px solid var(--line);color:var(--t);padding:0 12px;font:inherit;font-size:13px;outline:none}
+#srch input::placeholder{color:var(--t3)}
+#sres{margin-top:4px}
+#menu{border-bottom:1px solid var(--line);background:var(--s0)}
+#menu .mi{display:flex;align-items:center;min-height:42px;padding:0 12px;font-size:13px;border-bottom:1px solid var(--line)}
+#menu .mi:last-child{border-bottom:0}
+#menu .mi:active{background:var(--s1)}
 .lnR{display:none}
 @media (min-width:900px){
   #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;padding:0 28px;align-items:start}
@@ -168,9 +176,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
   <svg class="lg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M5 6.5v9M19 6.5v9M2 9.5v3M22 9.5v3" stroke="#FF6B00" stroke-width="2" stroke-linecap="round"/></svg>
   <div class="nm">هتاف</div>
   <div class="sp"></div>
-  <button class="ic" aria-label="بحث">⌕</button>
-  <button class="ic" aria-label="المزيد">⋯</button>
+  <button class="ic" id="icS" aria-label="بحث">⌕</button>
+  <button class="ic" id="icM" aria-label="المزيد">⋯</button>
 </header>
+<div id="srch" hidden>
+  <input id="sq" type="search" placeholder="ابحث عن فريق أو بطولة" autocomplete="off">
+  <div id="sres"></div>
+</div>
+<div id="menu" hidden></div>
 <div id="filters"></div>
 <main id="app"><div class="load">جاري التحميل…</div></main>
 <script>
@@ -350,7 +363,7 @@ async function loadMatch(id,slug){
   <div class="back" onclick="location.hash=''">‹ رجوع للماتشات</div>
   <div id="mp">
     <div class="mp-h">
-      <div class="cmp"><span>${esc(lg.n)}</span><span class="fav">☆ المفضلة</span></div>
+      <div class="cmp"><span>${esc(lg.n)}</span></div>
       <div class="teams">
         <div class="sd" onclick="location.hash='t=${esc(hs.team.id)}&l=${slug}'"><img src="${esc(logoOf(hs))}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(nm(hs.team))}</div></div>
         <div class="mid"><div class="s ${st==='pre'?'pre':''}">${esc(scoreTxt)}</div><div class="k ${st==='in'?'live':''}">${esc(stTxt)}</div></div>
@@ -629,10 +642,53 @@ async function loadPred(){
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
     if(t.dataset.t==='td'){pane.innerHTML=td;pane.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+x.dataset.l;});}
-    else if(t.dataset.t==='my'){pane.innerHTML=`<div class="sec"><div class="pred" style="margin:0"><h4>توقعاتي</h4><p>سجّل دخولك عشان تشوف توقعاتك ونقاطك.</p><button class="go">سجّل الدخول</button><div class="note">مربوط بحسابك على الموقع</div></div></div>`;}
-    else {pane.innerHTML=`<div class="sec"><div class="pred" style="margin:0"><h4>الترتيب</h4><p>سجّل دخولك عشان تشوف ترتيبك بين اللاعبين.</p><button class="go">سجّل الدخول</button><div class="note">مربوط بحسابك على الموقع</div></div></div>`;}
+    else if(t.dataset.t==='my'){pane.innerHTML=`<div class="sec"><div class="pred" style="margin:0"><h4>توقعاتي</h4><p>سجّل دخولك عشان تشوف توقعاتك ونقاطك.</p><div class="note">مربوط بحسابك على الموقع</div></div></div>`;}
+    else {pane.innerHTML=`<div class="sec"><div class="pred" style="margin:0"><h4>الترتيب</h4><p>سجّل دخولك عشان تشوف ترتيبك بين اللاعبين.</p><div class="note">مربوط بحسابك على الموقع</div></div></div>`;}
   });
 }
+
+const srchEl=document.getElementById('srch'), sqEl=document.getElementById('sq'),
+  sresEl=document.getElementById('sres'), menuEl=document.getElementById('menu'),
+  icS=document.getElementById('icS'), icM=document.getElementById('icM');
+let TEAMS=null;
+function closePanels(){srchEl.hidden=true;menuEl.hidden=true;}
+async function loadTeams(){
+  if(TEAMS) return TEAMS;
+  const res=await Promise.allSettled(LEAGUES.map(l=>fetch(`${API}${l.s}/teams`).then(r=>r.json())));
+  const out=[];
+  res.forEach((r,i)=>{
+    if(r.status!=='fulfilled')return;
+    const lg=LEAGUES[i];
+    const arr=((r.value.sports&&r.value.sports[0]&&r.value.sports[0].leagues&&r.value.sports[0].leagues[0]&&r.value.sports[0].leagues[0].teams)||[]);
+    arr.forEach(x=>{const t=x.team;if(t&&t.id)out.push({id:t.id,name:nm(t),raw:t.displayName||t.name||'',logo:t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||'',lg});});
+  });
+  TEAMS=out;
+  return out;
+}
+async function renderResults(q){
+  sresEl.innerHTML='<div class="load">بيدور…</div>';
+  const teams=await loadTeams();
+  const nq=norm(q);
+  const lgHits=nq?LEAGUES.filter(l=>norm(l.n).includes(nq)).slice(0,4):[];
+  const seen=new Set(), hits=[];
+  teams.forEach(t=>{
+    if(seen.has(t.id+'|'+t.lg.s))return;
+    if(nq && !(norm(t.name).includes(nq)||norm(t.raw).includes(nq)))return;
+    seen.add(t.id+'|'+t.lg.s); if(hits.length<16) hits.push(t);
+  });
+  let html=lgHits.map(l=>`<div class="fx" data-c="${l.s}"><span class="a">${esc(l.n)}</span><span class="s" style="color:var(--acc);font-size:11.5px">بطولة</span></div>`).join('');
+  html+=hits.map(t=>`<div class="fx" data-t="${esc(t.id)}" data-l="${t.lg.s}"><span class="a" style="display:flex;align-items:center;gap:8px;min-width:0"><img src="${esc(t.logo)}" alt="" style="width:17px;height:17px;object-fit:contain;flex:0 0 auto" onerror="this.style.visibility='hidden'"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</span></span><span class="s" style="color:var(--t3);font-size:11px">${esc(t.lg.n)}</span></div>`).join('');
+  sresEl.innerHTML=html||'<div class="load">مفيش نتايج بالاسم ده.</div>';
+  sresEl.querySelectorAll('.fx[data-t]').forEach(x=>x.onclick=()=>{closePanels();location.hash='t='+x.dataset.t+'&l='+x.dataset.l;});
+  sresEl.querySelectorAll('.fx[data-c]').forEach(x=>x.onclick=()=>{closePanels();location.hash='c='+x.dataset.c;});
+}
+icS.onclick=()=>{const was=srchEl.hidden;closePanels();srchEl.hidden=!was;if(!srchEl.hidden){sqEl.focus();if(!sresEl.innerHTML)renderResults('');}};
+icM.onclick=()=>{const was=menuEl.hidden;closePanels();menuEl.hidden=!was;if(!menuEl.hidden){
+  menuEl.innerHTML=LEAGUES.map(l=>`<div class="mi" data-c="${l.s}">${l.n}</div>`).join('');
+  menuEl.querySelectorAll('.mi').forEach(x=>x.onclick=()=>{closePanels();location.hash='c='+x.dataset.c;});
+}};
+let sqTimer=null;
+sqEl.addEventListener('input',()=>{clearTimeout(sqTimer);sqTimer=setTimeout(()=>renderResults(sqEl.value.trim()),250);});
 
 async function route(){
   const h=location.hash.replace(/^#/,'');
@@ -644,7 +700,7 @@ async function route(){
   else if(p.get('t')){document.body.dataset.view='team';filters.style.display='none';await loadTeam(p.get('t'),p.get('l')||'eng.1');}
   else{document.body.dataset.view='home';filters.style.display='';await loadHome();}
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>{closePanels();route();});
 route();
 </script>
 </body>
