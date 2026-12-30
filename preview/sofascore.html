@@ -147,6 +147,12 @@ function norm(x){return String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]
 const MISS=new Set(); window.__MISS=MISS;
 function nm(t){const c=[t.shortDisplayName,t.displayName,t.name,t.fullName].filter(Boolean);for(const x of c){const k=norm(x);if(ARN[k])return ARN[k];}const o=t.shortDisplayName||t.displayName||t.name||'';if(o)MISS.add(o);return o;}
 
+
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function t12(d){let h=d.getHours(),m=d.getMinutes();const sfx=h<12?'ص':'م';let hh=h%12;if(hh===0)hh=12;return hh+':'+String(m).padStart(2,'0')+' '+sfx;}
+function dshort(d){return d.getDate()+' '+MON[d.getMonth()];}
+function dlong(d){return DAYN[d.getDay()]+'، '+dshort(d);}
 const ymd=d=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());};
 const dayOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d);};
 const stateOf=e=>e.competitions[0].status.type.state;
@@ -166,7 +172,7 @@ function rowHTML(e,lg){
   const winH=st==='post'&&+hsco>+asco, winA=st==='post'&&+asco>+hsco;
   const mid=`${hsco} - ${asco}`;
   return `<div class="row" data-ev="${e.id}" data-lg="${lg.s}">
-    <div class="st ${st==='in'?'live':''}">${st==='in'?esc(c.status.type.shortDetail||''):(st==='pre'?esc(new Date(e.date).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})):'')}</div>
+    <div class="st ${st==='in'?'live':''}">${st==='in'?esc(c.status.type.shortDetail||''):(st==='pre'?esc(t12(new Date(e.date))):'')}</div>
     <div class="stack">
       <div class="tm ${winH?'w':''}"><img src="${esc(logoOf(hs))}" alt="" onerror="this.style.visibility='hidden'"><span class="n">${esc(nm(hs.team))}</span></div>
       <div class="tm ${winA?'w':''}"><img src="${esc(logoOf(as))}" alt="" onerror="this.style.visibility='hidden'"><span class="n">${esc(nm(as.team))}</span></div>
@@ -238,8 +244,8 @@ async function loadMatch(id,slug){
   if(!comp){app.innerHTML='<div class="load">تعذر تحميل المباراة.</div>';return;}
   const hs=comp.competitors.find(x=>x.homeAway==='home'), as=comp.competitors.find(x=>x.homeAway==='away');
   const st=comp.status.type.state;
-  const scoreTxt=st==='pre'?new Date(comp.date).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):`${hs.score} - ${as.score}`;
-  const stTxt=st==='in'?(comp.status.type.shortDetail||''):(st==='post'?'انتهت':new Date(comp.date).toLocaleDateString('ar-EG',{day:'numeric',month:'long'}));
+  const scoreTxt=st==='pre'?t12(new Date(comp.date)):`${hs.score} - ${as.score}`;
+  const stTxt=st==='in'?(comp.status.type.shortDetail||''):(st==='post'?'انتهت':dshort(new Date(comp.date)));
   const venue=(comp.venue&&(comp.venue.fullName||(comp.venue.address&&comp.venue.address.city)))||'';
   const box=(d.boxscore&&d.boxscore.teams)||[];
   const statsFor=t=>{const x=box.find(y=>y.team&&y.team.id===t.id);return x?(x.statistics||[]):[];};
@@ -279,7 +285,7 @@ async function loadMatch(id,slug){
     ov:`<div class="sec"><h3>تفاصيل</h3>
       <div class="kv"><span class="k">البطولة</span><span class="v">${esc(lg.n)}</span></div>
       ${venue?`<div class="kv"><span class="k">الملعب</span><span class="v">${esc(venue)}</span></div>`:''}
-      <div class="kv"><span class="k">التوقيت</span><span class="v">${esc(new Date(comp.date).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}</span></div>
+      <div class="kv"><span class="k">التوقيت</span><span class="v">${esc(dlong(new Date(comp.date))+' في '+t12(new Date(comp.date)))}</span></div>
     </div>
     ${statKeys.length?`<div class="sec"><h3>أرقام المباراة</h3>${statKeys.slice(0,5).map(k=>statRow(statNames[k],h[k],aw[k])).join('')}</div>`:''}
     ${predCard()}`,
@@ -311,6 +317,21 @@ async function loadMatch(id,slug){
   });
 }
 
+
+const C365={'eng.1':7,'esp.1':11,'ita.1':17,'ger.1':25,'egy.1':552};
+async function scorers365(slug){
+  const cid=C365[slug]; if(!cid) return null;
+  try{
+    const u='https://webws.365scores.com/web/stats/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21&competitions='+cid+'&athletesCount=10';
+    const j=await (await fetch(u)).json();
+    const tabs=(j.stats&&j.stats.athletesStats)||[];
+    const arr=Array.isArray(tabs)?tabs:(tabs.tables||[]);
+    const g=arr.find(t=>/Goals|الأهداف/.test(t.name)); if(!g) return null;
+    const comps={}; (j.competitors||[]).forEach(c=>comps[c.id]=c.name);
+    const rows=(g.rows||[]).slice(0,10).map(r=>{const e=r.entity||{};return {n:e.name,team:comps[e.competitorId]||'',v:((r.stats||[])[0]||{}).value};}).filter(r=>r.n);
+    return rows.length?rows:null;
+  }catch(e){return null;}
+}
 async function loadComp(slug){
   const lg=LEAGUES.find(l=>l.s===slug)||{s:slug,n:slug};
   app.innerHTML='<div class="load">جاري التحميل…</div>';
@@ -330,12 +351,16 @@ async function loadComp(slug){
     const sc=await (await fetch(`${API}${slug}/scoreboard?dates=${dayOff(0)}`)).json();
     fx=(sc.events||[]).map(e=>{
       const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');
-      return {id:e.id,st:c.status.type.state,time:c.status.type.shortDetail||new Date(e.date).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),h,aw:a};
+      return {id:e.id,st:c.status.type.state,time:c.status.type.shortDetail||t12(new Date(e.date)),h,aw:a};
     });
   }catch(e){}
 
+  const scorers = await scorers365(slug);
+  const scorersBlock = scorers?`<div class="sec"><h3>الهدافين</h3>${scorers.map((r,i)=>`
+    <div class="line"><span class="no">${i+1}</span><span class="pn">${esc(r.n)}</span>
+      <span class="ps">${esc(r.team)}</span><b style="width:22px;text-align:left;font-variant-numeric:tabular-nums">${esc(r.v)}</b></div>`).join('')}</div>`:'';
   const table = rows.length?`<div class="sec"><h3>${esc(season||lg.n)}</h3>
-    <table class="tb"><thead><tr><th style="width:24px">#</th><th class="tm">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr></thead>
+    <table class="tb"><thead><tr><th style="width:20px">#</th><th class="tm">الفريق</th><th style="width:32px">لعب</th><th style="width:34px">فوز</th><th style="width:34px">تعادل</th><th style="width:38px">خسارة</th><th style="width:40px">فارق</th><th style="width:36px">نقاط</th></tr></thead>
     <tbody>${rows.map(r=>`<tr data-t="${r.id}" data-l="${slug}"><td>${esc(r.rank)}</td>
       <td class="tm"><div class="in"><img src="${esc(r.logo)}" alt="" onerror="this.style.visibility='hidden'"><span class="n">${esc(r.name)}</span></div></td>
       <td>${esc(r.p)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${(r.gf!=null&&r.ga!=null)?(r.gf-r.ga):''}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`
@@ -351,7 +376,7 @@ async function loadComp(slug){
     <div class="mp-h" style="padding-bottom:10px"><div class="teams" style="grid-template-columns:1fr;justify-items:start">
       <div style="font-size:17px;font-weight:800">${esc(lg.n)}</div>
       <div style="font-size:11.5px;color:var(--t3);margin-top:4px">${esc(season||'')}</div></div></div>
-    ${table}${fixtures}`;
+    ${table}${scorersBlock}${fixtures}`;
   app.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+slug;});
   app.querySelectorAll('.tb tbody tr').forEach(x=>x.onclick=()=>{location.hash='t='+x.dataset.t+'&l='+x.dataset.l;});
 }
@@ -383,7 +408,7 @@ async function loadTeam(id,slug){
   const done=sched.filter(x=>x.st==='post').slice(-8).reverse();
   const next=sched.filter(x=>x.st==='pre').slice(0,5);
   const form=done.slice(0,5).map(x=>{
-    const mine=[x.h,x.a].find(y=>y.team.id===String(id))||x.h, other=mine===x.h?x.a:x.h;
+    const mine=[x.h,x.a].find(y=>y.team.id===String(id))||x.h;
     const ms=+(mine===x.h?x.hs:x.as), os=+(mine===x.h?x.as:x.hs);
     const w=ms>os?'w':(ms===os?'d':'l');
     return `<span class="fm ${w}"></span>`;
@@ -393,7 +418,7 @@ async function loadTeam(id,slug){
     const d=new Date(x.date);const mine=[x.h,x.a].find(y=>y.team.id===String(id))||x.h, other=mine===x.h?x.a:x.h;
     const ms=x.st==='pre'?'':(mine===x.h?x.hs:x.as), os=x.st==='pre'?'':(mine===x.h?x.as:x.hs);
     return `<div class="fx" data-m="${x.id}" data-l="${slug}">
-      <span class="t">${esc(d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'}))}</span>
+      <span class="t">${esc(dshort(d))}</span>
       <span class="a">${esc(nm(other.team))}</span>
       <span class="s" dir="ltr">${x.st==='pre'?'':esc(ms+' - '+os)}</span></div>`;
   };
