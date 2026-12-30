@@ -1597,11 +1597,10 @@ function loadTeamStats(name){
   if(!box)return;
   box.innerHTML='';
   if(!id||!slug)return;
-  let yr=0;
-  ((D.leagues[lgk]||{}).matches||[]).forEach(m=>{const y=new Date(m.date).getFullYear();if(y>yr)yr=y});
-  if(!yr)yr=new Date().getFullYear();
-  const url='https://sports.core.api.espn.com/v2/sports/soccer/leagues/'+slug+'/seasons/'+yr+'/types/1/teams/'+id+'/statistics';
-  fetch(url).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+  const now=new Date();
+  const yr0=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
+  const getY=y=>fetch('https://sports.core.api.espn.com/v2/sports/soccer/leagues/'+slug+'/seasons/'+y+'/types/1/teams/'+id+'/statistics').then(r=>r.ok?r.json():null).catch(()=>null);
+  getY(yr0).then(j=>j&&j.splits&&j.splits.categories?j:getY(yr0-1)).then(j=>{
     const b=document.getElementById('tmst');if(!b)return;
     if(!j||!j.splits||!j.splits.categories){b.innerHTML='';return}
     const st={};
