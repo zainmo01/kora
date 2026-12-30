@@ -126,8 +126,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
   #app>.back,#app>.tabs,#app>.lg-h{grid-column:1/-1}
   body[data-view="match"] #app>.mp-h,body[data-view="team"] #app>.mp-h,body[data-view="comp"] #app>.mp-h{grid-column:1/-1}
   #app>#pane{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
-  body[data-view="player"] #app>.mp-h{grid-column:1}
-  body[data-view="player"] #app>#pane{grid-column:2;display:block}
+  body[data-view="player"] #app>.mp-h{grid-column:1/-1}
+  body[data-view="player"] #app>#pane{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
+  #app>#pane>.pL,#app>#pane>.pR{min-width:0}
+  #app>#pane>.wide{grid-column:1/-1}
+  .sec.two{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-content:start}
+  .sec.two>h3{grid-column:1/-1}
+  body[data-view="comp"] .tb{table-layout:fixed}
+  body[data-view="comp"] .tb th:first-child,body[data-view="comp"] .tb td:first-child{width:5%!important}
+  body[data-view="comp"] .tb th.tm,body[data-view="comp"] .tb td.tm{width:40%!important}
+  body[data-view="comp"] .tb th:nth-child(n+3),body[data-view="comp"] .tb td:nth-child(n+3){width:9.16%!important}
   #mp{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
   #mp>.mp-h,#mp>.tabs{grid-column:1/-1}
   #mp>#pane{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}
@@ -551,7 +559,7 @@ async function loadPlayer(pid,slug,q){
     return `<div class="sec"><h3>${label}</h3>${rows.map(n=>`<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(fstat(n,c[n]))}</span></div>`).join('')}</div>`;
   }).join('');
 
-  const matchesHTML=log.length?`<div class="sec"><h3>آخر الماتشات</h3>${log.slice(0,10).map(r=>{
+  const matchesHTML=log.length?`<div class="sec two"><h3>آخر الماتشات</h3>${log.slice(0,10).map(r=>{
     const ev=sched[r.id]; if(!ev) return '';
     const c=ev.competitions[0], hs=c.competitors.find(x=>x.homeAway==='home'), as=c.competitors.find(x=>x.homeAway==='away');
     const mine=[hs,as].find(x=>x.team.id===String(teamId))||hs, other=mine===hs?as:hs;
@@ -576,8 +584,8 @@ async function loadPlayer(pid,slug,q){
     <div id="pane"></div>`;
 
   const bioRows=[['اللعيب',pnm(bio.name||'')],['النادي',q.get('tn')||''],['المركز',POSAR[bio.pos]||bio.pos],['الرقم',bio.jersey],['السن',bio.age],['الطول',cmFrom(bio.ht)],['الوزن',bio.wt],['الجنسية',natAr(bio.nat)]].filter(r=>r[1]!=null&&r[1]!=='');
-  const ov=`<div class="sec"><h3>بيانات</h3>${bioRows.map(([k,v])=>`<div class="kv"><span class="k">${k}</span><span class="v" ${/^\d/.test(String(v))?'dir="ltr"':''}>${esc(pv(v))}</span></div>`).join('')}</div>
-    ${statsHTML?`<div class="sec"><h3>أرقام الموسم</h3>${Object.keys(STAT_AR).filter(n=>(g1[n]!=null||of[n]!=null)&&['appearances','totalGoals','goalAssists','totalShots','shotsOnTarget','minutes'].includes(n)).map(n=>{const v=(of[n]!=null?of[n]:g1[n]);return `<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(fstat(n,v))}</span></div>`;}).join('')}</div>`:''}`;
+  const ov=`<div class="pL"><div class="sec"><h3>بيانات</h3>${bioRows.map(([k,v])=>`<div class="kv"><span class="k">${k}</span><span class="v" ${/^\d/.test(String(v))?'dir="ltr"':''}>${esc(pv(v))}</span></div>`).join('')}</div></div>
+    <div class="pR">${statsHTML?`<div class="sec"><h3>أرقام الموسم</h3>${Object.keys(STAT_AR).filter(n=>(g1[n]!=null||of[n]!=null)&&['appearances','totalGoals','goalAssists','totalShots','shotsOnTarget','minutes'].includes(n)).map(n=>{const v=(of[n]!=null?of[n]:g1[n]);return `<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(fstat(n,v))}</span></div>`;}).join('')}</div>`:''}</div>`;
 
   const pane=document.getElementById('pane');
   pane.innerHTML=ov;
