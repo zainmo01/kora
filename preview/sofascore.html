@@ -652,15 +652,21 @@ const srchEl=document.getElementById('srch'), sqEl=document.getElementById('sq')
   icS=document.getElementById('icS'), icM=document.getElementById('icM');
 let TEAMS=null;
 function closePanels(){srchEl.hidden=true;menuEl.hidden=true;}
+const qnorm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^0-9a-z\u0600-\u06FF]+/g,' ').trim();
 async function loadTeams(){
   if(TEAMS) return TEAMS;
-  const res=await Promise.allSettled(LEAGUES.map(l=>fetch(`${API}${l.s}/teams`).then(r=>r.json())));
+  const res=await Promise.allSettled(LEAGUES.map(l=>fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${l.s}/standings?season=2026`).then(r=>r.json())));
   const out=[];
   res.forEach((r,i)=>{
     if(r.status!=='fulfilled')return;
     const lg=LEAGUES[i];
-    const arr=((r.value.sports&&r.value.sports[0]&&r.value.sports[0].leagues&&r.value.sports[0].leagues[0]&&r.value.sports[0].leagues[0].teams)||[]);
-    arr.forEach(x=>{const t=x.team;if(t&&t.id)out.push({id:t.id,name:nm(t),raw:t.displayName||t.name||'',logo:t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||'',lg});});
+    const ch=((r.value.children||[])[0]||{});
+    const entries=((ch.standings||{}).entries)||[];
+    entries.forEach(en=>{
+      const t=en.team||{};
+      if(!t.id)return;
+      out.push({id:t.id,name:nm(t),raw:t.displayName||t.name||t.shortDisplayName||'',logo:t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||'',lg});
+    });
   });
   TEAMS=out;
   return out;
@@ -668,12 +674,12 @@ async function loadTeams(){
 async function renderResults(q){
   sresEl.innerHTML='<div class="load">بيدور…</div>';
   const teams=await loadTeams();
-  const nq=norm(q);
-  const lgHits=nq?LEAGUES.filter(l=>norm(l.n).includes(nq)).slice(0,4):[];
+  const nq=qnorm(q);
+  const lgHits=nq?LEAGUES.filter(l=>qnorm(l.n).includes(nq)).slice(0,4):[];
   const seen=new Set(), hits=[];
   teams.forEach(t=>{
     if(seen.has(t.id+'|'+t.lg.s))return;
-    if(nq && !(norm(t.name).includes(nq)||norm(t.raw).includes(nq)))return;
+    if(nq && !(qnorm(t.name).includes(nq)||qnorm(t.raw).includes(nq)||norm(t.raw).includes(q.toLowerCase())))return;
     seen.add(t.id+'|'+t.lg.s); if(hits.length<16) hits.push(t);
   });
   let html=lgHits.map(l=>`<div class="fx" data-c="${l.s}"><span class="a">${esc(l.n)}</span><span class="s" style="color:var(--acc);font-size:11.5px">بطولة</span></div>`).join('');
