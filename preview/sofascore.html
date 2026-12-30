@@ -455,6 +455,7 @@ async function loadTeam(id,slug){
 
 const POSAR={Goalkeeper:'حارس',Defender:'مدافع',Midfielder:'وسط',Forward:'مهاجم',Attacker:'مهاجم',Goalie:'حارس'};
 function cmFrom(h){if(!h)return '';const m=String(h).match(/(\d+)\D+(\d+)/);if(!m)return h;return Math.round((+m[1]*12+ +m[2])*2.54)+' سم';}
+function fstat(n,v){if(v==null||v==='')return '';if(/Pct$/.test(n)){const x=parseFloat(v);return isNaN(x)?String(v):(Math.round(x*1000)/10)+'%';}return String(v);}
 const STAT_AR={appearances:'مباريات',minutes:'دقائق',starts:'أساسي',yellowCards:'إنذارات',redCards:'طرد',
  foulsCommitted:'أخطاء',foulsSuffered:'أخطاء عليه',passPct:'دقة التمرير',duelsWon:'ثنائيات مكسوبة',touches:'لمسات',
  totalGoals:'أهداف',goalAssists:'صناعة',totalShots:'تسديدات',shotsOnTarget:'على المرمى',shotPct:'دقة التسديد',
@@ -500,7 +501,7 @@ async function loadPlayer(pid,slug,q){
       ||k==='defensive'&&['totalTackles','interceptions','effectiveClearance','blockedShots','recoveries'].includes(n)
       ||k==='goalKeeping'&&['cleanSheet','goalsConceded','savePct','punches','crossesCaught'].includes(n)));
     if(!rows.length) return '';
-    return `<div class="sec"><h3>${label}</h3>${rows.map(n=>`<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(pv(c[n]))}</span></div>`).join('')}</div>`;
+    return `<div class="sec"><h3>${label}</h3>${rows.map(n=>`<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(fstat(n,c[n]))}</span></div>`).join('')}</div>`;
   }).join('');
 
   const matchesHTML=log.length?`<div class="sec"><h3>آخر الماتشات</h3>${log.slice(0,10).map(r=>{
@@ -529,7 +530,7 @@ async function loadPlayer(pid,slug,q){
 
   const bioRows=[['اللعيب',bio.name],['النادي',q.get('tn')||''],['المركز',POSAR[bio.pos]||bio.pos],['الرقم',bio.jersey],['السن',bio.age],['الطول',cmFrom(bio.ht)],['الوزن',bio.wt],['الجنسية',bio.nat]].filter(r=>r[1]!=null&&r[1]!=='');
   const ov=`<div class="sec"><h3>بيانات</h3>${bioRows.map(([k,v])=>`<div class="kv"><span class="k">${k}</span><span class="v" ${/^\d/.test(String(v))?'dir="ltr"':''}>${esc(pv(v))}</span></div>`).join('')}</div>
-    ${statsHTML?`<div class="sec"><h3>أرقام الموسم</h3>${Object.keys(STAT_AR).filter(n=>(g1[n]!=null||of[n]!=null)&&['appearances','totalGoals','goalAssists','totalShots','shotsOnTarget','minutes'].includes(n)).map(n=>{const v=(of[n]!=null?of[n]:g1[n]);return `<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(pv(v))}</span></div>`;}).join('')}</div>`:''}`;
+    ${statsHTML?`<div class="sec"><h3>أرقام الموسم</h3>${Object.keys(STAT_AR).filter(n=>(g1[n]!=null||of[n]!=null)&&['appearances','totalGoals','goalAssists','totalShots','shotsOnTarget','minutes'].includes(n)).map(n=>{const v=(of[n]!=null?of[n]:g1[n]);return `<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(fstat(n,v))}</span></div>`;}).join('')}</div>`:''}`;
 
   const pane=document.getElementById('pane');
   pane.innerHTML=ov;
