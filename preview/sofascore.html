@@ -542,8 +542,8 @@ async function route(){
   const p=new URLSearchParams(h);
   if(p.get('m')){filters.style.display='none';await loadMatch(p.get('m'),p.get('l')||'eng.1');}
   else if(p.get('c')){filters.style.display='none';await loadComp(p.get('c'));}
-  else if(p.get('t')){filters.style.display='none';await loadTeam(p.get('t'),p.get('l')||'eng.1');}
   else if(p.get('p')){filters.style.display='none';await loadPlayer(p.get('p'),p.get('l')||'eng.1',p);}
+  else if(p.get('t')){filters.style.display='none';await loadTeam(p.get('t'),p.get('l')||'eng.1');}
   else{filters.style.display='';await loadHome();}
 }
 window.addEventListener('hashchange',route);
