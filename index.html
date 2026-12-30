@@ -593,6 +593,8 @@ main{padding:18px 20px 28px}
 .searow .sp{flex:1 1 auto}
 .searow i{font-style:normal;display:flex;align-items:baseline;gap:3px;white-space:nowrap}
 .searow i b{font-size:13px;color:var(--text);font-weight:800}
+.searow .clb{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--mut)}
+.searow i{font-size:11px}
 </style><style>header .wt{display:none!important}header .mk{width:42px;height:42px}</style><link rel="stylesheet" href="skin.css?v=29">
 </head>
 <body>
@@ -2252,9 +2254,14 @@ function findMidByEid(eid){
   for(const k of LK){for(const m of ((D.leagues[k]||{}).matches||[])){if(String(m.eid)===String(eid))return k+'_'+m.date+'_'+m.home}}
   return '';
 }
+const TMC={},PLSEA={};
 function loadPlayerSeasons(o){
   const slug=o.slug||'',id=o.id||'';
   if(!slug||!id)return;
+  const key=slug+'|'+id;
+  const box0=document.getElementById('pl-sea');
+  if(!box0)return;
+  if(PLSEA[key]){box0.innerHTML=PLSEA[key];return}
   const url='https://sports.core.api.espn.com/v2/sports/soccer/leagues/'+slug+'/athletes/'+id+'/statisticslog';
   fetch(url).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
     const es=((j&&j.entries)||[]);
@@ -2263,8 +2270,17 @@ function loadPlayerSeasons(o){
       const y=parseInt((ref.split('/seasons/')[1]||'').split('?')[0],10)||0;
       const tot=((e&&e.statistics)||[]).filter(x=>x&&x.type==='total')[0];
       const sref=tot&&tot.statistics&&tot.statistics.$ref;
+      const tids=((e&&e.statistics)||[]).filter(x=>x&&x.type==='team'&&x.team&&x.team.$ref).map(x=>{
+        const rr=String(x.team.$ref).split('/teams/')[1]||'';return rr.split('?')[0]}).filter(Boolean);
       if(!y||!sref)return Promise.resolve(null);
-      return fetch(sref.replace('http://','https://')).then(r=>r.ok?r.json():null).catch(()=>null).then(st=>y&&st?{y:y,st:st}:null);
+      const stP=fetch(sref.replace('http://','https://')).then(r=>r.ok?r.json():null).catch(()=>null);
+      const nmP=Promise.all(tids.map(tid=>{
+        const ck=slug+'|'+tid;
+        if(TMC[ck])return Promise.resolve(TMC[ck]);
+        return fetch('https://sports.core.api.espn.com/v2/sports/soccer/leagues/'+slug+'/teams/'+tid)
+          .then(r=>r.ok?r.json():null).catch(()=>null).then(t=>{const n=(t&&(t.displayName||t.name))||'';if(n)TMC[ck]=n;return n});
+      }));
+      return Promise.all([stP,nmP]).then(a=>a[0]?{y:y,st:a[0],clubs:a[1].filter(Boolean)}:null);
     });
     return Promise.all(jobs);
   }).then(list=>{
@@ -2272,16 +2288,18 @@ function loadPlayerSeasons(o){
     const rows=(list||[]).filter(Boolean).sort((a,b)=>b.y-a.y);
     const cur=rows.length?rows[0].y:0;
     const past=rows.filter(r=>r.y!==cur);
-    if(!past.length){box.innerHTML='<div class="note" style="border:0">مفيش مواسم سابقة مسجلة للاعب ده عند ESPN.</div>';return}
-    box.innerHTML=past.map(r=>{
+    if(!past.length){PLSEA[key]='<div class="note" style="border:0">مفيش مواسم سابقة مسجلة للاعب ده عند ESPN.</div>';box.innerHTML=PLSEA[key];return}
+    PLSEA[key]=past.map(r=>{
       const m=statMap(r.st)||{};
       const apps=m.appearances||'0',gls=m.totalGoals||'0',ast=m.goalAssists||'0';
       const lbl=r.y+'/'+String((r.y+1)%100).padStart(2,'0');
-      return '<div class="searow"><b class="n">'+esc(lbl)+'</b><span class="sp"></span>'+
+      const clubs=(r.clubs||[]).map(c=>arTeam(c)||c).join(' · ');
+      return '<div class="searow"><b class="n">'+esc(lbl)+'</b>'+(clubs?'<span class="clb">'+esc(clubs)+'</span>':'')+'<span class="sp"></span>'+
         '<i><b class="n">'+esc(apps)+'</b> ماتش</i>'+
         '<i><b class="n">'+esc(gls)+'</b> هدف</i>'+
         '<i><b class="n">'+esc(ast)+'</b> صناعة</i></div>';
     }).join('');
+    box.innerHTML=PLSEA[key];
   });
 }
 function loadPlayerMs(o){
