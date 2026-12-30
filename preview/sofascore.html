@@ -258,7 +258,7 @@ async function loadMatch(id,slug){
 
   const lineupHTML=rosters.length?rosters.map(r=>{
     const t=r.team, starters=(r.roster||[]).filter(p=>p.starter), subs=(r.roster||[]).filter(p=>!p.starter);
-    const line=p=>`<div class="line" data-p="${esc(p.athlete&&p.athlete.id||'')}" data-n="${esc(p.athlete?p.athlete.displayName:'')}" data-j="${esc(p.jersey||(p.athlete&&p.athlete.jersey)||'')}" data-ps="${esc(p.position?p.position.abbreviation:'')}" data-t="${esc(t.id||'')}"><span class="no">${esc(p.jersey||(p.athlete&&p.athlete.jersey)||'')}</span>
+    const line=p=>`<div class="line" data-p="${esc(p.athlete&&p.athlete.id||'')}" data-n="${esc(p.athlete?p.athlete.displayName:'')}" data-j="${esc(p.jersey||(p.athlete&&p.athlete.jersey)||'')}" data-ps="${esc(p.position?p.position.abbreviation:'')}" data-t="${esc(t.id||'')}" data-tn="${esc(nm(t))}"><span class="no">${esc(p.jersey||(p.athlete&&p.athlete.jersey)||'')}</span>
       <span class="pn">${esc(p.athlete?p.athlete.displayName:'')}</span>
       <span class="ps">${esc(p.position?p.position.abbreviation:'')}</span></div>`;
     return `<div class="sec"><h3>${esc(nm(t))}</h3>${starters.map(line).join('')}
@@ -310,12 +310,12 @@ async function loadMatch(id,slug){
     <div id="pane">${panes.ov}</div>
   </div>`;
   wirePred();
-  app.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{if(l.dataset.p)location.hash='p='+l.dataset.p+'&l='+slug+'&t='+l.dataset.t+'&n='+encodeURIComponent(l.dataset.n)+'&j='+encodeURIComponent(l.dataset.j)+'&ps='+encodeURIComponent(l.dataset.ps);});
+  app.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{if(l.dataset.p)location.hash='p='+l.dataset.p+'&l='+slug+'&t='+l.dataset.t+'&tn='+encodeURIComponent(l.dataset.tn||'')+'&n='+encodeURIComponent(l.dataset.n)+'&j='+encodeURIComponent(l.dataset.j)+'&ps='+encodeURIComponent(l.dataset.ps);});
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
     document.getElementById('pane').innerHTML=panes[t.dataset.t];
     wirePred();
-  app.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{if(l.dataset.p)location.hash='p='+l.dataset.p+'&l='+slug+'&t='+l.dataset.t+'&n='+encodeURIComponent(l.dataset.n)+'&j='+encodeURIComponent(l.dataset.j)+'&ps='+encodeURIComponent(l.dataset.ps);});
+  app.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{if(l.dataset.p)location.hash='p='+l.dataset.p+'&l='+slug+'&t='+l.dataset.t+'&tn='+encodeURIComponent(l.dataset.tn||'')+'&n='+encodeURIComponent(l.dataset.n)+'&j='+encodeURIComponent(l.dataset.j)+'&ps='+encodeURIComponent(l.dataset.ps);});
   });
 }
 
@@ -447,12 +447,14 @@ async function loadTeam(id,slug){
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
     pane.innerHTML=t.dataset.t==='sq'?paneSquad():paneMatches();
     pane.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+x.dataset.l;});
-    pane.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{location.hash='p='+l.dataset.p+'&l='+slug+'&t='+id+'&n='+encodeURIComponent(l.dataset.n);});
+    pane.querySelectorAll('.line[data-p]').forEach(l=>l.onclick=()=>{location.hash='p='+l.dataset.p+'&l='+slug+'&t='+id+'&tn='+encodeURIComponent(name||'')+'&n='+encodeURIComponent(l.dataset.n);});
   });
   pane.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+x.dataset.l;});
 }
 
 
+const POSAR={Goalkeeper:'حارس',Defender:'مدافع',Midfielder:'وسط',Forward:'مهاجم',Attacker:'مهاجم',Goalie:'حارس'};
+function cmFrom(h){if(!h)return '';const m=String(h).match(/(\d+)\D+(\d+)/);if(!m)return h;return Math.round((+m[1]*12+ +m[2])*2.54)+' سم';}
 const STAT_AR={appearances:'مباريات',minutes:'دقائق',starts:'أساسي',yellowCards:'إنذارات',redCards:'طرد',
  foulsCommitted:'أخطاء',foulsSuffered:'أخطاء عليه',passPct:'دقة التمرير',duelsWon:'ثنائيات مكسوبة',touches:'لمسات',
  totalGoals:'أهداف',goalAssists:'صناعة',totalShots:'تسديدات',shotsOnTarget:'على المرمى',shotPct:'دقة التسديد',
@@ -518,14 +520,14 @@ async function loadPlayer(pid,slug,q){
     <div class="mp-h">
       <div class="sd" style="align-items:center;gap:8px">
         <div class="n" style="font-size:17px;font-weight:800">${esc(bio.name||'')}</div>
-        <div style="font-size:11.5px;color:var(--t3)">${esc(lg.n)}${bio.pos?(' · '+esc(bio.pos)):''}${bio.jersey?(' · رقم '+esc(bio.jersey)):''}</div>
+        <div style="font-size:11.5px;color:var(--t3)">${esc(q.get('tn')||lg.n)}${bio.pos?(' · '+esc(POSAR[bio.pos]||bio.pos)):''}${bio.jersey?(' · رقم '+esc(bio.jersey)):''}</div>
         ${head.length?`<div class="form" style="margin-top:12px;gap:18px">${head.map(([l,v])=>`<div style="text-align:center"><div style="font-size:16px;font-weight:800" dir="ltr">${esc(pv(v))}</div><div style="font-size:10.5px;color:var(--t3)">${l}</div></div>`).join('')}</div>`:''}
       </div>
     </div>
     <div class="tabs"><button class="tab on" data-t="ov">نظرة عامة</button><button class="tab" data-t="st">الإحصائيات</button>${log.length?'<button class="tab" data-t="mt">الماتشات</button>':''}</div>
     <div id="pane"></div>`;
 
-  const bioRows=[['اللعيب',bio.name],['النادي',lg.n],['المركز',bio.pos],['الرقم',bio.jersey],['السن',bio.age],['الطول',bio.ht],['الوزن',bio.wt],['الجنسية',bio.nat]].filter(r=>r[1]!=null&&r[1]!=='');
+  const bioRows=[['اللعيب',bio.name],['النادي',q.get('tn')||''],['المركز',POSAR[bio.pos]||bio.pos],['الرقم',bio.jersey],['السن',bio.age],['الطول',cmFrom(bio.ht)],['الوزن',bio.wt],['الجنسية',bio.nat]].filter(r=>r[1]!=null&&r[1]!=='');
   const ov=`<div class="sec"><h3>بيانات</h3>${bioRows.map(([k,v])=>`<div class="kv"><span class="k">${k}</span><span class="v" ${/^\d/.test(String(v))?'dir="ltr"':''}>${esc(pv(v))}</span></div>`).join('')}</div>
     ${statsHTML?`<div class="sec"><h3>أرقام الموسم</h3>${Object.keys(STAT_AR).filter(n=>(g1[n]!=null||of[n]!=null)&&['appearances','totalGoals','goalAssists','totalShots','shotsOnTarget','minutes'].includes(n)).map(n=>{const v=(of[n]!=null?of[n]:g1[n]);return `<div class="kv"><span class="k">${STAT_AR[n]}</span><span class="v" dir="ltr">${esc(pv(v))}</span></div>`;}).join('')}</div>`:''}`;
 
