@@ -318,8 +318,8 @@ async function myPick(mid){
   try{ const r=await c.from('predictions').select('mid,h,a').eq('mid',mid); return (r.data&&r.data[0])||null; }catch(e){ return null; }
 }
 async function savePick(info,h,a){
-  const c=sb(); if(!c) return {err:'no client'};
-  const s=await ensureSession(); if(!s) return {err:'no session'};
+  const c=sb(); if(!c) return {err:'مفيش اتصال بالسيرفر'};
+  const s=await ensureSession(); if(!s) return {err:'مفيش اتصال بالسيرفر'};
   try{
     const r=await c.from('predictions').upsert({mid:info.mid,h:h,a:a,kickoff:info.kickoff,home:info.home,away:info.away},{onConflict:'uid,mid'});
     if(r.error) return {err:r.error.message};
@@ -373,7 +373,7 @@ function wirePred(){
       const r=await savePick(info,v[0],v[1]);
       if(r.err){ if(note)note.textContent='مقدرتش أحفظ: '+r.err; go.disabled=false; return; }
       const b=await board(), uid=await myUid(), i=b.findIndex(x=>x.uid===uid);
-      if(note)note.textContent='محفوظ · '+(i>=0?(b[i].points+' نقطة · ترتيبك '+(i+1)):'اتحفظ');
+      if(note)note.textContent='محفوظ · '+(i>=0?(b[i].points+' نقطة · ترتيبك '+(i+1)):'نقاطك هتظهر بعد ما الماتش يخلص');
     };
   })();
 }
