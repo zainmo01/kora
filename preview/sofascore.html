@@ -187,6 +187,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
 <div id="menu" hidden></div>
 <div id="filters"></div>
 <main id="app"><div class="load">جاري التحميل…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const LEAGUES=[
  {s:'eng.1',n:'الدوري الإنجليزي'},{s:'esp.1',n:'الدوري الإسباني'},{s:'ita.1',n:'الدوري الإيطالي'},
@@ -282,24 +283,99 @@ function evKind(t){
   if(s.includes('red'))return 'r';
   return '';
 }
+/* ---------- predictions game (Supabase, public key) ---------- */
+const SB_URL='https://ytiefcclgzgqgoxqqksg.supabase.co';
+const SB_KEY='sb_publishable_NIaHTc28vax1X7VNZJXnZw_CCDi9T3B';
+const LGKEY={'eng.1':'eng','esp.1':'esp','ita.1':'ita','ger.1':'ger','fra.1':'fra','ksa.1':'ksa','uefa.champions':'ucl','egy.1':'egy'};
+let SB=null, SESS=null, DJSON=null, CUR=null;
+function sb(){
+  if(SB) return SB;
+  if(!window.supabase) return null;
+  SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  return SB;
+}
+async function ensureSession(){
+  const c=sb(); if(!c) return null;
+  try{
+    const g=await c.auth.getSession();
+    SESS=g.data.session||null;
+    if(!SESS){ const r=await c.auth.signInAnonymously(); if(r.error) return null; SESS=r.data.session; }
+  }catch(e){ return null; }
+  return SESS;
+}
+async function djson(){ if(DJSON) return DJSON; const r=await fetch('../data.json',{cache:'force-cache'}); DJSON=await r.json(); return DJSON; }
+async function midFor(evId,slug){
+  const lg=LGKEY[slug]; if(!lg) return null;
+  let d; try{ d=await djson(); }catch(e){ return null; }
+  const ms=((d.leagues||{})[lg]||{}).matches||[];
+  const m=ms.find(x=>String(x.eid)===String(evId));
+  if(!m) return null;
+  return {mid:lg+'_'+m.date+'_'+m.home,kickoff:m.date,home:m.home_ar||m.home,away:m.away_ar||m.away};
+}
+const pickLocked=iso=>!!iso&&Date.now()>=new Date(iso).getTime()-900000;
+async function myPick(mid){
+  const c=sb(); if(!c) return null;
+  try{ const r=await c.from('predictions').select('mid,h,a').eq('mid',mid); return (r.data&&r.data[0])||null; }catch(e){ return null; }
+}
+async function savePick(info,h,a){
+  const c=sb(); if(!c) return {err:'no client'};
+  const s=await ensureSession(); if(!s) return {err:'no session'};
+  try{
+    const r=await c.from('predictions').upsert({mid:info.mid,h:h,a:a,kickoff:info.kickoff,home:info.home,away:info.away},{onConflict:'uid,mid'});
+    if(r.error) return {err:r.error.message};
+    return {ok:1};
+  }catch(e){ return {err:String(e.message||e)}; }
+}
+async function board(){
+  const c=sb(); if(!c) return [];
+  try{ const r=await c.from('leaderboard').select('uid,name,points').order('points',{ascending:false}); return r.data||[]; }catch(e){ return []; }
+}
+async function myUid(){ try{ const s=await sb().auth.getUser(); return (s.data&&s.data.user&&s.data.user.id)||null; }catch(e){ return null; } }
+
 function predCard(){
+  const lock=CUR?pickLocked(CUR.kickoff):true;
+  const dis=lock?' disabled':'';
   return `<div class="pred">
     <h4>توقع وخد رتبة</h4>
     <p>اختر نتيجة المباراة، وتاخد نقاط لو توقعت صح.</p>
     <div class="opts">
-      <button class="opt" data-p="H">فوز الأول</button>
-      <button class="opt" data-p="D">تعادل</button>
-      <button class="opt" data-p="A">فوز التاني</button>
+      <button class="opt" data-p="H"${dis}>فوز الأول</button>
+      <button class="opt" data-p="D"${dis}>تعادل</button>
+      <button class="opt" data-p="A"${dis}>فوز التاني</button>
     </div>
-    <button class="go">سجّل توقعك</button>
-    <div class="note" id="prednote">الدخول مطلوب لتسجيل التوقع</div>
+    <button class="go"${dis}>سجّل توقعك</button>
+    <div class="note" id="prednote">${lock?'التوقع مقفول قبل الماتش بـ15 دقيقة':'من غير تسجيل دخول — توقعك بيتحفظ على الجهاز ده'}</div>
   </div>`;
 }
 function wirePred(){
   const opts=[...document.querySelectorAll('.pred .opt')];
-  opts.forEach(o=>o.onclick=()=>{opts.forEach(x=>x.classList.remove('on'));o.classList.add('on');});
   const go=document.querySelector('.pred .go');
-  if(go)go.onclick=()=>{const n=document.getElementById('prednote');if(n)n.textContent='تسجيل الدخول للحساب مطلوب قبل حفظ التوقع';};
+  const note=document.getElementById('prednote');
+  opts.forEach(o=>o.onclick=()=>{if(o.disabled)return;opts.forEach(x=>x.classList.remove('on'));o.classList.add('on');});
+  if(!go||!CUR) return;
+  const cur={id:CUR.id,slug:CUR.slug};
+  (async()=>{
+    const info=await midFor(cur.id,cur.slug);
+    if(!info){ if(note)note.textContent='التوقع مش متاح للماتش دي'; go.disabled=true; opts.forEach(o=>o.disabled=true); return; }
+    await ensureSession();
+    const p=await myPick(info.mid);
+    if(p){
+      const k=p.h>p.a?'H':(p.h===p.a?'D':'A');
+      opts.forEach(o=>{if(o.dataset.p===k)o.classList.add('on');else o.classList.remove('on');});
+      if(note)note.textContent='توقعك محفوظ: '+p.h+' - '+p.a;
+    }
+    if(pickLocked(info.kickoff)){ go.disabled=true; opts.forEach(o=>o.disabled=true); if(note)note.textContent='التوقع مقفول قبل الماتش بـ15 دقيقة'; return; }
+    go.onclick=async()=>{
+      const on=opts.find(o=>o.classList.contains('on'));
+      if(!on){ if(note)note.textContent='اختار نتيجة الأول'; return; }
+      const map={H:[1,0],D:[1,1],A:[0,1]}, v=map[on.dataset.p];
+      go.disabled=true; if(note)note.textContent='بيتحفظ…';
+      const r=await savePick(info,v[0],v[1]);
+      if(r.err){ if(note)note.textContent='مقدرتش أحفظ: '+r.err; go.disabled=false; return; }
+      const b=await board(), uid=await myUid(), i=b.findIndex(x=>x.uid===uid);
+      if(note)note.textContent='محفوظ · '+(i>=0?(b[i].points+' نقطة · ترتيبك '+(i+1)):'اتحفظ');
+    };
+  })();
 }
 async function loadMatch(id,slug){
   const lg=LEAGUES.find(l=>l.s===slug)||{s:slug,n:''};
@@ -308,6 +384,7 @@ async function loadMatch(id,slug){
   const comp=(d.header&&d.header.competitions&&d.header.competitions[0])||null;
   if(!comp){app.innerHTML='<div class="load">تعذر تحميل المباراة.</div>';return;}
   const hs=comp.competitors.find(x=>x.homeAway==='home'), as=comp.competitors.find(x=>x.homeAway==='away');
+  CUR={id:String(id),slug:slug,kickoff:comp.date};
   const st=comp.status.type.state;
   const scoreTxt=st==='pre'?t12(new Date(comp.date)):`${hs.score} - ${as.score}`;
   const stTxt=st==='in'?(comp.status.type.shortDetail||''):(st==='post'?'انتهت':dshort(new Date(comp.date)));
@@ -610,6 +687,29 @@ async function loadPlayer(pid,slug,q){
 }
 
 
+function googleIn(){
+  const c=sb(); if(!c) return;
+  c.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+}
+async function myPredsPane(){
+  await ensureSession();
+  const c=sb(); if(!c) return '<div class="sec"><div class="load">مقدرتش أوصل للسيرفر.</div></div>';
+  let rows=[];
+  try{ const r=await c.from('predictions').select('mid,h,a,kickoff,home,away').order('kickoff',{ascending:false}).limit(60); rows=r.data||[]; }catch(e){}
+  const b=await board(), uid=await myUid(), i=b.findIndex(x=>x.uid===uid);
+  const head=i>=0?`<div class="kv"><span class="k">نقاطك</span><span class="v" dir="ltr">${b[i].points}</span></div><div class="kv"><span class="k">ترتيبك</span><span class="v" dir="ltr">${i+1}</span></div>`:'';
+  const list=rows.map(p=>`<div class="fx"><span class="t">${esc(dshort(new Date(p.kickoff)))}</span><span class="a">${esc(p.home)} × ${esc(p.away)}</span><span class="s" dir="ltr">${p.h} - ${p.a}</span></div>`).join('');
+  return `<div class="sec"><h3>توقعاتي</h3>${head}${list||'<div class="load">لسه مفيش توقعات. افتح أي ماتش وسجّل توقعك.</div>'}</div>`;
+}
+async function boardPane(){
+  await ensureSession();
+  const b=await board(), uid=await myUid(), me=b.findIndex(x=>x.uid===uid);
+  const rows=b.slice(0,30).map((x,j)=>`<div class="fx"${x.uid===uid?' style="background:var(--s1)"':''}><span class="t">${j+1}</span><span class="a">${esc(x.name)}</span><span class="s" dir="ltr">${x.points}</span></div>`).join('');
+  let anon=false;
+  try{ const s=await sb().auth.getUser(); anon=!!(s.data&&s.data.user&&s.data.user.is_anonymous); }catch(e){}
+  const g=anon?'<button class="go" id="gsi" style="margin-top:10px">سجّل بحساب Google عشان اسمك يظهر في الترتيب</button>':'';
+  return `<div class="sec"><h3>الترتيب${me>=0?' · انت '+(me+1):''}</h3>${rows||'<div class="load">مفيش نتايج لسه.</div>'}${g}</div>`;
+}
 async function loadPred(){
   app.innerHTML='<div class="load">جاري التحميل…</div>';
   if(!CACHE.length){
@@ -643,8 +743,8 @@ async function loadPred(){
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
     if(t.dataset.t==='td'){pane.innerHTML=td;pane.querySelectorAll('.fx').forEach(x=>x.onclick=()=>{location.hash='m='+x.dataset.m+'&l='+x.dataset.l;});}
-    else if(t.dataset.t==='my'){pane.innerHTML=`<div class="sec"><div class="pred" style="margin:0"><h4>توقعاتي</h4><p>سجّل دخولك عشان تشوف توقعاتك ونقاطك.</p><div class="note">مربوط بحسابك على الموقع</div></div></div>`;}
-    else {pane.innerHTML=`<div class="sec"><div class="pred" style="margin:0"><h4>الترتيب</h4><p>سجّل دخولك عشان تشوف ترتيبك بين اللاعبين.</p><div class="note">مربوط بحسابك على الموقع</div></div></div>`;}
+    else if(t.dataset.t==='my'){pane.innerHTML='<div class="load">جاري التحميل…</div>';myPredsPane().then(function(h){pane.innerHTML=h;});}
+    else {pane.innerHTML='<div class="load">جاري التحميل…</div>';boardPane().then(function(h){pane.innerHTML=h;var g=document.getElementById('gsi');if(g)g.onclick=googleIn;});}
   });
 }
 
